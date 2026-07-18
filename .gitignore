@@ -1,0 +1,16 @@
+# Mengabaikan data mentah dan data olahan jemaat (Etika Privasi Data)
+dataset/raw/*
+dataset/processed/*
+
+# Mengabaikan file model Machine Learning yang berukuran besar
+models/*.pkl
+models/*.joblib
+
+# Mengabaikan file sistem dan cache kodingan
+.DS_Store
+__pycache__/
+*.ipynb_checkpoints/
+
+# Mengabaikan folder environment lokal jika ada
+venv/
+.venv/
