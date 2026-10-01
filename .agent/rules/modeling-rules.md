@@ -5,31 +5,32 @@ trigger: always_on
 # Modeling Rules for Anti-Gravity AI Agent
 ## Context
 - **Mahasiswa**: Eunice Eugenia Karta (NPM: 535230177)
-- **Topik Skripsi**: Implementasi Explainable Artificial Intelligence untuk Prediksi Risiko Penurunan Keaktifan Jemaat Menggunakan Random Forest dan XGBoost pada Gereja Kristus Bogor
+- **Topik Skripsi**: Prediksi Risiko Penurunan Keaktifan Jemaat Menggunakan Random Forest dan XGBoost pada Gereja Kristus Bogor
 - **Domain Kajian**: Data Science / Customer Churn Prediction (Engagement Analytics)
 
 ## 1. Coding & Environment Standards
 - **Language**: Python 3.10+
-- **Code Style**: Bersifat modular, wajib menyertakan docstring pada setiap fungsi, dan mengikuti konvensi PEP 8.
-- **Reproducibility**: Setiap komponen acak wajib mendefinisikan `random_state=42` atau `seed=42` (misal: train_test_split, Random Forest, XGBoost, K-Fold).
+- **Code Style**: Bersifat modular, wajib menyertakan docstring, dan mengikuti konvensi PEP 8.
+- **Reproducibility**: Setiap komponen acak wajib mendefinisikan `random_state=42` atau `seed=42`.
 
-## 2. Dataset & Preprocessing Pipeline
-- **Raw Data Isolation**: Dilarang keras memodifikasi atau menimpa berkas asli di dalam folder `dataset/raw/`.
-- **Feature Engineering Plan**: 
-  - Transformasikan data longitudinal kehadiran per tanggal dari PDF/Excel menjadi basis data tabular per individu (`Nomor` sebagai ID unik).
-  - Bangun fitur berbasis konsep RFM (Recency: hari sejak kedatangan terakhir; Frequency: total kehadiran per tahun/kuartal).
-  - Buat variabel target biner (`Risiko_Turun`): 1 untuk berisiko penurunan keaktifan jemaat, 0 untuk aktif stabil.
-- **Output Storage**: Simpan dataset hasil pemrosesan dan rekayasa fitur dalam format CSV/Parquet di dalam folder `dataset/processed/`.
-- **Missing Values & Imputation**: Selalu lakukan pengecekan nilai kosong. Gunakan strategi imputasi yang rasional (modus untuk demografi wilayah/gender, nilai 0 untuk frekuensi kehadiran).
+## 2. Dataset & Temporal Split Pipeline (CRITICAL)
+- **Dimensi Dataset Final**: 938 baris (Jemaat Unik) dan 7 kolom.
+- **Matriks Fitur (X)**: HANYA gunakan `Gender`, `Wilayah`, `Total_Hadir_2024`, dan `Total_Hadir_2025`. DILARANG KERAS mengekstrak atau menggunakan fitur "Sesi Ibadah" atau "Jam Check-in".
+- **Target Label (Y - Proxy Label)**: Kolom `Risiko_Turun`. Kalkulasikan dengan rumus: 
+  - `Rata_2025 = Total_Hadir_2025 / 12`
+  - `Rata_2026 = Total_Hadir_2026 / 7`
+  - Jemaat Berisiko (1) JIKA `Rata_2025 > 0` AND `Rata_2026 < 0.5 * Rata_2025`. Jika tidak, Aman (0).
+- **MENCEGAH DATA LEAKAGE**: Kolom `Total_Hadir_2026` HANYA digunakan untuk membentuk target. Wajib di-drop dari Feature Matrix (X) saat pemodelan.
 
-## 3. Modeling Requirements
-- **Algoritma Wajib**: Random Forest Classifier (`sklearn.ensemble.RandomForestClassifier`) dan XGBoost Classifier (`xgboost.XGBClassifier`).
-- **Data Splitting**: Gunakan metode Stratified K-Fold Cross-Validation (misal k=5) untuk mengatasi potensi ketidakseimbangan kelas (*class imbalance*).
-- **Hyperparameter Tuning**: Gunakan `RandomizedSearchCV` atau `Optuna`. Catat kombinasi hyperparameter terbaik.
-- **Evaluasi Metrik**: Fokus utama pada nilai **F1-Score** dan **Recall** untuk meminimalisasi tingkat False Negative (jemaat yang sebenarnya berisiko tidak aktif tetapi diprediksi aman).
+## 3. Modeling Requirements (No Bias & Class Imbalance)
+- **Kandidat Model**: Random Forest Classifier dan XGBoost Classifier berstatus SETARA sebagai kandidat model. Evaluasi keduanya secara adil.
+- **Penanganan Class Imbalance (79:21)**: 
+  - Saat split data, wajib gunakan `StratifiedKFold` atau `train_test_split` dengan `stratify=y`.
+  - Wajib terapkan Class Weighting pada tingkat algoritma: `class_weight='balanced'` untuk Random Forest, dan hitung rasio `scale_pos_weight` untuk XGBoost.
+- **Evaluasi Metrik**: Laporkan Accuracy, Precision, Recall, F1-Score, dan ROC-AUC. Fokuskan optimasi dan pelaporan pada nilai **Recall** dan **F1-Score** untuk mendeteksi kelas 1 (Berisiko).
 
 ## 4. Explainable AI (XAI) Guidelines
-- **Framework**: Menggunakan pustaka `shap` (Shapley Additive exPlanations).
-- **Global Explainability**: Buat SHAP Summary Plot (Beeswarm dan Bar Plot) untuk mengidentifikasi fitur yang paling berpengaruh secara keseluruhan terhadap model Random Forest dan XGBoost.
-- **Local Explainability**: Buat SHAP Force Plot atau Waterfall Plot untuk minimal 3 contoh sampel jemaat (1 prediksi risiko tinggi, 1 risiko sedang, 1 risiko rendah) guna mempermudah proses tindak lanjut (*follow-up*) oleh tim pastoral gereja.
-- **Export Grafik**: Seluruh visualisasi grafik wajib diekspor ke folder `figures/` dengan nama file yang deskriptif dan ekstensi `.png` resolusi minimal 300 DPI.
+- **Framework**: Menggunakan `shap` (TreeExplainer). Wajib diterapkan pada KEDUA model (RF dan XGBoost) untuk perbandingan.
+- **Global Explainability**: Buat SHAP Summary Plot (Beeswarm dan Bar Plot).
+- **Local Explainability**: Buat SHAP Waterfall/Force Plot untuk minimal 3 contoh sampel (Berisiko, Aman, Borderline).
+- **Export**: Simpan grafik visualisasi di `figures/` dengan nama deskriptif (.png, minimal 300 DPI).

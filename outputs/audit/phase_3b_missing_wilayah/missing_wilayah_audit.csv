@@ -1,0 +1,8 @@
+Metric,Value
+Total Data,938.0
+Missing Wilayah,102.0
+Risk Rate Missing,21.568627450980394
+Risk Rate Non-Missing,20.215311004784688
+P-value Target (Chi2),0.8491519756535632
+P-value 2024 (MWU),0.0035478019150806286
+P-value 2025 (MWU),6.10573927808901e-06

@@ -1,0 +1,8 @@
+Column,Final Role,Model Input?,Status,Reason
+Nomor,Identifier / Primary Key,NO,LOCKED,ID bukan karakteristik perilaku jemaat
+Gender,Candidate Feature,YES,LOCKED,Demographic attribute available before prediction
+Wilayah,Candidate Feature,YES,LOCKED,Demographic attribute. Missing akan di-handle sebagai Unknown
+Total_Hadir_2024,Historical Feature,YES,LOCKED,Informasi historis sebelum periode target
+Total_Hadir_2025,Historical Feature,YES,LOCKED,Informasi historis/baseline sebelum target outcome
+Total_Hadir_2026,Target-derived/Future information,NO,LOCKED OUT,Membentuk target (Future outcome data)
+Risiko_Turun,Target / Label,NO,LOCKED,Outcome variable

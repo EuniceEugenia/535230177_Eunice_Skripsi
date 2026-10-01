@@ -1,0 +1,4 @@
+Set,Aman (0),Berisiko (1),Ratio (Neg/Pos)
+Entire dataset,747,191,3.910994764397906
+Training set (80%),597,153,3.9019607843137254
+Test set (20%),150,38,3.9473684210526314

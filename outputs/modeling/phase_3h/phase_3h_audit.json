@@ -1,0 +1,10 @@
+{
+    "TEST SET": "188 observations",
+    "TRAINING": "750 observations",
+    "TEST SET USED FOR hyperparameter tuning": "NO",
+    "TEST SET USED FOR threshold selection": "NO",
+    "TEST SET USED FOR preprocessing fitting": "NO",
+    "TEST SET USED FOR model fitting": "NO",
+    "TEST SET USED FOR final prediction": "YES",
+    "TEST SET USED FOR final evaluation": "YES"
+}

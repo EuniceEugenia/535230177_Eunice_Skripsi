@@ -1,0 +1,7 @@
+Leakage Type,Verdict,Evidence
+Target leakage,PASS,Total_Hadir_2026 excludes from features
+Temporal leakage,PASS,"Features only use 2024 and 2025 data, outcome in 2026"
+Identifier leakage,PASS,Nomor is explicitly dropped in ModelTraining
+Preprocessing leakage,WARNING,pd.get_dummies applied before train_test_split in 04_ModelTraining.ipynb line 387
+Train-test contamination,WARNING - NOT YET VERIFIED,Need to ensure scaling/imputation strictly fits on train set during modeling phase
+Derived-feature leakage,PASS,No unapproved derived features found in src/analysis

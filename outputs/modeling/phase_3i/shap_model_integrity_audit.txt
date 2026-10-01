@@ -1,0 +1,48 @@
+### A. Model artifact verification
+RF:
+PASS
+XGB:
+PASS
+
+### B. Parameter identity
+RF:
+PASS
+XGB:
+PASS
+
+### C. Base score handling
+UNCHANGED
+Alasan: Skrip 10_shap_explainability.py hanya melakukan monkey-patching pada built-in function 'float' di Python agar SHAP XGBTreeModelLoader berhasil mem-parsing string '[5E-1]' menjadi float(0.5) secara internal saat me-load JSON representation. Modifikasi INI SAMA SEKALI TIDAK menyentuh atau mengubah objek xgb_model yang ada di memori. Model XGBoost tetap frozen.
+
+### D. Prediction consistency
+RF:
+PASS
+XGB:
+PASS
+
+### E. TreeExplainer configuration
+RF model_output: raw
+XGB model_output: raw
+
+### F. SHAP class/output interpretation
+Untuk model XGBoost, SHAP mengukur kontribusi fitur terhadap raw margin (log-odds). Untuk RF, SHAP mengukur kontribusi fitur pada distribusi output probabilitas/margin tiap class, di mana subset [:,:,1] diambil khusus untuk probabilitas/margin kelas 1 (Berisiko).
+
+### G. Global SHAP percentage verification
+RF:
+Total_Hadir_2025 = 80.44%
+XGB:
+Total_Hadir_2025 = 77.35%
+
+### H. Local explanation verification
+TP:
+PASS
+TN:
+PASS
+FN:
+PASS
+
+### I. Test-set contamination
+0 test observations used
+
+### J. Final verdict
+PHASE 3I SHAP INTEGRITY: PASS

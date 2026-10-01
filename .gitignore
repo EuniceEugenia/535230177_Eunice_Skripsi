@@ -1,16 +1,57 @@
-# Mengabaikan data mentah dan data olahan jemaat (Etika Privasi Data)
-dataset/raw/*
-dataset/processed/*
+# Data privacy
+dataset/raw/
+dataset/processed/
+dataset/additional/
+dataset/standardized/
 
-# Mengabaikan file model Machine Learning yang berukuran besar
-models/*.pkl
-models/*.joblib
+# Local research archive
+archive/
 
-# Mengabaikan file sistem dan cache kodingan
-.DS_Store
+# Baseline model artifacts
+outputs/models/*_baseline.pkl
+
+# Python cache
 __pycache__/
-*.ipynb_checkpoints/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
 
-# Mengabaikan folder environment lokal jika ada
+# Environment
 venv/
 .venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+temp_*.json
+temp_*.pkl
+full_draft.txt
+
+# Individual-level preprocessing outputs (PRIVASI)
+outputs/preprocessing/phase_3d/X_train_processed.csv
+outputs/preprocessing/phase_3d/X_test_processed.csv
+outputs/preprocessing/phase_3d/y_train.csv
+outputs/preprocessing/phase_3d/y_test.csv
+
+# Individual-level evaluation outputs (PRIVASI)
+outputs/modeling/phase_3f/error_analysis.csv
+outputs/modeling/phase_3f/probability_analysis.csv
+
+# Individual-level OOF predictions (PRIVASI)
+outputs/modeling/phase_3g/rf_oof_predictions.csv
+outputs/modeling/phase_3g/xgb_oof_predictions.csv
+
+# Individual-level final predictions & probabilities (PRIVASI)
+outputs/modeling/phase_3h/final_predictions_rf.csv
+outputs/modeling/phase_3h/final_predictions_xgb.csv
+outputs/modeling/phase_3h/final_probabilities_rf.csv
+outputs/modeling/phase_3h/final_probabilities_xgb.csv
+
+# SHAP local examples dengan quasi-identifier
+outputs/modeling/phase_3i/shap_local_examples.csv
+
+# Temporary debug output
+debug_output.txt

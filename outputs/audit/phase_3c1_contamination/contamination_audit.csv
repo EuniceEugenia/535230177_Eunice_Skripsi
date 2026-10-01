@@ -1,0 +1,13 @@
+Issue,Status,Evidence,Required Action
+Train-test split,PASS,stratify=y and random_state=42 consistently used. test_size=0.2.,Keep consistent in new pipeline
+OHE (One-Hot Encoding),WARNING,pd.get_dummies applied on full dataset before train_test_split (Line 387 in 04_ModelTraining),Move to scikit-learn Pipeline after split
+Imputation,PASS,No imputation used in old pipeline. Needs handling for missing Wilayah.,"Add SimpleImputer (constant=""Unknown"") inside Pipeline"
+Scaling,PASS,No scaling detected (acceptable for Tree models).,None
+RF class weight,PASS,"class_weight=""balanced"" used, which scales safely per batch.",Retain
+XGB scale_pos_weight,PASS,Explicitly computed from y_train (Line 517 in 04_ModelTraining),Retain dynamic calculation from y_train
+Resampling,PASS,No SMOTE or oversampling detected in old pipeline.,"If using SMOTE later, ensure it is applied only to training data"
+Feature selection,PASS,Not detected.,None
+Hyperparameter tuning,PASS,No tuning loop detected that reuses test set.,Use GridSearchCV/RandomizedSearchCV with train CV only if needed
+Threshold selection,PASS,Standard 0.5 used (predict()). No test-set optimization.,None
+Test-set reuse,PASS,No iterative evaluation found.,Keep test set strictly for final eval
+Random state,PASS,RANDOM_STATE=42 used globally.,Retain for reproducibility
