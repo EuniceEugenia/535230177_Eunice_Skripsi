@@ -1,0 +1,288 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { getMembers } from '../services/api';
+import RiskBadge from '../components/RiskBadge';
+import { ArrowRight } from 'lucide-react';
+import CustomSelect from '../components/CustomSelect';
+
+const PriorityJemaat = () => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [expandedRow, setExpandedRow] = useState(null);
+  
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const search = searchParams.get('search') || '';
+  const wilayah = searchParams.get('wilayah') || '';
+  const riskClass = searchParams.get('riskClass') || '';
+  const modelChoice = searchParams.get('modelChoice') || 'Random Forest';
+  const currentPage = parseInt(searchParams.get('page')) || 1;
+  const itemsPerPage = 10;
+
+  const updateFilters = (key, value) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value) {
+      newParams.set(key, value);
+    } else {
+      newParams.delete(key);
+    }
+    // Reset to page 1 on filter change
+    if (key !== 'page') {
+      newParams.set('page', 1);
+    }
+    setSearchParams(newParams);
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const result = await getMembers();
+        setData(result);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  if (loading) return <div className="text-gray-500">Loading data...</div>;
+  if (!data) return <div className="text-red-500">Failed to load data.</div>;
+
+  let filtered = data.members;
+
+  if (search) {
+    filtered = filtered.filter(m => m.nomor.includes(search));
+  }
+  if (wilayah) {
+    filtered = filtered.filter(m => m.wilayah === wilayah);
+  }
+  if (riskClass) {
+    filtered = filtered.filter(m => {
+      return modelChoice === 'Random Forest' ? m.rf_class === riskClass : m.xgb_class === riskClass;
+    });
+  }
+
+  // Sorting
+  filtered.sort((a, b) => {
+    const aProb = modelChoice === 'Random Forest' ? a.rf_probability : a.xgb_probability;
+    const bProb = modelChoice === 'Random Forest' ? b.rf_probability : b.xgb_probability;
+    return bProb - aProb;
+  });
+
+  const uniqueWilayahs = Array.from(new Set(data.members.map(m => m.wilayah))).sort((a, b) => {
+    const numA = parseInt(a);
+    const numB = parseInt(b);
+    const isNumA = !isNaN(numA);
+    const isNumB = !isNaN(numB);
+
+    if (isNumA && isNumB) return numA - numB;
+    if (a === 'Unknown') return 1;
+    if (b === 'Unknown') return -1;
+    if (isNumA && !isNumB) return -1;
+    if (!isNumA && isNumB) return 1;
+    return a.localeCompare(b);
+  });
+
+  // Pagination calculations
+  const totalItems = filtered.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentData = filtered.slice(startIndex, startIndex + itemsPerPage);
+
+  const renderPagination = () => {
+    if (totalPages <= 1) return null;
+
+    const pages = [];
+    const maxVisible = 3;
+    let startPage = Math.max(1, currentPage - 1);
+    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+    
+    if (endPage - startPage < maxVisible - 1) {
+      startPage = Math.max(1, endPage - maxVisible + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+
+    return (
+      <div className="flex items-center justify-end space-x-2 p-4 border-t border-gray-100 bg-gray-50/50">
+        <button 
+          disabled={currentPage === 1}
+          onClick={() => updateFilters('page', Math.max(1, currentPage - 1))}
+          className="px-3 py-1.5 border border-gray-200 text-sm font-medium rounded-md text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white"
+        >
+          Previous
+        </button>
+        
+        {startPage > 1 && (
+          <>
+            <button onClick={() => updateFilters('page', 1)} className="w-8 h-8 flex items-center justify-center border border-gray-200 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-50 bg-white">1</button>
+            {startPage > 2 && <span className="text-gray-400 px-1">...</span>}
+          </>
+        )}
+
+        {pages.map(p => (
+          <button 
+            key={p} 
+            onClick={() => updateFilters('page', p)}
+            className={`w-8 h-8 flex items-center justify-center border text-sm font-medium rounded-md transition-colors ${currentPage === p ? 'bg-primary border-primary text-white' : 'border-gray-200 text-gray-600 hover:bg-gray-50 bg-white'}`}
+          >
+            {p}
+          </button>
+        ))}
+
+        {endPage < totalPages && (
+          <>
+            {endPage < totalPages - 1 && <span className="text-gray-400 px-1">...</span>}
+            <button onClick={() => updateFilters('page', totalPages)} className="w-8 h-8 flex items-center justify-center border border-gray-200 text-sm font-medium rounded-md text-gray-600 hover:bg-gray-50 bg-white">{totalPages}</button>
+          </>
+        )}
+
+        <button 
+          disabled={currentPage === totalPages}
+          onClick={() => updateFilters('page', Math.min(totalPages, currentPage + 1))}
+          className="px-3 py-1.5 border border-gray-200 text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white"
+        >
+          Next
+        </button>
+      </div>
+    );
+  };
+
+
+
+  const wilayahOptions = [
+    { value: '', label: 'Semua Wilayah' },
+    ...uniqueWilayahs.map(w => ({ value: w, label: w }))
+  ];
+
+  const riskOptions = [
+    { value: '', label: 'Semua Status' },
+    { value: 'Aman', label: 'Aman' },
+    { value: 'Berisiko', label: 'Berisiko' }
+  ];
+
+  const modelOptions = [
+    { value: 'Random Forest', label: 'Random Forest' },
+    { value: 'XGBoost', label: 'XGBoost' }
+  ];
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      <div className="bg-primary px-8 py-6 rounded-xl shadow-sm mb-6">
+        <h1 className="text-3xl font-bold text-white mb-2">Priority Jemaat</h1>
+        <p className="text-purple-200 text-lg">Daftar jemaat diurutkan berdasarkan probabilitas risiko dari tinggi ke rendah.</p>
+      </div>
+
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-6 flex flex-wrap gap-4 items-end">
+        <div className="flex-1 min-w-[200px]">
+          <label className="block text-sm font-medium text-gray-700 mb-1">Search Nomor</label>
+          <CustomSelect 
+            options={data.members.map(m => m.nomor).sort((a, b) => parseInt(a) - parseInt(b)).map(nomor => ({ value: nomor, label: nomor }))}
+            value={search ? { value: search, label: search } : null}
+            onChange={(selectedOption) => updateFilters('search', selectedOption ? selectedOption.value : '')}
+            isClearable={true}
+            blurInputOnSelect={true}
+            placeholder="Ketik Nomor Jemaat..."
+          />
+        </div>
+        <div className="w-48 z-40">
+          <label className="block text-sm font-medium text-gray-700 mb-1">Filter Wilayah</label>
+          <CustomSelect
+            options={wilayahOptions}
+            value={wilayahOptions.find(o => o.value === wilayah) || wilayahOptions[0]}
+            onChange={(selected) => updateFilters('wilayah', selected.value)}
+            isSearchable={false}
+          />
+        </div>
+        <div className="w-48 z-30">
+          <label className="block text-sm font-medium text-gray-700 mb-1">Filter Risiko</label>
+          <CustomSelect
+            options={riskOptions}
+            value={riskOptions.find(o => o.value === riskClass) || riskOptions[0]}
+            onChange={(selected) => updateFilters('riskClass', selected.value)}
+            isSearchable={false}
+          />
+        </div>
+        <div className="w-48 z-20">
+          <label className="block text-sm font-medium text-gray-700 mb-1">Berdasarkan Model</label>
+          <CustomSelect
+            options={modelOptions}
+            value={modelOptions.find(o => o.value === modelChoice) || modelOptions[0]}
+            onChange={(selected) => updateFilters('modelChoice', selected.value)}
+            isSearchable={false}
+          />
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-primary text-white">
+              <tr>
+                <th className="px-6 py-4 font-semibold text-sm">Nomor</th>
+                <th className="px-6 py-4 font-semibold text-sm">Wilayah</th>
+                <th className="px-6 py-4 font-semibold text-sm">Probability Berisiko</th>
+                <th className="px-6 py-4 font-semibold text-sm">Prediksi Risiko</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {currentData.map((m) => {
+                const prob = modelChoice === 'Random Forest' ? m.rf_probability : m.xgb_probability;
+                const status = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
+                const isExpanded = expandedRow === m.nomor;
+
+                return (
+                  <React.Fragment key={m.nomor}>
+                    <tr 
+                      onClick={() => setExpandedRow(isExpanded ? null : m.nomor)}
+                      className={`transition-colors cursor-pointer ${isExpanded ? 'bg-purple-50' : 'hover:bg-gray-50'}`}
+                    >
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">{m.nomor}</td>
+                      <td className="px-6 py-4 text-sm text-gray-500">{m.wilayah}</td>
+                      <td className="px-6 py-4 text-sm font-bold text-gray-700">{(prob * 100).toFixed(2)}%</td>
+                      <td className="px-6 py-4 text-sm"><RiskBadge status={status} /></td>
+                    </tr>
+                    {isExpanded && (
+                      <tr className="bg-gray-50 border-b border-gray-100">
+                        <td colSpan="4" className="px-6 py-4">
+                          <div className="flex items-center justify-between bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                            <div className="text-sm text-gray-600">
+                              Buka profil detail untuk melihat faktor penentu klasifikasi dan historis kehadiran jemaat <strong>{m.nomor}</strong>.
+                            </div>
+                            <button 
+                              onClick={() => navigate(`/member?id=${m.nomor}`)}
+                              className="inline-flex items-center space-x-2 px-4 py-2 bg-primary text-white hover:bg-purple-700 rounded-lg font-semibold shadow-sm transition-colors text-sm"
+                            >
+                              <span>Lihat Detail Jemaat</span>
+                              <ArrowRight size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+              {currentData.length === 0 && (
+                <tr>
+                  <td colSpan="4" className="px-6 py-8 text-center text-gray-500">
+                    Tidak ada data jemaat yang sesuai filter.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        {renderPagination()}
+      </div>
+    </div>
+  );
+};
+
+export default PriorityJemaat;
