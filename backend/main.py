@@ -166,7 +166,7 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
         "nomor": row["Nomor_str"],
         "gender": row["Gender"],
         "wilayah": row["Wilayah"],
-        "alamat": row.get("Alamat", "Tidak Diketahui"),
+        "alamat": "Tidak Diketahui" if pd.isna(row.get("Alamat")) else str(row.get("Alamat")),
         "features": {
             "Total_Hadir_2024": safe_float(row["Total_Hadir_2024"]),
             "Total_Hadir_2025": safe_float(row["Total_Hadir_2025"]),
@@ -249,3 +249,5 @@ def get_models(user: str = Depends(require_auth)):
         }
     }
 # reload backend
+
+# Trigger reload

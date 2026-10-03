@@ -111,11 +111,31 @@ const MemberDetail = () => {
           <div>
             <h3 className="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Historis Kehadiran (Hingga 31 Des 2025)</h3>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              <FeatureCard title="Hadir 2024" value={member.features.Total_Hadir_2024} />
-              <FeatureCard title="Hadir 2025" value={member.features.Total_Hadir_2025} />
-              <FeatureCard title="Active Mos '25" value={member.features.Active_Months_2025} />
-              <FeatureCard title="Variability '25" value={member.features.Variability_2025?.toFixed(2)} />
-              <FeatureCard title="Trend H2-H1" value={member.features.Trend_H2_H1_2025} />
+              <FeatureCard 
+                title="Hadir 2024" 
+                value={member.features.Total_Hadir_2024} 
+                tooltip="Total kehadiran hari Minggu di tahun 2024 (terhitung sejak awal mula sistem absensi dijalankan hingga Desember 2024)."
+              />
+              <FeatureCard 
+                title="Hadir 2025" 
+                value={member.features.Total_Hadir_2025} 
+                tooltip="Total kehadiran ibadah hari Minggu selama setahun penuh (Januari - Desember 2025)."
+              />
+              <FeatureCard 
+                title="Active Mos '25" 
+                value={member.features.Active_Months_2025} 
+                tooltip="Jumlah bulan aktif di tahun 2025 (berapa banyak bulan berbeda di mana jemaat hadir minimal 1 kali)."
+              />
+              <FeatureCard 
+                title="Variability '25" 
+                value={member.features.Variability_2025?.toFixed(2)} 
+                tooltip="Tingkat ketidakkonsistenan kehadiran di 2025. Dihitung dari standar deviasi kehadiran bulanan (makin tinggi nilainya, makin tidak menentu pola kehadirannya)."
+              />
+              <FeatureCard 
+                title="Trend H2-H1" 
+                value={member.features.Trend_H2_H1_2025} 
+                tooltip="Tren perubahan kehadiran di 2025. Dihitung dari total hadir Semester 2 (Jul-Des) dikurangi Semester 1 (Jan-Jun). Nilai negatif = tren menurun."
+              />
             </div>
           </div>
 
@@ -176,10 +196,10 @@ const MemberDetail = () => {
   );
 };
 
-const FeatureCard = ({ title, value }) => (
-  <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm text-center">
-    <div className="text-gray-500 text-xs font-semibold uppercase tracking-wider mb-1">{title}</div>
-    <div className="text-gray-900 text-xl font-bold">{value !== null && value !== undefined ? value : '?'}</div>
+const FeatureCard = ({ title, value, tooltip }) => (
+  <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm text-center relative group" title={tooltip}>
+    <div className="text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-1 border-b border-dashed border-gray-300 inline-block cursor-help pb-0.5">{title}</div>
+    <div className="text-gray-900 text-xl font-bold mt-1">{value !== null && value !== undefined ? value : '?'}</div>
   </div>
 );
 
