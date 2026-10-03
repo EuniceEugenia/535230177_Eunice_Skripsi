@@ -1,0 +1,251 @@
+from fastapi import FastAPI, HTTPException, Query, Depends, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+# Trigger reload
+from pydantic import BaseModel
+import pandas as pd
+import joblib
+import numpy as np
+import os
+import math
+import bcrypt
+import secrets
+from dotenv import load_dotenv
+
+load_dotenv()
+
+app = FastAPI(title="GKB Attendance Risk Dashboard API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], # Needs explicit origin for credentials
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Configuration
+DASHBOARD_DATA_PATH = os.path.join("outputs", "dashboard", "dashboard_data.csv")
+SHAP_RF_PATH = os.path.join("outputs", "dashboard", "shap_values_rf.pkl")
+SHAP_XGB_PATH = os.path.join("outputs", "dashboard", "shap_values_xgb.pkl")
+FEATURE_NAMES_PATH = os.path.join("outputs", "dashboard", "feature_names.pkl")
+
+RF_THRESHOLD = 0.45
+XGB_THRESHOLD = 0.55
+
+# Auth Configuration
+ADMIN_EMAIL = os.getenv("DASHBOARD_ADMIN_EMAIL", "admin@gkb-dashboard.local")
+ADMIN_HASH = os.getenv("DASHBOARD_ADMIN_PASSWORD_HASH", "$2b$12$PV93Iq3bE7Ua3qseLS0jeuhdpIot/zBUG6Qw.qShgmSXEf11Lvu9S")
+ACTIVE_SESSIONS = {}
+
+# Global in-memory cache
+DATA = {}
+
+@app.on_event("startup")
+def load_data():
+    if not os.path.exists(DASHBOARD_DATA_PATH):
+        raise RuntimeError("Dashboard data not found. Run pipeline first.")
+    
+    df = pd.read_csv(DASHBOARD_DATA_PATH)
+    df['Wilayah'] = df['Wilayah'].fillna('Unknown').astype(str)
+    df['Wilayah'] = df['Wilayah'].replace({'LK': 'Luar Kota', 'Luar Kota (Jakarta)': 'Luar Kota'})
+    
+    df['RF_Risk_Label'] = df['RF_Prob'].apply(lambda x: "Berisiko" if x >= RF_THRESHOLD else "Aman")
+    df['XGB_Risk_Label'] = df['XGB_Prob'].apply(lambda x: "Berisiko" if x >= XGB_THRESHOLD else "Aman")
+    df['Nomor_str'] = df['Nomor'].astype(str)
+    
+    DATA['df'] = df
+    
+    DATA['shap_rf'] = joblib.load(SHAP_RF_PATH)
+    DATA['shap_xgb'] = joblib.load(SHAP_XGB_PATH)
+    DATA['feature_names'] = joblib.load(FEATURE_NAMES_PATH)
+    
+def safe_float(val):
+    if pd.isna(val) or math.isnan(val):
+        return None
+    return float(val)
+
+# --- AUTHENTICATION ---
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+@app.post("/api/auth/login")
+def login(req: LoginRequest, response: Response):
+    if req.email != ADMIN_EMAIL:
+        raise HTTPException(status_code=401, detail="Email atau password salah.")
+    
+    try:
+        if not bcrypt.checkpw(req.password.encode('utf-8'), ADMIN_HASH.encode('utf-8')):
+            raise HTTPException(status_code=401, detail="Email atau password salah.")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Email atau password salah.")
+        
+    session_id = secrets.token_hex(32)
+    ACTIVE_SESSIONS[session_id] = req.email
+    
+    response.set_cookie(
+        key="session_id",
+        value=session_id,
+        httponly=True,
+        samesite="lax",
+        secure=False  # Since local dev is http
+    )
+    return {"authenticated": True}
+
+@app.get("/api/auth/me")
+def get_me(request: Request):
+    session_id = request.cookies.get("session_id")
+    if not session_id or session_id not in ACTIVE_SESSIONS:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return {"authenticated": True, "email": ACTIVE_SESSIONS[session_id]}
+
+@app.post("/api/auth/logout")
+def logout(request: Request, response: Response):
+    session_id = request.cookies.get("session_id")
+    if session_id in ACTIVE_SESSIONS:
+        del ACTIVE_SESSIONS[session_id]
+    
+    response.delete_cookie("session_id")
+    return {"message": "Logged out"}
+
+def require_auth(request: Request):
+    session_id = request.cookies.get("session_id")
+    if not session_id or session_id not in ACTIVE_SESSIONS:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return ACTIVE_SESSIONS[session_id]
+
+# --- API ENDPOINTS ---
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "population": len(DATA.get('df', []))}
+
+@app.get("/api/members")
+def get_members(
+    wilayah: str = None,
+    risk_class: str = None,
+    search: str = None,
+    sort_by: str = "RF_Prob",
+    user: str = Depends(require_auth)
+):
+    df = DATA['df']
+    
+    if wilayah:
+        df = df[df['Wilayah'] == wilayah]
+    if risk_class:
+        if sort_by == "RF_Prob":
+            df = df[df['RF_Risk_Label'] == risk_class]
+        else:
+            df = df[df['XGB_Risk_Label'] == risk_class]
+    if search:
+        df = df[df['Nomor_str'].str.contains(search)]
+        
+    df = df.sort_values(by=sort_by, ascending=False)
+    
+    results = []
+    for _, row in df.iterrows():
+        results.append({
+            "nomor": row["Nomor_str"],
+            "wilayah": row["Wilayah"],
+            "rf_probability": safe_float(row["RF_Prob"]),
+            "rf_class": row["RF_Risk_Label"],
+            "xgb_probability": safe_float(row["XGB_Prob"]),
+            "xgb_class": row["XGB_Risk_Label"]
+        })
+    return {"members": results, "total": len(results)}
+
+@app.get("/api/members/{nomor}")
+def get_member_detail(nomor: str, user: str = Depends(require_auth)):
+    df = DATA['df']
+    jemaat = df[df['Nomor_str'] == nomor]
+    if jemaat.empty:
+        raise HTTPException(status_code=404, detail="Jemaat tidak ditemukan")
+    
+    row = jemaat.iloc[0]
+    
+    return {
+        "nomor": row["Nomor_str"],
+        "gender": row["Gender"],
+        "wilayah": row["Wilayah"],
+        "alamat": row.get("Alamat", "Tidak Diketahui"),
+        "features": {
+            "Total_Hadir_2024": safe_float(row["Total_Hadir_2024"]),
+            "Total_Hadir_2025": safe_float(row["Total_Hadir_2025"]),
+            "Active_Months_2025": safe_float(row.get("Active_Months_2025")),
+            "Variability_2025": safe_float(row.get("Variability_2025")),
+            "Trend_H2_H1_2025": safe_float(row.get("Trend_H2_H1_2025")),
+        },
+        "predictions": {
+            "random_forest": {
+                "probability": safe_float(row["RF_Prob"]),
+                "class": row["RF_Risk_Label"],
+                "threshold": RF_THRESHOLD
+            },
+            "xgboost": {
+                "probability": safe_float(row["XGB_Prob"]),
+                "class": row["XGB_Risk_Label"],
+                "threshold": XGB_THRESHOLD
+            }
+        }
+    }
+
+@app.get("/api/members/{nomor}/shap")
+def get_member_shap(nomor: str, user: str = Depends(require_auth)):
+    df = DATA['df']
+    jemaat_idx_list = df.index[df['Nomor_str'] == nomor].tolist()
+    if not jemaat_idx_list:
+        raise HTTPException(status_code=404, detail="Jemaat tidak ditemukan")
+    
+    jemaat_idx = jemaat_idx_list[0]
+    
+    shap_rf = DATA['shap_rf']
+    shap_xgb = DATA['shap_xgb']
+    
+    if len(shap_rf.shape) == 3:
+        rf_contrib = shap_rf[jemaat_idx, :, 1]
+    else:
+        rf_contrib = shap_rf[jemaat_idx]
+        
+    xgb_contrib = shap_xgb[jemaat_idx]
+    
+    return {
+        "nomor": nomor,
+        "features": list(DATA['feature_names']),
+        "random_forest_shap": rf_contrib.tolist(),
+        "xgboost_shap": xgb_contrib.tolist()
+    }
+
+@app.get("/api/models")
+def get_models(user: str = Depends(require_auth)):
+    return {
+        "random_forest": {
+            "threshold": RF_THRESHOLD,
+            "accuracy": 0.7766,
+            "precision": 0.4643,
+            "recall": 0.6842,
+            "f1_score": 0.5532,
+            "specificity": 0.8000,
+            "roc_auc": 0.8711,
+            "cm": {
+                "tn": 120,
+                "fp": 30,
+                "fn": 12,
+                "tp": 26
+            }
+        },
+        "xgboost": {
+            "threshold": XGB_THRESHOLD,
+            "accuracy": 0.7926,
+            "precision": 0.4915,
+            "recall": 0.7632,
+            "f1_score": 0.5979,
+            "specificity": 0.8000,
+            "roc_auc": 0.8650,
+            "cm": {
+                "tn": 120,
+                "fp": 30,
+                "fn": 9,
+                "tp": 29
+            }
+        }
+    }
+# reload backend
