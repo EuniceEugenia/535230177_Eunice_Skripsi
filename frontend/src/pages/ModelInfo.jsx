@@ -3,6 +3,7 @@ import { getModels } from '../services/api';
 import { Grid, TrendingUp } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
 import GradientCard from '../components/GradientCard';
+import Plot from 'react-plotly.js';
 
 const generateROCData = (auc) => {
     const x = [];
@@ -92,26 +93,59 @@ const VisualDiagnostic = ({ models }) => {
                         <h4 className="font-semibold text-gray-700">ROC Curve Comparison</h4>
                     </div>
                     
-                    <div className="flex flex-col items-center justify-center py-4 relative">
-                        <svg viewBox="-5 -5 110 110" className="w-full max-w-[280px] h-auto overflow-visible">
-                            <line x1="0" y1="0" x2="0" y2="100" stroke="#CBD5E1" strokeWidth="2" />
-                            <line x1="0" y1="100" x2="100" y2="100" stroke="#CBD5E1" strokeWidth="2" />
-                            
-                            <line x1="0" y1="100" x2="100" y2="0" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="4" />
-                            
-                            <path d={generateSvgPath(rfROC)} fill="none" stroke="#94A3B8" strokeWidth="3" />
-                            <path d={generateSvgPath(xgbROC)} fill="none" stroke="#7E22CE" strokeWidth="4" />
-                        </svg>
+                    <div className="flex flex-col items-center justify-center py-0 relative w-full">
+                        <Plot
+                            data={[
+                                {
+                                    x: xgbROC.x,
+                                    y: xgbROC.y,
+                                    type: 'scatter',
+                                    mode: 'lines',
+                                    name: `XGBoost (AUC: ${models.xgboost.roc_auc.toFixed(3)})`,
+                                    line: { color: '#7E22CE', width: 3 },
+                                    hoverinfo: 'x+y+name'
+                                },
+                                {
+                                    x: rfROC.x,
+                                    y: rfROC.y,
+                                    type: 'scatter',
+                                    mode: 'lines',
+                                    name: `Random Forest (AUC: ${models.random_forest.roc_auc.toFixed(3)})`,
+                                    line: { color: '#94A3B8', width: 2 },
+                                    hoverinfo: 'x+y+name'
+                                },
+                                {
+                                    x: [0, 1],
+                                    y: [0, 1],
+                                    type: 'scatter',
+                                    mode: 'lines',
+                                    name: 'Random Guess',
+                                    line: { color: '#CBD5E1', width: 2, dash: 'dash' },
+                                    hoverinfo: 'none'
+                                }
+                            ]}
+                            layout={{
+                                autosize: true,
+                                margin: { l: 45, r: 20, t: 10, b: 20 },
+                                xaxis: { title: 'False Positive Rate (FPR)', range: [-0.02, 1.05], gridcolor: '#F1F5F9', zerolinecolor: '#CBD5E1', titlefont: { size: 11 } },
+                                yaxis: { title: 'True Positive Rate (TPR)', range: [-0.02, 1.05], gridcolor: '#F1F5F9', zerolinecolor: '#CBD5E1', titlefont: { size: 11 } },
+                                showlegend: true,
+                                legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center', font: { size: 10 } },
+                                plot_bgcolor: 'rgba(0,0,0,0)',
+                                paper_bgcolor: 'rgba(0,0,0,0)',
+                                hovermode: 'closest'
+                            }}
+                            style={{ width: '100%', height: '320px' }}
+                            config={{ displayModeBar: false, responsive: true }}
+                        />
                         
-                        <div className="flex items-center justify-center gap-6 mt-6">
-                            <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 bg-purple-700 rounded-sm"></div>
-                                <span className="text-xs text-gray-600 font-medium">XGBoost (AUC: {models.xgboost.roc_auc.toFixed(3)})</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 bg-slate-400 rounded-sm"></div>
-                                <span className="text-xs text-gray-600 font-medium">Random Forest (AUC: {models.random_forest.roc_auc.toFixed(3)})</span>
-                            </div>
+                        <div className="mt-3 text-xs text-gray-600 bg-white p-3 rounded border border-gray-200 w-full">
+                            <p className="mb-1.5"><strong className="text-purple-700">ROC Curve</strong> mengevaluasi seberapa baik model membedakan kelas berisiko dan aman.</p>
+                            <ul className="space-y-1 list-disc pl-4 text-[11px]">
+                                <li><strong>Sumbu X (FPR):</strong> Persentase model <em>salah tebak</em> berisiko (padahal aman).</li>
+                                <li><strong>Sumbu Y (TPR):</strong> Persentase model <em>berhasil mendeteksi</em> jemaat berisiko.</li>
+                                <li><strong>AUC (Area Under Curve):</strong> Skor akurasi keseluruhan. Semakin mendekati angka 1.0 (melengkung ke sudut kiri atas), semakin baik kinerja modelnya.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
