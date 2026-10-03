@@ -6,6 +6,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, confusion_matrix
+import sys
+import os
+sys.path.append(os.path.dirname(__file__))
+from feature_engineering import generate_enhanced_features
 
 # Directories
 model_dir = 'outputs/models'
@@ -14,9 +18,11 @@ os.makedirs(out_dir, exist_ok=True)
 
 # Load dataset
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
+df = generate_enhanced_features(df)
 
 # Features & Target
-FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025"]
+FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
+            "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025"]
 TARGET = "Risiko_Turun"
 X = df[FEATURES].copy()
 y = df[TARGET].copy()
@@ -36,8 +42,8 @@ X_test_processed = preprocessor.transform(X_test)
 feature_names = preprocessor.get_feature_names_out()
 
 # Model Input Integrity Assertions
-assert X_train_processed.shape == (750, 18), f"Expected shape (750, 18), got {X_train_processed.shape}"
-assert X_test_processed.shape == (188, 18), f"Expected shape (188, 18), got {X_test_processed.shape}"
+assert X_train_processed.shape == (750, 21), f"Expected shape (750, 21), got {X_train_processed.shape}"
+assert X_test_processed.shape == (188, 21), f"Expected shape (188, 21), got {X_test_processed.shape}"
 assert "Risiko_Turun" not in feature_names
 assert "Nomor" not in feature_names
 assert "Total_Hadir_2026" not in feature_names

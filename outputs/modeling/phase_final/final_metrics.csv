@@ -1,0 +1,3 @@
+Model,Threshold,Accuracy,Precision Risk,Recall Risk,F1 Risk,Specificity,ROC-AUC,PR-AUC
+RF,0.45,0.7766,0.4643,0.6842,0.5532,0.8,0.8711,0.6092
+XGB,0.55,0.7926,0.4915,0.7632,0.5979,0.8,0.865,0.6073
