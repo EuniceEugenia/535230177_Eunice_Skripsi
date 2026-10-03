@@ -64,7 +64,7 @@ const Login = () => {
         {/* Header */}
         <div className="flex flex-col items-center mb-8">
           <img src="/logo.jpg" alt="GKB Logo" className="w-16 h-auto object-contain mb-4" />
-          <h1 className="text-2xl font-medium text-primary text-center leading-tight mb-2">
+          <h1 className="text-2xl font-medium bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent text-center leading-tight mb-2">
             GKB Attendance Risk<br />Dashboard
           </h1>
           <p className="text-sm text-gray-500 text-center">
@@ -136,7 +136,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-secondary hover:bg-[#a81a62] text-white font-medium py-3 px-4 rounded-full transition-colors flex justify-center items-center mt-2 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white font-medium py-3 px-4 rounded-full transition-opacity flex justify-center items-center mt-2 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {loading ? (
               'Memproses...'

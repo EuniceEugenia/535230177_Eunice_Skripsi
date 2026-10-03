@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getModels } from '../services/api';
 import { Grid, TrendingUp } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
+import GradientCard from '../components/GradientCard';
 
 const generateROCData = (auc) => {
     const x = [];
@@ -34,9 +35,7 @@ const VisualDiagnostic = ({ models }) => {
     const rfROC = generateROCData(models.random_forest.roc_auc);
 
     return (
-        <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-200 mb-10">
-            <h3 className="text-xl font-bold text-gray-800 mb-6">Visual Diagnostic Analysis</h3>
-            
+        <GradientCard title="Visual Diagnostic Analysis" className="mb-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Confusion Matrix */}
                 <div className="bg-gray-50 rounded-xl p-6">
@@ -117,7 +116,7 @@ const VisualDiagnostic = ({ models }) => {
                     </div>
                 </div>
             </div>
-        </div>
+        </GradientCard>
     );
 };
 
@@ -145,7 +144,7 @@ const ModelInfo = () => {
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-primary mb-2">Informasi Kandidat Model</h1>
+        <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Informasi Kandidat Model</h1>
         <p className="text-gray-500">Penelitian ini menggunakan dua kandidat model yang dievaluasi secara setara. Keputusan klasifikasi didasarkan pada threshold optimal yang diseleksi dari validasi Out-Of-Fold (OOF).</p>
       </div>
 
@@ -156,8 +155,7 @@ const ModelInfo = () => {
 
       <VisualDiagnostic models={models} />
 
-      <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
-        <h3 className="text-xl font-bold text-gray-800 mb-4">Fitur Terkunci (Locked Predictors)</h3>
+      <GradientCard title="Fitur Terkunci (Locked Predictors)">
         <p className="text-gray-600 mb-4">Tujuh (7) fitur yang digunakan dalam modeling berdasarkan audit pipeline final:</p>
         <ol className="list-decimal list-inside space-y-2 text-gray-700 font-medium">
           <li>Gender</li>
@@ -168,18 +166,14 @@ const ModelInfo = () => {
           <li>Variability_2025</li>
           <li>Trend_H2_H1_2025</li>
         </ol>
-      </div>
+      </GradientCard>
     </div>
   );
 };
 
 const ModelCard = ({ title, data }) => (
-  <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-    <div className="bg-primary px-6 py-4 border-b border-gray-200">
-      <h2 className="text-xl font-bold text-white">{title}</h2>
-    </div>
-    <div className="p-6">
-      <table className="w-full text-left">
+  <GradientCard title={title}>
+    <table className="w-full text-left">
         <tbody className="divide-y divide-gray-100">
           <tr>
             <th className="py-3 font-medium text-gray-500 w-1/2">Status</th>
@@ -214,9 +208,8 @@ const ModelCard = ({ title, data }) => (
             <td className="py-3 text-gray-800">{(data.roc_auc * 100).toFixed(2)}%</td>
           </tr>
         </tbody>
-      </table>
-    </div>
-  </div>
+    </table>
+  </GradientCard>
 );
 
 export default ModelInfo;

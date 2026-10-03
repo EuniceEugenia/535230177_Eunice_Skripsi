@@ -3,7 +3,9 @@ import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Users, UserSquare, Info, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const Sidebar = () => {
+import { X } from 'lucide-react';
+
+const Sidebar = ({ isOpen, setIsOpen }) => {
   const { logout } = useAuth();
   
   const navItems = [
@@ -14,39 +16,66 @@ const Sidebar = () => {
   ];
 
   return (
-    <div className="w-64 bg-white border-r border-gray-200 flex flex-col h-full">
-      <div className="p-6 border-b border-gray-200 flex flex-col items-center">
-        <img src="/logo.jpg" alt="GKB Logo" className="w-36 h-auto object-contain mb-4" />
-        <h2 className="text-xl font-bold text-primary text-center">GKB Dashboard</h2>
-      </div>
-      <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-        {navItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            className={({ isActive }) =>
-              `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
-                isActive
-                  ? 'bg-primary text-white font-medium'
-                  : 'text-gray-600 hover:bg-purple-50 hover:text-primary'
-              }`
-            }
+    <>
+      {/* Mobile overlay */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-20 lg:hidden"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+      
+      {/* Sidebar */}
+      <div 
+        className={`bg-gradient-to-b from-primary to-secondary flex flex-col h-full transition-all duration-300 ease-in-out overflow-hidden z-30 fixed lg:relative ${
+          isOpen ? 'w-64 translate-x-0' : 'w-0 -translate-x-full lg:translate-x-0 lg:w-0'
+        }`}
+      >
+        <div className="p-6 border-b border-white/10 flex flex-col items-center relative w-64">
+          {/* Close button for mobile */}
+          <button 
+            className="absolute top-4 right-4 text-white/70 hover:text-white lg:hidden"
+            onClick={() => setIsOpen(false)}
           >
-            {item.icon}
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-      </nav>
-      <div className="p-4 border-t border-gray-200">
-        <button
-          onClick={logout}
-          className="flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors text-red-600 hover:bg-red-50 w-full font-medium"
-        >
-          <LogOut size={20} />
-          <span>Keluar</span>
-        </button>
+            <X size={20} />
+          </button>
+          
+          <div className="bg-white p-2 rounded-xl mb-4">
+            <img src="/logo.jpg" alt="GKB Logo" className="w-28 h-auto object-contain" />
+          </div>
+          <h2 className="text-xl font-bold text-white text-center">GKB Dashboard</h2>
+        </div>
+        
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto w-64">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              className={({ isActive }) =>
+                `flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+                  isActive
+                    ? 'bg-white text-primary font-medium shadow-md shadow-black/10'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                }`
+              }
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        
+        <div className="p-4 border-t border-white/10 w-64">
+          <button
+            onClick={logout}
+            className="flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors text-white/90 hover:bg-black/20 hover:text-white w-full font-medium"
+          >
+            <LogOut size={20} />
+            <span>Keluar</span>
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

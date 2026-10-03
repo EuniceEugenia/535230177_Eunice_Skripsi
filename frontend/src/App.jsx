@@ -9,12 +9,27 @@ import MemberDetail from './pages/MemberDetail';
 import ModelInfo from './pages/ModelInfo';
 import Login from './pages/Login';
 
+import { Menu } from 'lucide-react';
+
 const DashboardLayout = () => {
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
+
   return (
-    <div className="flex h-screen bg-bg">
-      <Sidebar />
-      <div className="flex-1 overflow-auto p-8">
-        <Outlet />
+    <div className="flex h-screen bg-bg overflow-hidden">
+      <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Topbar for burger */}
+        <header className="h-16 bg-white border-b border-gray-200 flex items-center px-4 shrink-0 shadow-sm z-10">
+           <button 
+             onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
+             className="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
+           >
+             <Menu size={24} />
+           </button>
+        </header>
+        <main className="flex-1 overflow-auto p-8">
+          <Outlet />
+        </main>
       </div>
     </div>
   );

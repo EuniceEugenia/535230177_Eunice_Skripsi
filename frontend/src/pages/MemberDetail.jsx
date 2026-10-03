@@ -73,7 +73,7 @@ const MemberDetail = () => {
           <span className="text-lg leading-none">&larr;</span>
           <span>Kembali ke Daftar Jemaat</span>
         </button>
-        <h1 className="text-3xl font-bold text-primary mb-2">Detail Jemaat & Penjelasan Prediksi</h1>
+        <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Detail Jemaat & Penjelasan Prediksi</h1>
       </div>
 
       <div className="flex space-x-4 mb-8 bg-white p-4 rounded-xl border border-gray-200 shadow-sm items-center">
@@ -96,7 +96,7 @@ const MemberDetail = () => {
       {!loading && !error && member && (
         <div className="space-y-6">
           {/* Header */}
-          <div className="bg-primary p-6 rounded-xl shadow-sm">
+          <div className="bg-gradient-to-r from-primary to-secondary p-6 rounded-xl shadow-sm">
             <h2 className="text-2xl font-bold text-white mb-2">Profil Jemaat ID: {member.nomor}</h2>
             <div className="text-purple-200 flex items-center space-x-4">
               <span><strong>Gender:</strong> {member.gender}</span>

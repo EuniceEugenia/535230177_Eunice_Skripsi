@@ -99,7 +99,7 @@ const Overview = () => {
 
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
-          <div className="bg-primary px-8 py-5">
+          <div className="bg-gradient-to-r from-primary to-secondary px-8 py-5">
             <h2 className="text-xl font-bold text-white mb-1">Distribution of Risk Classifications</h2>
             <p className="text-purple-200 text-sm">Proporsi jemaat berdasarkan probabilitas {modelChoice}</p>
           </div>
@@ -174,7 +174,7 @@ const Overview = () => {
         </div>
 
         <div className="w-full lg:w-[420px] bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
-          <div className="bg-primary px-8 py-5">
+          <div className="bg-gradient-to-r from-primary to-secondary px-8 py-5">
             <h2 className="text-xl font-bold text-white">Model Summary</h2>
           </div>
           <div className="p-8 flex flex-col flex-1">

@@ -174,7 +174,7 @@ const PriorityJemaat = () => {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <div className="bg-primary px-8 py-6 rounded-xl shadow-sm mb-6">
+      <div className="bg-gradient-to-r from-primary to-secondary px-8 py-6 rounded-xl shadow-sm mb-6">
         <h1 className="text-3xl font-bold text-white mb-2">Priority Jemaat</h1>
         <p className="text-purple-200 text-lg">Daftar jemaat diurutkan berdasarkan probabilitas risiko dari tinggi ke rendah.</p>
       </div>
@@ -223,7 +223,7 @@ const PriorityJemaat = () => {
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-primary text-white">
+            <thead className="bg-gradient-to-r from-primary to-secondary text-white">
               <tr>
                 <th className="px-6 py-4 font-semibold text-sm">Nomor</th>
                 <th className="px-6 py-4 font-semibold text-sm">Wilayah</th>
@@ -257,7 +257,7 @@ const PriorityJemaat = () => {
                             </div>
                             <button 
                               onClick={() => navigate(`/member?id=${m.nomor}`)}
-                              className="inline-flex items-center space-x-2 px-4 py-2 bg-primary text-white hover:bg-purple-700 rounded-lg font-semibold shadow-sm transition-colors text-sm"
+                              className="inline-flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-primary to-secondary text-white hover:opacity-90 rounded-lg font-semibold shadow-sm transition-opacity text-sm"
                             >
                               <span>Lihat Detail Jemaat</span>
                               <ArrowRight size={16} />
