@@ -5,6 +5,71 @@ import KpiCard from '../components/KpiCard';
 import { Users, AlertTriangle, CheckCircle, Network } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+const WilayahTable = ({ wilayahStats }) => {
+  const [expandedAman, setExpandedAman] = React.useState({});
+  const [expandedBerisiko, setExpandedBerisiko] = React.useState({});
+
+  const toggleAman = (w) => setExpandedAman(prev => ({...prev, [w]: !prev[w]}));
+  const toggleBerisiko = (w) => setExpandedBerisiko(prev => ({...prev, [w]: !prev[w]}));
+
+  return (
+    <div className="overflow-x-auto border border-gray-200 rounded-xl">
+      <table className="w-full text-left text-sm text-gray-700">
+        <thead className="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
+          <tr>
+            <th className="px-6 py-4">Wilayah</th>
+            <th className="px-6 py-4 text-center">Total Jemaat</th>
+            <th className="px-6 py-4">Jumlah Aman</th>
+            <th className="px-6 py-4">Jumlah Berisiko</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100">
+          {wilayahStats.map(([w, stats]) => (
+            <React.Fragment key={w}>
+              <tr className="hover:bg-gray-50/50 align-top">
+                <td className="px-6 py-4 font-bold text-gray-800 whitespace-nowrap">{w}</td>
+                <td className="px-6 py-4 text-center font-semibold text-gray-900">{stats.total}</td>
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">{stats.aman}</span>
+                    {stats.aman > 0 && (
+                      <button onClick={() => toggleAman(w)} className="text-xs text-primary hover:text-secondary font-medium transition-colors">
+                        {expandedAman[w] ? 'Tutup Detail' : 'Lihat ID'}
+                      </button>
+                    )}
+                  </div>
+                  {expandedAman[w] && (
+                    <div className="mt-3 text-[11px] text-gray-600 bg-emerald-50/50 p-3 rounded-lg border border-emerald-100 leading-relaxed max-h-32 overflow-y-auto">
+                      <span className="font-semibold text-emerald-800 block mb-1">ID Jemaat Aman:</span>
+                      {stats.amanList.join(', ')}
+                    </div>
+                  )}
+                </td>
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md">{stats.berisiko}</span>
+                    {stats.berisiko > 0 && (
+                      <button onClick={() => toggleBerisiko(w)} className="text-xs text-primary hover:text-secondary font-medium transition-colors">
+                        {expandedBerisiko[w] ? 'Tutup Detail' : 'Lihat ID'}
+                      </button>
+                    )}
+                  </div>
+                  {expandedBerisiko[w] && (
+                    <div className="mt-3 text-[11px] text-gray-600 bg-rose-50/50 p-3 rounded-lg border border-rose-100 leading-relaxed max-h-32 overflow-y-auto">
+                      <span className="font-semibold text-rose-800 block mb-1">ID Jemaat Berisiko:</span>
+                      {stats.berisikoList.join(', ')}
+                    </div>
+                  )}
+                </td>
+              </tr>
+            </React.Fragment>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
 const Overview = () => {
   const [data, setData] = useState(null);
   const [modelsData, setModelsData] = useState(null);
@@ -47,6 +112,25 @@ const Overview = () => {
   const safePercentage = total > 0 ? ((amanCount / total) * 100).toFixed(0) : 0;
 
   const currentModelMetrics = modelChoice === 'Random Forest' ? modelsData.random_forest : modelsData.xgboost;
+
+  const wilayahMap = {};
+  data.members.forEach(m => {
+    const rClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
+    const w = m.wilayah || 'Unknown';
+    if (!wilayahMap[w]) {
+      wilayahMap[w] = { total: 0, aman: 0, berisiko: 0, amanList: [], berisikoList: [] };
+    }
+    wilayahMap[w].total++;
+    if (rClass === 'Aman') {
+      wilayahMap[w].aman++;
+      wilayahMap[w].amanList.push(m.nomor);
+    } else {
+      wilayahMap[w].berisiko++;
+      wilayahMap[w].berisikoList.push(m.nomor);
+    }
+  });
+
+  const sortedWilayah = Object.entries(wilayahMap).sort((a, b) => b[1].total - a[1].total);
 
   return (
     <div className="max-w-6xl mx-auto font-sans">
@@ -217,7 +301,41 @@ const Overview = () => {
           </Link>
         </div>
       </div>
-    </div>
+      </div>
+
+      {/* Wilayah Section */}
+      <div className="mt-8 bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
+        <div className="bg-gradient-to-r from-primary to-secondary px-8 py-5 border-b border-transparent">
+          <h2 className="text-xl font-bold text-white mb-1">Persebaran Wilayah & Sektor Jemaat</h2>
+          <p className="text-purple-200 text-sm">Peta pembagian sektor dan rincian prediksi risiko per wilayah</p>
+        </div>
+        <div className="p-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+             <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm flex flex-col bg-gray-50/50">
+                <div className="bg-white border-b border-gray-200 px-5 py-3">
+                  <h3 className="font-bold text-gray-800">Peta Wilayah</h3>
+                </div>
+                <div className="p-4 flex-1 flex items-center justify-center">
+                  <img src="/images/peta_wilayah.jpeg" alt="Peta Wilayah" className="w-full h-auto max-h-[350px] object-contain rounded-lg shadow-sm" />
+                </div>
+             </div>
+             <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm flex flex-col bg-gray-50/50">
+                <div className="bg-white border-b border-gray-200 px-5 py-3">
+                  <h3 className="font-bold text-gray-800">Pembagian Sektor</h3>
+                </div>
+                <div className="p-4 flex-1 flex items-center justify-center">
+                  <img src="/images/pembagian_sektor.jpeg" alt="Pembagian Sektor" className="w-full h-auto max-h-[350px] object-contain rounded-lg shadow-sm" />
+                </div>
+             </div>
+          </div>
+          
+          <div className="mb-4">
+            <h3 className="text-lg font-bold text-gray-800 mb-2">Detail Jemaat per Wilayah</h3>
+            <p className="text-sm text-gray-600 mb-4">Klik 'Lihat ID' untuk menampilkan nomor identifikasi jemaat pada masing-masing kategori risiko di wilayah terkait.</p>
+            <WilayahTable wilayahStats={sortedWilayah} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
