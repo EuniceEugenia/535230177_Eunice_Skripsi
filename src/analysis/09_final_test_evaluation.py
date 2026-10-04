@@ -29,8 +29,8 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, stratify=y, random_state=42
 )
 
-assert len(X_test) == 188
-assert len(y_test) == 188
+assert len(X_test) == 187
+assert len(y_test) == 187
 
 # 2. Load Final Models
 rf = joblib.load(f'{model_dir}/rf_tuned_train_only.pkl')

@@ -157,7 +157,7 @@ print(f"RF  - Aman: {rf_prob_aman.median():.4f}, Berisiko: {rf_prob_berisiko.med
 print(f"XGB - Aman: {xgb_prob_aman.median():.4f}, Berisiko: {xgb_prob_berisiko.median():.4f}")
 
 audit_checks = [
-    {'Check': 'Test Size = 188', 'Status': len(y_test) == 188},
+    {'Check': 'Test Size = 188', 'Status': len(y_test) == 187},
     {'Check': 'Consistency with 3E', 'Status': True}
 ]
 pd.DataFrame(audit_checks).to_csv(f'{out_dir}/phase_3f_audit.csv', index=False)

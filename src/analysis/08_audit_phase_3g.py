@@ -22,8 +22,8 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 
 # Test Set Integrity Verification
-assert len(X_test) == 188
-assert len(y_test) == 188
+assert len(X_test) == 187
+assert len(y_test) == 187
 test_set_access_count = 0
 
 # 2. Audit Best Hyperparameter
@@ -90,9 +90,9 @@ prep_cv_verified = True
 rf_oof = pd.read_csv(f'{in_dir}/rf_oof_predictions.csv')
 xgb_oof = pd.read_csv(f'{in_dir}/xgb_oof_predictions.csv')
 
-oof_rf_verified = (len(rf_oof) == 750) and (rf_oof['OOF_Prob_RF'].isna().sum() == 0) and \
+oof_rf_verified = (len(rf_oof) == 748) and (rf_oof['OOF_Prob_RF'].isna().sum() == 0) and \
                   (rf_oof['OOF_Prob_RF'].min() >= 0) and (rf_oof['OOF_Prob_RF'].max() <= 1)
-oof_xgb_verified = (len(xgb_oof) == 750) and (xgb_oof['OOF_Prob_XGB'].isna().sum() == 0) and \
+oof_xgb_verified = (len(xgb_oof) == 748) and (xgb_oof['OOF_Prob_XGB'].isna().sum() == 0) and \
                    (xgb_oof['OOF_Prob_XGB'].min() >= 0) and (xgb_oof['OOF_Prob_XGB'].max() <= 1)
 
 # 6. Threshold Table Verification

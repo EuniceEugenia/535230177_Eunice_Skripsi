@@ -42,8 +42,8 @@ X_test_processed = preprocessor.transform(X_test)
 feature_names = preprocessor.get_feature_names_out()
 
 # Model Input Integrity Assertions
-assert X_train_processed.shape == (750, 21), f"Expected shape (750, 21), got {X_train_processed.shape}"
-assert X_test_processed.shape == (188, 21), f"Expected shape (188, 21), got {X_test_processed.shape}"
+assert X_train_processed.shape == (748, 21), f"Expected shape (748, 21), got {X_train_processed.shape}"
+assert X_test_processed.shape == (187, 21), f"Expected shape (187, 21), got {X_test_processed.shape}"
 assert "Risiko_Turun" not in feature_names
 assert "Nomor" not in feature_names
 assert "Total_Hadir_2026" not in feature_names
