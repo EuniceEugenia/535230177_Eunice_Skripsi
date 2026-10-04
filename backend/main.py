@@ -29,8 +29,8 @@ SHAP_RF_PATH = os.path.join("outputs", "dashboard", "shap_values_rf.pkl")
 SHAP_XGB_PATH = os.path.join("outputs", "dashboard", "shap_values_xgb.pkl")
 FEATURE_NAMES_PATH = os.path.join("outputs", "dashboard", "feature_names.pkl")
 
-RF_THRESHOLD = 0.45
-XGB_THRESHOLD = 0.55
+RF_THRESHOLD = 0.6
+XGB_THRESHOLD = 0.6
 
 # Auth Configuration
 ADMIN_EMAIL = os.getenv("DASHBOARD_ADMIN_EMAIL", "admin@gkb-dashboard.local")
@@ -219,32 +219,32 @@ def get_models(user: str = Depends(require_auth)):
     return {
         "random_forest": {
             "threshold": RF_THRESHOLD,
-            "accuracy": 0.7766,
-            "precision": 0.4643,
-            "recall": 0.6842,
-            "f1_score": 0.5532,
-            "specificity": 0.8000,
-            "roc_auc": 0.8711,
+            "accuracy": 0.7754,
+            "precision": 0.4386,
+            "recall": 0.7143,
+            "f1_score": 0.5435,
+            "specificity": 0.7895,
+            "roc_auc": 0.8523,
             "cm": {
                 "tn": 120,
-                "fp": 30,
-                "fn": 12,
-                "tp": 26
+                "fp": 32,
+                "fn": 10,
+                "tp": 25
             }
         },
         "xgboost": {
             "threshold": XGB_THRESHOLD,
-            "accuracy": 0.7926,
-            "precision": 0.4915,
-            "recall": 0.7632,
-            "f1_score": 0.5979,
-            "specificity": 0.8000,
-            "roc_auc": 0.8650,
+            "accuracy": 0.7807,
+            "precision": 0.4464,
+            "recall": 0.7143,
+            "f1_score": 0.5495,
+            "specificity": 0.7961,
+            "roc_auc": 0.8307,
             "cm": {
-                "tn": 120,
-                "fp": 30,
-                "fn": 9,
-                "tp": 29
+                "tn": 121,
+                "fp": 31,
+                "fn": 10,
+                "tp": 25
             }
         }
     }
