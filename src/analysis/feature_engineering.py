@@ -40,7 +40,7 @@ def build_attendance_matrix(df_raw, sun_cols, nomor_list):
         df_temp[str(dt)] = attended.astype(int)
     return df_temp[df_temp['Nomor'].isin(nomor_list)].set_index('Nomor')
 
-def generate_enhanced_features(df_jemaat, file_2025='dataset/raw/attendance_2025.xls.xlsx'):
+def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2025.xlsx'):
     """
     Computes Active_Months_2025, Variability_2025, and Trend_H2_H1_2025
     from raw 2025 attendance data, merging them into the provided df_jemaat.
