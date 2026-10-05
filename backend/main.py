@@ -126,7 +126,12 @@ def get_members(
     sort_by: str = "RF_Prob",
     user: str = Depends(require_auth)
 ):
-    df = DATA['df']
+    df = DATA['df'].copy()
+    
+    # Override for Inactive members
+    inactive_mask = df['Total_Hadir_2025'] == 0
+    df.loc[inactive_mask, 'RF_Risk_Label'] = 'Tidak Aktif'
+    df.loc[inactive_mask, 'XGB_Risk_Label'] = 'Tidak Aktif'
     
     if wilayah:
         df = df[df['Wilayah'] == wilayah]
@@ -181,12 +186,12 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
         "predictions": {
             "random_forest": {
                 "probability": safe_float(row["RF_Prob"]),
-                "class": row["RF_Risk_Label"],
+                "class": "Tidak Aktif" if row["Total_Hadir_2025"] == 0 else row["RF_Risk_Label"],
                 "threshold": RF_THRESHOLD
             },
             "xgboost": {
                 "probability": safe_float(row["XGB_Prob"]),
-                "class": row["XGB_Risk_Label"],
+                "class": "Tidak Aktif" if row["Total_Hadir_2025"] == 0 else row["XGB_Risk_Label"],
                 "threshold": XGB_THRESHOLD
             }
         }
