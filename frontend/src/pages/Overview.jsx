@@ -131,7 +131,11 @@ const Overview = () => {
     }
   });
 
-  const sortedWilayah = Object.entries(wilayahMap).sort((a, b) => b[1].total - a[1].total);
+  const sortedWilayah = Object.entries(wilayahMap).map(([w, stats]) => {
+    stats.amanList.sort((a, b) => parseInt(a) - parseInt(b));
+    stats.berisikoList.sort((a, b) => parseInt(a) - parseInt(b));
+    return [w, stats];
+  }).sort((a, b) => b[1].total - a[1].total);
 
   return (
     <div className="max-w-6xl mx-auto font-sans">
