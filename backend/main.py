@@ -172,6 +172,8 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
             "Active_Months_2025": safe_float(row.get("Active_Months_2025")),
             "Variability_2025": safe_float(row.get("Variability_2025")),
             "Trend_H2_H1_2025": safe_float(row.get("Trend_H2_H1_2025")),
+            "Rasio_Hari_Raya": safe_float(row.get("Rasio_Hari_Raya")),
+            "Detail_Hari_Raya": str(row.get("Detail_Hari_Raya", "")),
         },
         "predictions": {
             "random_forest": {

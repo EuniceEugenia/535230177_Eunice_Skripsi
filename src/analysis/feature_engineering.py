@@ -87,10 +87,22 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
     att_25 = att_25.reindex(nomor_list).fillna(0)
     hol_25 = hol_25.reindex(nomor_list).fillna(0)
     
+    holiday_names = {
+        date(2025, 3, 5): "Rabu Abu",
+        date(2025, 4, 13): "Minggu Palma",
+        date(2025, 4, 17): "Kamis Putih",
+        date(2025, 4, 18): "Jumat Agung",
+        date(2025, 4, 20): "Paskah",
+        date(2025, 5, 29): "Kenaikan Yesus Kristus",
+        date(2025, 6, 8): "Pentakosta",
+        date(2025, 12, 25): "Natal"
+    }
+
     active_months = []
     var_attendance = []
     trend_h2_h1 = []
     rasio_hari_raya = []
+    detail_hari_raya = []
     
     total_holidays = len(unique_holidays) if len(unique_holidays) > 0 else 8
     
@@ -108,12 +120,26 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
         h2 = sum(monthly_att[6:])
         trend_h2_h1.append(h2 - h1)
         
-        hol_att = hol_25.loc[idx].sum() if idx in hol_25.index else 0
+        if idx in hol_25.index:
+            hol_row = hol_25.loc[idx]
+            hol_att = hol_row.sum()
+            attended_hols = []
+            for dt_str, val in hol_row.items():
+                if val > 0:
+                    dt = datetime.strptime(dt_str, '%Y-%m-%d').date()
+                    name = holiday_names.get(dt, str(dt))
+                    attended_hols.append(name)
+            detail_hari_raya.append(", ".join(attended_hols))
+        else:
+            hol_att = 0
+            detail_hari_raya.append("")
+            
         rasio_hari_raya.append(hol_att / total_holidays)
         
     df_enh['Active_Months_2025'] = active_months
     df_enh['Variability_2025'] = var_attendance
     df_enh['Trend_H2_H1_2025'] = trend_h2_h1
     df_enh['Rasio_Hari_Raya'] = rasio_hari_raya
+    df_enh['Detail_Hari_Raya'] = detail_hari_raya
     
     return df_enh

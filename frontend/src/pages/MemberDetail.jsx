@@ -13,6 +13,7 @@ const MemberDetail = () => {
   const [shapData, setShapData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [holidayModalOpen, setHolidayModalOpen] = useState(false);
   
   const [modelChoice, setModelChoice] = useState('Random Forest');
 
@@ -139,10 +140,42 @@ const MemberDetail = () => {
               <FeatureCard 
                 title="Hari Raya %" 
                 value={member.features.Rasio_Hari_Raya?.toFixed(2)} 
-                tooltip="Rasio kehadiran pada Hari Raya (Paskah, Natal, dll) dibanding kehadiran total tahunan. Mendekati 1.0 berarti jemaat lebih condong hadir hanya di momen hari raya."
+                tooltip="Tingkat kehadiran jemaat khusus pada kebaktian Hari Raya (Paskah, Natal, dsb) dari total keseluruhan Hari Raya di tahun tersebut. Nilai yang tinggi menandakan jemaat aktif mengikuti perayaan besar gereja. Klik untuk detail."
+                onClick={() => setHolidayModalOpen(true)}
               />
             </div>
           </div>
+          
+          {/* Holiday Modal */}
+          {holidayModalOpen && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setHolidayModalOpen(false)}>
+              <div className="bg-white rounded-xl shadow-lg max-w-sm w-full p-6" onClick={e => e.stopPropagation()}>
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-lg font-bold text-gray-900">Rincian Hari Raya 2025</h3>
+                  <button onClick={() => setHolidayModalOpen(false)} className="text-gray-400 hover:text-gray-600">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                  </button>
+                </div>
+                <div className="text-gray-700">
+                  <p className="mb-2 text-sm text-gray-500">Perayaan yang dihadiri oleh jemaat ini:</p>
+                  {member.features.Detail_Hari_Raya ? (
+                    <ul className="space-y-1 mt-2 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                      {member.features.Detail_Hari_Raya.split(',').map((holiday, idx) => (
+                        <li key={idx} className="flex items-center text-sm font-medium text-gray-800">
+                          <span className="text-green-500 mr-2">✅</span> {holiday.trim()}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="text-sm italic text-gray-500 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                      Tidak ada kehadiran yang tercatat pada momen Hari Raya di tahun 2025.
+                    </div>
+                  )}
+                </div>
+                <button onClick={() => setHolidayModalOpen(false)} className="mt-6 w-full py-2 bg-primary text-white rounded-lg font-medium hover:bg-opacity-90 transition-colors">Tutup</button>
+              </div>
+            </div>
+          )}
 
           {/* Predictions */}
           <div>
@@ -201,9 +234,13 @@ const MemberDetail = () => {
   );
 };
 
-const FeatureCard = ({ title, value, tooltip }) => (
-  <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm text-center relative group" title={tooltip}>
-    <div className="text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-1 border-b border-dashed border-gray-300 inline-block cursor-help pb-0.5">{title}</div>
+const FeatureCard = ({ title, value, tooltip, onClick }) => (
+  <div 
+    className={`bg-white border border-gray-200 rounded-lg p-4 shadow-sm text-center relative group ${onClick ? 'cursor-pointer hover:border-primary hover:shadow-md transition-all' : ''}`} 
+    title={tooltip}
+    onClick={onClick}
+  >
+    <div className={`text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-1 border-b border-dashed border-gray-300 inline-block pb-0.5 ${onClick ? 'cursor-pointer' : 'cursor-help'}`}>{title}</div>
     <div className="text-gray-900 text-xl font-bold mt-1">{value !== null && value !== undefined ? value : '?'}</div>
   </div>
 );

@@ -53,7 +53,7 @@ xgb_pred = (xgb_prob >= thresholds['XGB']).astype(int)
 
 # 3. SAVE DASHBOARD DATA
 df_dash = df[['Nomor', 'Gender', 'Alamat', 'Wilayah', 'Total_Hadir_2024', 'Total_Hadir_2025',
-              'Active_Months_2025', 'Variability_2025', 'Trend_H2_H1_2025', 'Rasio_Hari_Raya', TARGET]].copy()
+              'Active_Months_2025', 'Variability_2025', 'Trend_H2_H1_2025', 'Rasio_Hari_Raya', 'Detail_Hari_Raya', TARGET]].copy()
 df_dash['RF_Prob'] = rf_prob
 df_dash['RF_Pred'] = rf_pred
 df_dash['XGB_Prob'] = xgb_prob
