@@ -21,7 +21,7 @@ trigger: always_on
 
 ## 3. Data Privacy & Ethical Constraints
 - **Anonymization**: Pastikan ID Jemaat hanya menggunakan fitur `Nomor` anonim. Jangan meng-generate nama palsu.
-- **Wilayah**: Tetap representasikan wilayah dalam bentuk *encoded category* untuk menjaga kerahasiaan geospasial GKB.
+- **Wilayah & Alamat**: Representasikan wilayah utama dalam bentuk *encoded category*, namun data `Alamat` tetap boleh disertakan di sistem/dashboard sebagai pelengkap informatif berdasarkan izin yang telah diperoleh (selama tidak menyertakan nama lengkap jemaat).
 
 ## 4. Hallucination Guardrails for AI
 - Jangan pernah mengarang hasil metrik, confusion matrix, atau visualisasi SHAP sebelum kode di `04_ModelTraining.ipynb` benar-benar dieksekusi.

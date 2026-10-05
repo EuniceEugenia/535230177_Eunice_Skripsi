@@ -101,7 +101,7 @@ const MemberDetail = () => {
             <div className="text-purple-200 flex items-center space-x-4">
               <span><strong>Gender:</strong> {member.gender}</span>
               <span className="text-purple-400">|</span>
-              <span><strong>Wilayah:</strong> {member.wilayah}</span>
+              <span><strong>Kategori Wilayah:</strong> {member.wilayah}</span>
               <span className="text-purple-400">|</span>
               <span><strong>Alamat:</strong> {member.alamat || 'Tidak Diketahui'}</span>
             </div>
