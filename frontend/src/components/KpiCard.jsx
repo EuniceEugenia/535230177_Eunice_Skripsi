@@ -1,8 +1,11 @@
 import React from 'react';
 
-const KpiCard = ({ title, value, icon, badgeText, badgeColor, trendText, trendColor }) => {
+const KpiCard = ({ title, value, icon, badgeText, badgeColor, trendText, trendColor, onClick }) => {
   return (
-    <div className="bg-card border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden">
+    <div 
+      className={`bg-card border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden ${onClick ? 'cursor-pointer hover:border-primary hover:shadow-md transition-all' : ''}`}
+      onClick={onClick}
+    >
       {/* Decorative corner background (optional subtle color) */}
       <div className={`absolute -top-6 -right-6 w-24 h-24 rounded-full opacity-10 ${badgeColor === 'red' ? 'bg-red-500' : badgeColor === 'green' ? 'bg-green-500' : 'bg-primary'}`}></div>
       

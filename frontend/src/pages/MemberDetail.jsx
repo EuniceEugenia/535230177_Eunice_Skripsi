@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { getMembers, getMemberDetail, getMemberShap } from '../services/api';
 import RiskBadge from '../components/RiskBadge';
@@ -67,14 +68,14 @@ const MemberDetail = () => {
   return (
     <div className="max-w-6xl mx-auto pb-10">
       <div className="mb-6 flex flex-col items-start">
-        <button 
-          onClick={() => window.history.length > 1 ? window.history.back() : window.location.href = '/priority'}
-          className="mb-6 inline-flex items-center space-x-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 font-semibold rounded-lg shadow-sm hover:bg-gray-50 hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-        >
-          <span className="text-lg leading-none">&larr;</span>
-          <span>Kembali ke Daftar Jemaat</span>
-        </button>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Detail Jemaat & Penjelasan Prediksi</h1>
+          <button 
+            onClick={() => window.history.length > 1 ? window.history.back() : window.location.href = '/priority'}
+            className="mb-6 inline-flex items-center space-x-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 font-semibold rounded-lg shadow-sm hover:bg-gray-50 hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          >
+            <span className="text-lg leading-none">&larr;</span>
+            <span>Kembali</span>
+          </button>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Detail Jemaat & Penjelasan Prediksi</h1>
       </div>
 
       <div className="flex space-x-4 mb-8 bg-white p-4 rounded-xl border border-gray-200 shadow-sm items-center">
@@ -111,7 +112,7 @@ const MemberDetail = () => {
           {/* Features */}
           <div>
             <h3 className="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Historis Kehadiran (Hingga 31 Des 2025)</h3>
-            <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
               <FeatureCard 
                 title="Hadir 2024" 
                 value={member.features.Total_Hadir_2024} 
@@ -143,11 +144,26 @@ const MemberDetail = () => {
                 tooltip="Tingkat kehadiran jemaat khusus pada kebaktian Hari Raya (Paskah, Natal, dsb) dari total keseluruhan Hari Raya di tahun tersebut. Nilai yang tinggi menandakan jemaat aktif mengikuti perayaan besar gereja. Klik untuk detail."
                 onClick={() => setHolidayModalOpen(true)}
               />
+              <FeatureCard 
+                title="Aktif Komisi" 
+                value={member.features.Aktif_Komisi_2025 === 1 ? 'Ya' : 'Tidak'} 
+                tooltip="Apakah jemaat aktif dalam kegiatan Komisi (PW/Usindah) pada tahun 2025."
+              />
+              <FeatureCard 
+                title="Anak/Remaja" 
+                value={member.features.Jumlah_Anak_Aktif_2025} 
+                tooltip="Jumlah anak (Sekolah Minggu/Remaja) yang tertaut dengan jemaat ini pada tahun 2025."
+              />
+              <FeatureCard 
+                title="Anak Berhenti" 
+                value={member.features.Anak_Berhenti === 1 ? 'Ya' : 'Tidak'} 
+                tooltip="Apakah ada anak dari keluarga jemaat ini yang aktif di 2024 namun tidak hadir sama sekali di 2025."
+              />
             </div>
           </div>
           
           {/* Holiday Modal */}
-          {holidayModalOpen && (
+          {holidayModalOpen && createPortal(
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setHolidayModalOpen(false)}>
               <div className="bg-white rounded-xl shadow-lg max-w-sm w-full p-6" onClick={e => e.stopPropagation()}>
                 <div className="flex justify-between items-center mb-4">
@@ -158,7 +174,7 @@ const MemberDetail = () => {
                 </div>
                 <div className="text-gray-700">
                   <p className="mb-2 text-sm text-gray-500">Perayaan yang dihadiri oleh jemaat ini:</p>
-                  {member.features.Detail_Hari_Raya ? (
+                  {member.features.Detail_Hari_Raya && member.features.Detail_Hari_Raya.toLowerCase() !== 'nan' ? (
                     <ul className="space-y-1 mt-2 bg-gray-50 p-3 rounded-lg border border-gray-100">
                       {member.features.Detail_Hari_Raya.split(',').map((holiday, idx) => (
                         <li key={idx} className="flex items-center text-sm font-medium text-gray-800">
@@ -174,7 +190,8 @@ const MemberDetail = () => {
                 </div>
                 <button onClick={() => setHolidayModalOpen(false)} className="mt-6 w-full py-2 bg-primary text-white rounded-lg font-medium hover:bg-opacity-90 transition-colors">Tutup</button>
               </div>
-            </div>
+            </div>,
+            document.body
           )}
 
           {/* Predictions */}

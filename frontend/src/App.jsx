@@ -27,7 +27,7 @@ const DashboardLayout = () => {
              <Menu size={24} />
            </button>
         </header>
-        <main className="flex-1 overflow-auto p-8">
+        <main id="main-scroll-container" className="flex-1 overflow-auto p-8">
           <Outlet />
         </main>
       </div>

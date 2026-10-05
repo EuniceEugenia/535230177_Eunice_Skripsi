@@ -40,6 +40,15 @@ const PriorityJemaat = () => {
       try {
         const result = await getMembers();
         setData(result);
+
+        // Restore scroll position after data is loaded
+        setTimeout(() => {
+          const savedScroll = sessionStorage.getItem('priorityScroll');
+          if (savedScroll) {
+            const main = document.getElementById('main-scroll-container');
+            if (main) main.scrollTop = parseInt(savedScroll, 10);
+          }
+        }, 100);
       } catch (error) {
         console.error(error);
       } finally {
@@ -47,6 +56,17 @@ const PriorityJemaat = () => {
       }
     };
     fetchData();
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = (e) => {
+      sessionStorage.setItem('priorityScroll', e.target.scrollTop);
+    };
+    const main = document.getElementById('main-scroll-container');
+    if (main) main.addEventListener('scroll', handleScroll);
+    return () => {
+      if (main) main.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   if (loading) return <div className="text-gray-500">Loading data...</div>;

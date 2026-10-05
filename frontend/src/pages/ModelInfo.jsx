@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getModels } from '../services/api';
-import { Grid, TrendingUp } from 'lucide-react';
+import { Grid, TrendingUp, AlertTriangle } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
 import GradientCard from '../components/GradientCard';
 import Plot from 'react-plotly.js';
@@ -190,17 +190,39 @@ const ModelInfo = () => {
       <VisualDiagnostic models={models} />
 
       <GradientCard title="Fitur Terkunci (Locked Predictors)">
-        <p className="text-gray-600 mb-4">Delapan (8) fitur yang digunakan dalam modeling berdasarkan audit pipeline final:</p>
-        <ol className="list-decimal list-inside space-y-2 text-gray-700 font-medium">
-          <li>Gender</li>
-          <li>Wilayah</li>
-          <li>Total_Hadir_2024</li>
-          <li>Total_Hadir_2025</li>
-          <li>Active_Months_2025</li>
-          <li>Variability_2025</li>
-          <li>Trend_H2_H1_2025</li>
-          <li>Rasio_Hari_Raya</li>
-        </ol>
+        <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mb-6 rounded-r-md">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
+            </div>
+            <div className="ml-3">
+              <h3 className="text-sm font-bold text-amber-800">Catatan Penting (Disclaimer)</h3>
+              <div className="mt-1 text-sm text-amber-700">
+                <p>
+                  Sistem ini bekerja murni berdasarkan pengolahan data presensi historis <b>secara komputasional</b>. 
+                  Sistem tidak dapat melacak alasan nyata di balik ketidakhadiran jemaat. 
+                  Sangat mungkin prediksi "Berisiko" terjadi karena alasan wajar seperti: lupa melakukan <i>check-in</i> presensi, sakit, pekerjaan dinas, pindah ke luar kota, sedang berhalangan, atau rutin beribadah melalui tayangan <i>online</i> (YouTube) di rumah sehingga tidak terlacak oleh absensi fisik.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-gray-600 mb-4 font-medium">Sebelas (11) faktor penentu (fitur) yang digunakan mesin untuk mengenali pola jemaat berisiko mundur:</p>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FeatureExplanation title="1. Gender" description="Jenis kelamin jemaat (Pria/Wanita)." />
+          <FeatureExplanation title="2. Wilayah" description="Kategori wilayah tempat tinggal jemaat berdasarkan data administrasi gereja." />
+          <FeatureExplanation title="3. Total Hadir 2024" description="Jumlah kehadiran ibadah hari Minggu selama keseluruhan tahun 2024." />
+          <FeatureExplanation title="4. Total Hadir 2025" description="Jumlah kehadiran ibadah hari Minggu selama keseluruhan tahun 2025." />
+          <FeatureExplanation title="5. Active Months 2025" description="Berapa banyak bulan yang berbeda di mana jemaat hadir minimal satu kali pada tahun 2025." />
+          <FeatureExplanation title="6. Variability 2025" description="Tingkat ketidakkonsistenan kehadiran bulanan. Makin tinggi angkanya, makin tidak menentu pola kehadirannya." />
+          <FeatureExplanation title="7. Trend H2 vs H1 2025" description="Perbandingan kehadiran paruh kedua (Jul-Des) terhadap paruh pertama (Jan-Jun) tahun 2025. Angka negatif menunjukkan tren yang makin menurun." />
+          <FeatureExplanation title="8. Rasio Hari Raya" description="Seberapa sering jemaat hadir khusus pada perayaan besar gereja (seperti Natal & Paskah) dari total keseluruhan hari raya." />
+          <FeatureExplanation title="9. Aktif Komisi 2025" description="Apakah jemaat terdata aktif mengikuti kegiatan komisi seperti Persekutuan Wanita (PW) atau Usia Indah (Lansia)." />
+          <FeatureExplanation title="10. Jumlah Anak/Remaja Aktif 2025" description="Berapa banyak anak (Sekolah Minggu/Remaja) yang tercatat bernaung di bawah orang tua/jemaat ini." />
+          <FeatureExplanation title="11. Anak Berhenti" description="Apakah ada anak dari jemaat ini yang rutin datang di tahun lalu, tetapi tiba-tiba berhenti hadir sepenuhnya di tahun ini." />
+        </div>
       </GradientCard>
     </div>
   );
@@ -245,6 +267,13 @@ const ModelCard = ({ title, data }) => (
         </tbody>
     </table>
   </GradientCard>
+);
+
+const FeatureExplanation = ({ title, description }) => (
+  <div className="bg-white p-4 border border-gray-100 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+    <h4 className="font-bold text-primary text-sm mb-1">{title}</h4>
+    <p className="text-gray-600 text-xs leading-relaxed">{description}</p>
+  </div>
 );
 
 export default ModelInfo;
