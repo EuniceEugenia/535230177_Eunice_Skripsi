@@ -3,15 +3,17 @@ import { createPortal } from 'react-dom';
 import Plot from 'react-plotly.js';
 import { getMembers, getModels, getStats } from '../services/api';
 import KpiCard from '../components/KpiCard';
-import { Users, AlertTriangle, CheckCircle, Network, X, ExternalLink, Info } from 'lucide-react';
+import { Users, AlertTriangle, CheckCircle, Network, X, ExternalLink, Info, XCircle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const WilayahTable = ({ wilayahStats }) => {
   const [expandedAman, setExpandedAman] = React.useState({});
   const [expandedBerisiko, setExpandedBerisiko] = React.useState({});
+  const [expandedTidakAktif, setExpandedTidakAktif] = React.useState({});
 
   const toggleAman = (w) => setExpandedAman(prev => ({...prev, [w]: !prev[w]}));
   const toggleBerisiko = (w) => setExpandedBerisiko(prev => ({...prev, [w]: !prev[w]}));
+  const toggleTidakAktif = (w) => setExpandedTidakAktif(prev => ({...prev, [w]: !prev[w]}));
 
   return (
     <div className="overflow-x-auto border border-gray-200 rounded-xl">
@@ -22,6 +24,7 @@ const WilayahTable = ({ wilayahStats }) => {
             <th className="px-6 py-4 text-center">Total Jemaat</th>
             <th className="px-6 py-4">Jumlah Aman</th>
             <th className="px-6 py-4">Jumlah Berisiko</th>
+            <th className="px-6 py-4">Jumlah Tidak Aktif</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
@@ -59,6 +62,22 @@ const WilayahTable = ({ wilayahStats }) => {
                     <div className="mt-3 text-[11px] text-gray-600 bg-rose-50/50 p-3 rounded-lg border border-rose-100 leading-relaxed max-h-32 overflow-y-auto">
                       <span className="font-semibold text-rose-800 block mb-1">ID Jemaat Berisiko:</span>
                       {stats.berisikoList.join(', ')}
+                    </div>
+                  )}
+                </td>
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-md">{stats.tidakAktif}</span>
+                    {stats.tidakAktif > 0 && (
+                      <button onClick={() => toggleTidakAktif(w)} className="text-xs text-primary hover:text-secondary font-medium transition-colors">
+                        {expandedTidakAktif[w] ? 'Tutup Detail' : 'Lihat ID'}
+                      </button>
+                    )}
+                  </div>
+                  {expandedTidakAktif[w] && (
+                    <div className="mt-3 text-[11px] text-gray-600 bg-gray-50/50 p-3 rounded-lg border border-gray-200 leading-relaxed max-h-32 overflow-y-auto">
+                      <span className="font-semibold text-gray-800 block mb-1">ID Jemaat Tidak Aktif:</span>
+                      {stats.tidakAktifList.join(', ')}
                     </div>
                   )}
                 </td>
@@ -140,15 +159,18 @@ const Overview = () => {
   
   let amanCount = 0;
   let berisikoCount = 0;
+  let tidakAktifCount = 0;
 
   data.members.forEach(m => {
     const rClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
     if (rClass === 'Aman') amanCount++;
-    if (rClass === 'Berisiko') berisikoCount++;
+    else if (rClass === 'Berisiko') berisikoCount++;
+    else if (rClass === 'Tidak Aktif') tidakAktifCount++;
   });
 
   const riskPercentage = total > 0 ? ((berisikoCount / total) * 100).toFixed(0) : 0;
   const safePercentage = total > 0 ? ((amanCount / total) * 100).toFixed(0) : 0;
+  const inactivePercentage = total > 0 ? ((tidakAktifCount / total) * 100).toFixed(0) : 0;
 
   const currentModelMetrics = modelChoice === 'Random Forest' ? modelsData.random_forest : modelsData.xgboost;
 
@@ -157,21 +179,25 @@ const Overview = () => {
     const rClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
     const w = m.wilayah || 'Unknown';
     if (!wilayahMap[w]) {
-      wilayahMap[w] = { total: 0, aman: 0, berisiko: 0, amanList: [], berisikoList: [] };
+      wilayahMap[w] = { total: 0, aman: 0, berisiko: 0, tidakAktif: 0, amanList: [], berisikoList: [], tidakAktifList: [] };
     }
     wilayahMap[w].total++;
     if (rClass === 'Aman') {
       wilayahMap[w].aman++;
       wilayahMap[w].amanList.push(m.nomor);
-    } else {
+    } else if (rClass === 'Berisiko') {
       wilayahMap[w].berisiko++;
       wilayahMap[w].berisikoList.push(m.nomor);
+    } else if (rClass === 'Tidak Aktif') {
+      wilayahMap[w].tidakAktif++;
+      wilayahMap[w].tidakAktifList.push(m.nomor);
     }
   });
 
   const sortedWilayah = Object.entries(wilayahMap).map(([w, stats]) => {
     stats.amanList.sort((a, b) => parseInt(a) - parseInt(b));
     stats.berisikoList.sort((a, b) => parseInt(a) - parseInt(b));
+    stats.tidakAktifList.sort((a, b) => parseInt(a) - parseInt(b));
     return [w, stats];
   }).sort((a, b) => b[1].total - a[1].total);
 
@@ -201,26 +227,33 @@ const Overview = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <KpiCard 
-          title="Total Members Analyzed" 
+          title="Total Jemaat" 
           value={total.toLocaleString()} 
           icon={<Users size={20} />} 
           badgeColor="default"
         />
         <KpiCard 
-          title="Berisiko (At Risk)" 
+          title="Berisiko" 
           value={berisikoCount.toLocaleString()} 
           icon={<AlertTriangle size={20} />} 
           badgeText={`${riskPercentage}%`}
           badgeColor="red"
         />
         <KpiCard 
-          title="Tidak Berisiko (Stable)" 
+          title="Aman" 
           value={amanCount.toLocaleString()} 
           icon={<CheckCircle size={20} />} 
           badgeText={`${safePercentage}%`}
           badgeColor="green"
+        />
+        <KpiCard 
+          title="Tidak Aktif" 
+          value={tidakAktifCount.toLocaleString()} 
+          icon={<XCircle size={20} />} 
+          badgeText={`${inactivePercentage}%`}
+          badgeColor="default"
         />
       </div>
 
@@ -268,8 +301,8 @@ const Overview = () => {
             <Plot
               data={[
                 {
-                  values: [berisikoCount, amanCount],
-                  labels: [`Berisiko`, `Tidak Berisiko`],
+                  values: [berisikoCount, amanCount, tidakAktifCount],
+                  labels: [`Berisiko`, `Aman`, `Tidak Aktif`],
                   type: 'pie',
                   hole: 0.6,
                   sort: false,
@@ -284,7 +317,7 @@ const Overview = () => {
                     padding: { t: 12, b: 12, l: 16, r: 16 }
                   },
                   marker: {
-                    colors: ['#D32F2F', '#10B981'],
+                    colors: ['#D32F2F', '#10B981', '#9CA3AF'],
                     line: {
                       color: '#ffffff',
                       width: 5
