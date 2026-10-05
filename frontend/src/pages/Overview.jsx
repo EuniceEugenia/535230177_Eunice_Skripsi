@@ -6,6 +6,19 @@ import KpiCard from '../components/KpiCard';
 import { Users, AlertTriangle, CheckCircle, Network, X, ExternalLink, Info, XCircle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
+const KpiTitleWithInfo = ({ title, tooltip }) => (
+  <div className="flex items-center gap-1.5">
+    <span>{title}</span>
+    <div className="group relative flex items-center justify-center p-1 -m-1">
+      <Info size={16} className="text-gray-400 hover:text-primary transition-colors cursor-help" />
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-72 p-3 bg-gray-900 text-white text-xs rounded-xl shadow-xl z-50 normal-case font-normal text-left leading-relaxed pointer-events-none">
+        {tooltip}
+        <div className="absolute left-1/2 -translate-x-1/2 top-full -mt-1 w-2 h-2 bg-gray-900 rotate-45"></div>
+      </div>
+    </div>
+  </div>
+);
+
 const WilayahTable = ({ wilayahStats }) => {
   const [expandedAman, setExpandedAman] = React.useState({});
   const [expandedBerisiko, setExpandedBerisiko] = React.useState({});
@@ -229,27 +242,27 @@ const Overview = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <KpiCard 
-          title="Total Jemaat" 
+          title={<KpiTitleWithInfo title="Total Jemaat" tooltip="Total keseluruhan jemaat unik dewasa (Umum) yang terdaftar dan dievaluasi dalam dataset." />}
           value={total.toLocaleString()} 
           icon={<Users size={20} />} 
           badgeColor="default"
         />
         <KpiCard 
-          title="Berisiko" 
+          title={<KpiTitleWithInfo title="Berisiko" tooltip="Jemaat yang diprediksi oleh sistem memiliki probabilitas tinggi untuk mengurangi intensitas kehadiran mereka di masa depan." />}
           value={berisikoCount.toLocaleString()} 
           icon={<AlertTriangle size={20} />} 
           badgeText={`${riskPercentage}%`}
           badgeColor="red"
         />
         <KpiCard 
-          title="Aman" 
+          title={<KpiTitleWithInfo title="Aman" tooltip="Jemaat yang diprediksi stabil dan akan tetap mempertahankan rutinitas kehadiran mereka di gereja." />}
           value={amanCount.toLocaleString()} 
           icon={<CheckCircle size={20} />} 
           badgeText={`${safePercentage}%`}
           badgeColor="green"
         />
         <KpiCard 
-          title="Tidak Aktif" 
+          title={<KpiTitleWithInfo title="Tidak Aktif" tooltip="Jemaat yang sama sekali tidak pernah tercatat hadir (Kehadiran = 0) dalam Ibadah Umum sepanjang tahun 2025." />}
           value={tidakAktifCount.toLocaleString()} 
           icon={<XCircle size={20} />} 
           badgeText={`${inactivePercentage}%`}
@@ -259,7 +272,7 @@ const Overview = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <KpiCard 
-          title="Jemaat Aktif Komisi" 
+          title={<KpiTitleWithInfo title="Jemaat Aktif Komisi" tooltip="Jumlah jemaat dewasa yang juga tercatat aktif beribadah dalam komisi (PW atau Usindah)." />}
           value={statsData.jemaat_aktif_komisi.toLocaleString()} 
           icon={<Users size={20} />} 
           badgeText="PW & Usindah"
@@ -268,20 +281,17 @@ const Overview = () => {
         />
         <KpiCard 
           title={
-            <div className="flex items-center gap-1.5">
-              <span>Anak/Remaja Tertaut (via Alamat)</span>
-              <div className="group relative flex items-center justify-center p-1 -m-1">
-                <Info size={16} className="text-gray-400 hover:text-primary transition-colors cursor-help" />
-                <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-72 p-3 bg-gray-900 text-white text-xs rounded-xl shadow-xl z-50 normal-case font-normal text-left leading-relaxed pointer-events-none">
+            <KpiTitleWithInfo 
+              title="Anak/Remaja Tertaut (via Alamat)" 
+              tooltip={
+                <>
                   Jumlah anak/remaja yang berhasil ditautkan ke jemaat dewasa berdasarkan kecocokan alamat rumah.
                   <div className="mt-2 text-gray-300">
                     <strong>Catatan:</strong> Anak tanpa data alamat atau alamat tidak lengkap (≤ 10 karakter) tidak termasuk dalam hitungan ini.
                   </div>
-                  {/* Tooltip Arrow */}
-                  <div className="absolute left-1/2 -translate-x-1/2 top-full -mt-1 w-2 h-2 bg-gray-900 rotate-45"></div>
-                </div>
-              </div>
-            </div>
+                </>
+              }
+            />
           }  
           value={statsData.anak_tertaut_2025.toLocaleString()} 
           icon={<Users size={20} />} 
