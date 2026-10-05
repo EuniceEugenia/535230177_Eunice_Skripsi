@@ -15,9 +15,9 @@ trigger: always_on
 - **Format Sitasi**: IEEE format (misal: [1], [2]). Wajib menggunakan referensi yang selaras dan mutakhir.
 
 ## 2. Document & Content Structure Alignment
-- **Bab 1**: Fokuskan pada masalah *early warning* absensi jemaat. Fitur historis yang digunakan hanya frekuensi longitudinal dan demografi. **Dilarang menulis/menjanjikan variabel "sesi ibadah" dan "jam check-in".**
-- **Bab 2**: Saat menjelaskan target (Label), wajib menyertakan formulasi matematis untuk threshold penurunan rata-rata >50% dan memberikan justifikasi bahwa angka operasional ini mewakili indikasi absen 2-3 bulan sesuai wawancara GKB.
-- **Bab 3**: Wajib secara eksplisit mendeskripsikan *Temporal Split* (Pemisahan Fitur 2024-2025 dan Target 2026) untuk mencegah *Data Leakage*. Wajib menjelaskan penggunaan teknik *class weighting* di tahap modeling untuk menangani *imbalance data*.
+- **Bab 1**: Fokuskan pada masalah *early warning* absensi jemaat. Fitur historis diekspansi mencakup frekuensi longitudinal (Ibadah Umum & Komisi PW/Usindah) dan demografi keluarga (status anak di Sekolah Minggu). **Dilarang menulis/menjanjikan variabel "sesi ibadah" dan "jam check-in".**
+- **Bab 2**: Saat menjelaskan target (Label), wajib menyertakan formulasi matematis untuk threshold penurunan rata-rata >50% *dan* tidak aktif di Komisi. Berikan justifikasi bahwa ini adalah indikator churn yang realistis.
+- **Bab 3**: Wajib secara eksplisit mendeskripsikan teknik *Record Linkage* menggunakan algoritma **Fuzzy String Matching** pada Alamat dengan pendekatan **Household-Level Aggregation** untuk mendeteksi status anak. Deskripsikan juga *Temporal Split* (Pemisahan Fitur 2024-2025 dan Target 2026) untuk mencegah *Data Leakage*, serta *class weighting* untuk *imbalance data*.
 
 ## 3. Data Privacy & Ethical Constraints
 - **Anonymization**: Pastikan ID Jemaat hanya menggunakan fitur `Nomor` anonim. Jangan meng-generate nama palsu.

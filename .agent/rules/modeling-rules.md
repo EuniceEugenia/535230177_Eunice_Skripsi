@@ -13,14 +13,14 @@ trigger: always_on
 - **Code Style**: Bersifat modular, wajib menyertakan docstring, dan mengikuti konvensi PEP 8.
 - **Reproducibility**: Setiap komponen acak wajib mendefinisikan `random_state=42` atau `seed=42`.
 
-## 2. Dataset & Temporal Split Pipeline (CRITICAL)
-- **Dimensi Dataset Final**: 935 baris (Jemaat Unik) dan 10 kolom awal yang diproses menjadi 8 Fitur.
-- **Matriks Fitur (X)**: HANYA gunakan 8 fitur: `Gender`, `Wilayah`, `Total_Hadir_2024`, `Total_Hadir_2025`, `Active_Months_2025`, `Variability_2025`, `Trend_H2_H1_2025`, dan `Rasio_Hari_Raya`. DILARANG KERAS mengekstrak atau menggunakan fitur "Sesi Ibadah" atau "Jam Check-in".
-- **Target Label (Y - Proxy Label)**: Kolom `Risiko_Turun`. Kalkulasikan dengan rumus (Hanya Ibadah Hari Minggu, Cutoff 19 Juli 2026): 
-  - `Rata_2025 = Total_Hadir_2025 / 52` (Total 52 Minggu di 2025)
-  - `Rata_2026 = Total_Hadir_2026 / 29` (Total 29 Minggu s.d 19 Juli 2026)
-  - Jemaat Berisiko (1) JIKA `Rata_2025 > 0` AND `Rata_2026 < 0.5 * Rata_2025`. Jika tidak, Aman (0).
-- **MENCEGAH DATA LEAKAGE**: Kolom `Total_Hadir_2026` HANYA digunakan untuk membentuk target. Wajib di-drop dari Feature Matrix (X) saat pemodelan.
+## 2. Dataset, Komisi, & Temporal Split Pipeline (CRITICAL)
+- **Dimensi Dataset Final**: 935 baris (Jemaat Unik Dewasa). Data Anak dan Komisi wajib di-*merge* ke tabel jemaat unik ini.
+- **Matriks Fitur (X)**: Gunakan 11 fitur: `Gender`, `Wilayah`, `Total_Hadir_2024`, `Total_Hadir_2025`, `Active_Months_2025`, `Variability_2025`, `Trend_H2_H1_2025`, `Rasio_Hari_Raya`, `Aktif_Komisi_2025`, `Jumlah_Anak_Aktif_2025`, dan `Anak_Berhenti`. DILARANG KERAS menggunakan fitur "Sesi Ibadah" atau "Jam Check-in".
+- **Target Label (Y - Proxy Label)**: Kolom `Risiko_Turun`. Kalkulasikan dengan rumus (Cutoff 19 Juli 2026): 
+  - `Rata_2025 = Total_Hadir_2025 / 52`
+  - `Rata_2026 = Total_Hadir_2026 / 29`
+  - Jemaat Berisiko (1) JIKA `Rata_2025 > 0` AND `Rata_2026 < 0.5 * Rata_2025` AND Jemaat tersebut **TIDAK AKTIF** di Komisi (PW/Usindah) pada 2026. Jika tidak, Aman (0).
+- **Fuzzy Matching Alamat**: Wajib menggunakan algoritma Fuzzy String Matching (Levenshtein) dengan ambang batas (threshold) > 90% untuk menautkan data Anak (berdasarkan Alamat) ke data Orang Tua (Umum). Terapkan pendekatan *Household-Level Aggregation* untuk menghindari bias pindah rumah. Alamat yang terlalu pendek (misal "Bogor") tidak boleh di-match.
 
 ## 3. Modeling Requirements (No Bias & Class Imbalance)
 - **Kandidat Model**: Random Forest Classifier dan XGBoost Classifier berstatus SETARA sebagai kandidat model. Evaluasi keduanya secara adil.
