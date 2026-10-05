@@ -14,9 +14,18 @@ load_dotenv()
 
 app = FastAPI(title="GKB Attendance Risk Dashboard API")
 
+allowed_origins = [
+    "http://localhost:5173", 
+    "http://127.0.0.1:5173"
+]
+
+frontend_url = os.getenv("FRONTEND_URL")
+if frontend_url:
+    allowed_origins.append(frontend_url)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], # Needs explicit origin for credentials
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -82,12 +91,13 @@ def login(req: LoginRequest, response: Response):
     session_id = secrets.token_hex(32)
     ACTIVE_SESSIONS[session_id] = req.email
     
+    is_prod = bool(frontend_url)
     response.set_cookie(
         key="session_id",
         value=session_id,
         httponly=True,
-        samesite="lax",
-        secure=False  # Since local dev is http
+        samesite="none" if is_prod else "lax",
+        secure=is_prod
     )
     return {"authenticated": True}
 
