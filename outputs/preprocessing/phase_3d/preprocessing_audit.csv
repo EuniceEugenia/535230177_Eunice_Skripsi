@@ -1,14 +1,14 @@
 Metric,Value
 Train set size,748
 Test set size,187
-Train Aman,607
-Train Berisiko,141
-Test Aman,152
-Test Berisiko,35
-Missing Wilayah Train,85
-Missing Wilayah Test,24
-Encoded Unknown Train,85.0
-Encoded Unknown Test,24.0
+Train Aman,602
+Train Berisiko,146
+Test Aman,151
+Test Berisiko,36
+Missing Wilayah Train,88
+Missing Wilayah Test,21
+Encoded Unknown Train,88.0
+Encoded Unknown Test,21.0
 Inv1 (Train Rows),True
 Inv2 (Test Rows),True
 Inv3 (No Target),True

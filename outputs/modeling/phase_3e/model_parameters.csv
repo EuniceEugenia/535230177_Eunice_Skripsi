@@ -53,7 +53,7 @@ XGB,random_state,42
 XGB,reg_alpha,
 XGB,reg_lambda,
 XGB,sampling_method,
-XGB,scale_pos_weight,4.304964539007092
+XGB,scale_pos_weight,4.123287671232877
 XGB,subsample,
 XGB,tree_method,
 XGB,validate_parameters,

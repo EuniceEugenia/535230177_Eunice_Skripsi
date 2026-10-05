@@ -1,11 +1,15 @@
 """
 Feature Engineering Module for Jemaat Church Attendance
-Provides enhanced predictors using 2025 Sunday-only attendance.
+Provides enhanced predictors using 2025 Sunday-only attendance, Komisi, and Anak data.
 """
 
 import pandas as pd
 import numpy as np
+import re
+import os
+import glob
 from datetime import datetime, date
+from thefuzz import fuzz
 
 def parse_date(c):
     date_str = str(c).split('.')[0].strip()
@@ -55,21 +59,38 @@ def build_attendance_matrix(df_raw, sun_cols, nomor_list):
         df_temp[str(dt)] = attended.astype(int)
     return df_temp[df_temp['Nomor'].isin(nomor_list)].set_index('Nomor')
 
+def clean_address(text):
+    if pd.isna(text): return ""
+    text = str(text).lower()
+    text = re.sub(r'[^\w\s]', ' ', text)
+    text = re.sub(r'\s+', ' ', text).strip()
+    text = re.sub(r'\b(jl|jln|jalan)\b', 'jalan', text)
+    text = re.sub(r'\b(gg|gang)\b', 'gang', text)
+    text = re.sub(r'\b(blk|blok)\b', 'blok', text)
+    text = re.sub(r'\b(no|nomor)\b', 'no', text)
+    return text
+
+def load_anak(year, base_path='dataset/standardized/'):
+    files = glob.glob(os.path.join(base_path, f'anak_*{year}.xlsx')) + glob.glob(os.path.join(base_path, f'remaja_*{year}.xlsx'))
+    dfs = []
+    for f in files:
+        df = pd.read_excel(f)
+        if 'Alamat' not in df.columns:
+            df = pd.read_excel(f, skiprows=1)
+        if 'Alamat' not in df.columns:
+            df = pd.read_excel(f, skiprows=2)
+        if 'Alamat' in df.columns:
+            if 'Nomor' in df.columns:
+                df = df[df['Nomor'].isna() | (df['Nomor'].astype(str).str.strip() == '') | (df['Nomor'].astype(str).str.lower() == 'nan')]
+            dfs.append(df[['Alamat']].dropna())
+    if not dfs: return pd.DataFrame(columns=['Alamat', 'Alamat_Clean'])
+    df_all = pd.concat(dfs, ignore_index=True)
+    df_all['Alamat_Clean'] = df_all['Alamat'].apply(clean_address)
+    df_all = df_all[df_all['Alamat_Clean'].str.len() > 10]
+    return df_all
+
 def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2025.xlsx'):
-    """
-    Computes Active_Months_2025, Variability_2025, Trend_H2_H1_2025, and Rasio_Hari_Raya
-    from raw 2025 attendance data, merging them into the provided df_jemaat.
-    
-    Definitions:
-    - Active_Months_2025: count(monthly Sunday attendance > 0) in 2025
-    - Variability_2025: np.std(monthly_attendance, ddof=0) in 2025
-    - Trend_H2_H1_2025: sum(H2) - sum(H1) in 2025
-    - Rasio_Hari_Raya: proportion of key holidays attended in 2025 (0.0 to 1.0)
-    
-    Source: Sunday-only attendance from 2025 (and specific holiday dates)
-    Period: Jan 1, 2025 - Dec 31, 2025
-    Leakage boundary: No data from 2026 is used.
-    """
+    print("Generating enhanced features (Active_Months, Variability, Trend, Hari Raya)...")
     df_2025 = pd.read_excel(file_2025)
     sun_cols_25, _ = get_sunday_columns(df_2025, 2025)
     hol_cols_25, unique_holidays = get_holiday_columns(df_2025, 2025)
@@ -88,14 +109,10 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
     hol_25 = hol_25.reindex(nomor_list).fillna(0)
     
     holiday_names = {
-        date(2025, 3, 5): "Rabu Abu",
-        date(2025, 4, 13): "Minggu Palma",
-        date(2025, 4, 17): "Kamis Putih",
-        date(2025, 4, 18): "Jumat Agung",
-        date(2025, 4, 20): "Paskah",
-        date(2025, 5, 29): "Kenaikan Yesus Kristus",
-        date(2025, 6, 8): "Pentakosta",
-        date(2025, 12, 25): "Natal"
+        date(2025, 3, 5): "Rabu Abu", date(2025, 4, 13): "Minggu Palma",
+        date(2025, 4, 17): "Kamis Putih", date(2025, 4, 18): "Jumat Agung",
+        date(2025, 4, 20): "Paskah", date(2025, 5, 29): "Kenaikan Yesus Kristus",
+        date(2025, 6, 8): "Pentakosta", date(2025, 12, 25): "Natal"
     }
 
     active_months = []
@@ -103,37 +120,27 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
     trend_h2_h1 = []
     rasio_hari_raya = []
     detail_hari_raya = []
-    
     total_holidays = len(unique_holidays) if len(unique_holidays) > 0 else 8
     
     for idx, row in att_25.iterrows():
         monthly_att = []
         for m in range(1, 13):
             cols = month_cols[m]
-            m_att = row[cols].sum() if cols else 0
-            monthly_att.append(m_att)
+            monthly_att.append(row[cols].sum() if cols else 0)
         
         active_months.append(sum([1 for x in monthly_att if x > 0]))
         var_attendance.append(np.std(monthly_att, ddof=0))
-        
-        h1 = sum(monthly_att[:6])
-        h2 = sum(monthly_att[6:])
-        trend_h2_h1.append(h2 - h1)
+        trend_h2_h1.append(sum(monthly_att[6:]) - sum(monthly_att[:6]))
         
         if idx in hol_25.index:
             hol_row = hol_25.loc[idx]
             hol_att = hol_row.sum()
-            attended_hols = []
-            for dt_str, val in hol_row.items():
-                if val > 0:
-                    dt = datetime.strptime(dt_str, '%Y-%m-%d').date()
-                    name = holiday_names.get(dt, str(dt))
-                    attended_hols.append(name)
+            attended_hols = [holiday_names.get(datetime.strptime(dt_str, '%Y-%m-%d').date(), dt_str)
+                             for dt_str, val in hol_row.items() if val > 0]
             detail_hari_raya.append(", ".join(attended_hols))
         else:
             hol_att = 0
             detail_hari_raya.append("")
-            
         rasio_hari_raya.append(hol_att / total_holidays)
         
     df_enh['Active_Months_2025'] = active_months
@@ -141,5 +148,56 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
     df_enh['Trend_H2_H1_2025'] = trend_h2_h1
     df_enh['Rasio_Hari_Raya'] = rasio_hari_raya
     df_enh['Detail_Hari_Raya'] = detail_hari_raya
+    
+    # ---------------------------
+    # KOMISI DATA INTEGRATION
+    # ---------------------------
+    print("Integrating Komisi features (PW & Usindah)...")
+    file_pw = 'dataset/standardized/pw_2025_2026.xlsx'
+    file_usindah = 'dataset/standardized/usindah_2024_2026.xlsx'
+    df_pw = pd.read_excel(file_pw)
+    df_usindah = pd.read_excel(file_usindah, skiprows=1)
+    
+    def get_komisi_attendance(df, year):
+        cols = []
+        for c in df.columns:
+            dt = parse_date(c)
+            if dt and dt.year == year: cols.append(c)
+        if 'Nomor' not in df.columns: return pd.Series(dtype=int)
+        return df.groupby('Nomor')[cols].apply(lambda x: (x.notna().sum(axis=1) > 0).sum())
+        
+    pw_25 = get_komisi_attendance(df_pw, 2025)
+    usindah_25 = get_komisi_attendance(df_usindah, 2025)
+    komisi_25 = pw_25.add(usindah_25, fill_value=0)
+    
+    df_enh = df_enh.merge(komisi_25.rename('Hadir_Komisi_2025'), on='Nomor', how='left').fillna({'Hadir_Komisi_2025': 0})
+    df_enh['Aktif_Komisi_2025'] = (df_enh['Hadir_Komisi_2025'] > 0).astype(int)
+    
+    # ---------------------------
+    # ANAK DATA INTEGRATION (Household-Level Fuzzy Matching)
+    # ---------------------------
+    print("Integrating Anak features via Fuzzy Matching...")
+    anak_24 = load_anak(2024)
+    anak_25 = load_anak(2025)
+    
+    df_enh['Alamat_Clean'] = df_enh['Alamat'].apply(clean_address)
+    
+    def count_matched_anak(df_adult, df_child):
+        counts = []
+        if df_child.empty: return [0]*len(df_adult)
+        child_addrs = df_child['Alamat_Clean'].tolist()
+        for addr in df_adult['Alamat_Clean']:
+            if len(addr) <= 10:
+                counts.append(0)
+            else:
+                counts.append(sum(1 for ca in child_addrs if fuzz.ratio(addr, ca) > 90))
+        return counts
+        
+    df_enh['Jumlah_Anak_Aktif_2024'] = count_matched_anak(df_enh, anak_24)
+    df_enh['Jumlah_Anak_Aktif_2025'] = count_matched_anak(df_enh, anak_25)
+    df_enh['Anak_Berhenti'] = ((df_enh['Jumlah_Anak_Aktif_2024'] > 0) & (df_enh['Jumlah_Anak_Aktif_2025'] == 0)).astype(int)
+    
+    # Drop temp columns
+    df_enh.drop(columns=['Alamat_Clean', 'Jumlah_Anak_Aktif_2024', 'Hadir_Komisi_2025'], inplace=True)
     
     return df_enh

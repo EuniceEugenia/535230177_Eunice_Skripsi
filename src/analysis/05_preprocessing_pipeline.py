@@ -24,7 +24,8 @@ df = generate_enhanced_features(df)
 
 # B. Feature-role confirmation
 FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
-            "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya"]
+            "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
+            "Aktif_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"]
 TARGET = "Risiko_Turun"
 ID_COL = "Nomor"
 EXCLUDED = ["Total_Hadir_2026"]
@@ -51,7 +52,8 @@ missing_wilayah_test = X_test['Wilayah'].isna().sum()
 # G. Preprocessor architecture
 categorical_features = ["Gender", "Wilayah"]
 numerical_features = ["Total_Hadir_2024", "Total_Hadir_2025",
-                      "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya"]
+                      "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
+                      "Aktif_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"]
 
 categorical_pipeline = Pipeline(steps=[
     ('imputer', SimpleImputer(strategy='constant', fill_value='Unknown')),

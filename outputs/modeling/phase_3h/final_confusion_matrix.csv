@@ -1,5 +1,5 @@
 ,,Actual Aman,Actual Berisiko
-RF,Predicted Aman,120,10
-RF,Predicted Berisiko,32,25
-XGB,Predicted Aman,121,10
-XGB,Predicted Berisiko,31,25
+RF,Predicted Aman,101,4
+RF,Predicted Berisiko,50,32
+XGB,Predicted Aman,107,3
+XGB,Predicted Berisiko,44,33
