@@ -7,7 +7,7 @@ import numpy as np
 import os
 import math
 import bcrypt
-import secrets
+import hashlib
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -44,7 +44,10 @@ XGB_THRESHOLD = 0.50
 # Auth Configuration
 ADMIN_EMAIL = os.getenv("DASHBOARD_ADMIN_EMAIL", "admin@gkb-dashboard.local")
 ADMIN_HASH = os.getenv("DASHBOARD_ADMIN_PASSWORD_HASH", "$2b$12$PV93Iq3bE7Ua3qseLS0jeuhdpIot/zBUG6Qw.qShgmSXEf11Lvu9S")
-ACTIVE_SESSIONS = {}
+
+def get_auth_token():
+    """Derive a stateless session token (Vercel serverless instances share no memory)."""
+    return hashlib.sha256((ADMIN_EMAIL + ADMIN_HASH).encode()).hexdigest()
 
 # Global in-memory cache
 DATA = {}
@@ -89,8 +92,7 @@ def login(req: LoginRequest, response: Response):
     except Exception:
         raise HTTPException(status_code=401, detail="Email atau password salah.")
         
-    session_id = secrets.token_hex(32)
-    ACTIVE_SESSIONS[session_id] = req.email
+    session_id = get_auth_token()
     
     is_prod = bool(frontend_url)
     response.set_cookie(
@@ -105,24 +107,20 @@ def login(req: LoginRequest, response: Response):
 @app.get("/api/auth/me")
 def get_me(request: Request):
     session_id = request.cookies.get("session_id")
-    if not session_id or session_id not in ACTIVE_SESSIONS:
+    if not session_id or session_id != get_auth_token():
         raise HTTPException(status_code=401, detail="Not authenticated")
-    return {"authenticated": True, "email": ACTIVE_SESSIONS[session_id]}
+    return {"authenticated": True, "email": ADMIN_EMAIL}
 
 @app.post("/api/auth/logout")
 def logout(request: Request, response: Response):
-    session_id = request.cookies.get("session_id")
-    if session_id in ACTIVE_SESSIONS:
-        del ACTIVE_SESSIONS[session_id]
-    
     response.delete_cookie("session_id")
     return {"message": "Logged out"}
 
 def require_auth(request: Request):
     session_id = request.cookies.get("session_id")
-    if not session_id or session_id not in ACTIVE_SESSIONS:
+    if not session_id or session_id != get_auth_token():
         raise HTTPException(status_code=401, detail="Not authenticated")
-    return ACTIVE_SESSIONS[session_id]
+    return ADMIN_EMAIL
 
 # --- API ENDPOINTS ---
 @app.get("/api/health")
