@@ -28,6 +28,21 @@ def get_sunday_columns(df, year):
             unique_dates.add(dt)
     return sundays, sorted(list(unique_dates))
 
+def get_holiday_columns(df, year):
+    holiday_dates = {
+        2024: [date(2024, 2, 14), date(2024, 3, 24), date(2024, 3, 28), date(2024, 3, 29), date(2024, 3, 31), date(2024, 5, 9), date(2024, 5, 19), date(2024, 12, 25)],
+        2025: [date(2025, 3, 5), date(2025, 4, 13), date(2025, 4, 17), date(2025, 4, 18), date(2025, 4, 20), date(2025, 5, 29), date(2025, 6, 8), date(2025, 12, 25)]
+    }
+    holidays = []
+    unique_dates = set()
+    for c in df.columns:
+        if c in ['No.', 'Gender', 'Alamat', 'Wilayah', 'Nomor', 'Hadir/Total', 'Persentase(%)']: continue
+        dt = parse_date(c)
+        if dt and dt.year == year and dt in holiday_dates.get(year, []):
+            holidays.append(c)
+            unique_dates.add(dt)
+    return holidays, sorted(list(unique_dates))
+
 def build_attendance_matrix(df_raw, sun_cols, nomor_list):
     df_temp = pd.DataFrame({'Nomor': df_raw['Nomor']})
     date_to_cols = {}
@@ -42,23 +57,26 @@ def build_attendance_matrix(df_raw, sun_cols, nomor_list):
 
 def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2025.xlsx'):
     """
-    Computes Active_Months_2025, Variability_2025, and Trend_H2_H1_2025
+    Computes Active_Months_2025, Variability_2025, Trend_H2_H1_2025, and Rasio_Hari_Raya
     from raw 2025 attendance data, merging them into the provided df_jemaat.
     
     Definitions:
     - Active_Months_2025: count(monthly Sunday attendance > 0) in 2025
     - Variability_2025: np.std(monthly_attendance, ddof=0) in 2025
     - Trend_H2_H1_2025: sum(H2) - sum(H1) in 2025
+    - Rasio_Hari_Raya: proportion of key holidays attended in 2025 (0.0 to 1.0)
     
-    Source: Sunday-only attendance from 2025
+    Source: Sunday-only attendance from 2025 (and specific holiday dates)
     Period: Jan 1, 2025 - Dec 31, 2025
     Leakage boundary: No data from 2026 is used.
     """
     df_2025 = pd.read_excel(file_2025)
     sun_cols_25, _ = get_sunday_columns(df_2025, 2025)
+    hol_cols_25, unique_holidays = get_holiday_columns(df_2025, 2025)
     
     nomor_list = df_jemaat['Nomor'].tolist()
     att_25 = build_attendance_matrix(df_2025, sun_cols_25, nomor_list)
+    hol_25 = build_attendance_matrix(df_2025, hol_cols_25, nomor_list)
     
     month_cols = {m: [] for m in range(1, 13)}
     for dt_str in att_25.columns:
@@ -67,10 +85,14 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
         
     df_enh = df_jemaat.copy()
     att_25 = att_25.reindex(nomor_list).fillna(0)
+    hol_25 = hol_25.reindex(nomor_list).fillna(0)
     
     active_months = []
     var_attendance = []
     trend_h2_h1 = []
+    rasio_hari_raya = []
+    
+    total_holidays = len(unique_holidays) if len(unique_holidays) > 0 else 8
     
     for idx, row in att_25.iterrows():
         monthly_att = []
@@ -86,8 +108,12 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
         h2 = sum(monthly_att[6:])
         trend_h2_h1.append(h2 - h1)
         
+        hol_att = hol_25.loc[idx].sum() if idx in hol_25.index else 0
+        rasio_hari_raya.append(hol_att / total_holidays)
+        
     df_enh['Active_Months_2025'] = active_months
     df_enh['Variability_2025'] = var_attendance
     df_enh['Trend_H2_H1_2025'] = trend_h2_h1
+    df_enh['Rasio_Hari_Raya'] = rasio_hari_raya
     
     return df_enh

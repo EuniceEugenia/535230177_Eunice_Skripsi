@@ -23,7 +23,7 @@ from feature_engineering import generate_enhanced_features
 df = generate_enhanced_features(df)
 
 FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
-            "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025"]
+            "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya"]
 TARGET = "Risiko_Turun"
 X = df[FEATURES].copy()
 y = df[TARGET].copy()
