@@ -27,8 +27,16 @@ const DashboardLayout = () => {
              <Menu size={24} />
            </button>
         </header>
-        <main id="main-scroll-container" className="flex-1 overflow-auto p-8">
-          <Outlet />
+        <main id="main-scroll-container" className="flex-1 overflow-auto p-8 flex flex-col">
+          <div className="flex-1">
+            <Outlet />
+          </div>
+          <p className="mt-8 px-1 text-xs leading-relaxed text-gray-400 text-center">
+            <span className="font-semibold text-gray-500">Catatan:</span> Probabilitas dan hasil pada dashboard ini merupakan prediksi model yang 
+            dapat mengandung kekeliruan (termasuk potensi perbedaan urutan antarmodel). <br></br>Nilai prediksi ini 
+            menunjukkan perkiraan risiko penurunan keaktifan, bukan tingkat kerajinan, sehingga sebaiknya 
+            digunakan sebagai informasi pendukung dalam pelayanan dan bukan keputusan mutlak.
+          </p>
         </main>
       </div>
     </div>
