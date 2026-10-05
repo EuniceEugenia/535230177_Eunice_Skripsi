@@ -28,8 +28,8 @@ SHAP_RF_PATH = os.path.join("outputs", "dashboard", "shap_values_rf.pkl")
 SHAP_XGB_PATH = os.path.join("outputs", "dashboard", "shap_values_xgb.pkl")
 FEATURE_NAMES_PATH = os.path.join("outputs", "dashboard", "feature_names.pkl")
 
-RF_THRESHOLD = 0.6
-XGB_THRESHOLD = 0.6
+RF_THRESHOLD = 0.45
+XGB_THRESHOLD = 0.50
 
 # Auth Configuration
 ADMIN_EMAIL = os.getenv("DASHBOARD_ADMIN_EMAIL", "admin@gkb-dashboard.local")
@@ -174,6 +174,9 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
             "Trend_H2_H1_2025": safe_float(row.get("Trend_H2_H1_2025")),
             "Rasio_Hari_Raya": safe_float(row.get("Rasio_Hari_Raya")),
             "Detail_Hari_Raya": str(row.get("Detail_Hari_Raya", "")),
+            "Aktif_Komisi_2025": safe_float(row.get("Aktif_Komisi_2025")),
+            "Jumlah_Anak_Aktif_2025": safe_float(row.get("Jumlah_Anak_Aktif_2025")),
+            "Anak_Berhenti": safe_float(row.get("Anak_Berhenti")),
         },
         "predictions": {
             "random_forest": {
@@ -215,37 +218,72 @@ def get_member_shap(nomor: str, user: str = Depends(require_auth)):
         "xgboost_shap": xgb_contrib.tolist()
     }
 
+@app.get("/api/stats")
+def get_stats(user: str = Depends(require_auth)):
+    df = DATA['df']
+    total_anak = df['Jumlah_Anak_Aktif_2025'].sum()
+    total_berhenti = df['Anak_Berhenti'].sum()
+    total_komisi = df['Aktif_Komisi_2025'].sum()
+    
+    anak_df = df[(df['Jumlah_Anak_Aktif_2025'] > 0) | (df['Anak_Berhenti'] > 0)]
+    anak_details = []
+    for _, row in anak_df.iterrows():
+        anak_details.append({
+            "nomor_ortu": row['Nomor_str'],
+            "wilayah": row['Wilayah'],
+            "jumlah_anak": int(row['Jumlah_Anak_Aktif_2025']),
+            "anak_berhenti": int(row['Anak_Berhenti'])
+        })
+        
+    komisi_df = df[df['Aktif_Komisi_2025'] > 0]
+    komisi_details = []
+    for _, row in komisi_df.iterrows():
+        komisi_details.append({
+            "nomor_jemaat": row['Nomor_str'],
+            "gender": row['Gender'],
+            "wilayah": row['Wilayah']
+        })
+        
+    return {
+        "anak_tertaut_2025": int(total_anak),
+        "anak_berhenti": int(total_berhenti),
+        "jemaat_aktif_komisi": int(total_komisi),
+        "total_jemaat": len(df),
+        "anak_details": anak_details,
+        "komisi_details": komisi_details
+    }
+
 @app.get("/api/models")
 def get_models(user: str = Depends(require_auth)):
     return {
         "random_forest": {
             "threshold": RF_THRESHOLD,
-            "accuracy": 0.7754,
-            "precision": 0.4386,
-            "recall": 0.7143,
-            "f1_score": 0.5435,
-            "specificity": 0.7895,
-            "roc_auc": 0.8523,
+            "accuracy": 0.7968,
+            "precision": 0.4839,
+            "recall": 0.8333,
+            "f1_score": 0.6122,
+            "specificity": 0.7881,
+            "roc_auc": 0.8771,
             "cm": {
-                "tn": 120,
+                "tn": 119,
                 "fp": 32,
-                "fn": 10,
-                "tp": 25
+                "fn": 6,
+                "tp": 30
             }
         },
         "xgboost": {
             "threshold": XGB_THRESHOLD,
-            "accuracy": 0.7807,
-            "precision": 0.4464,
-            "recall": 0.7143,
-            "f1_score": 0.5495,
-            "specificity": 0.7961,
-            "roc_auc": 0.8307,
+            "accuracy": 0.7487,
+            "precision": 0.4247,
+            "recall": 0.8611,
+            "f1_score": 0.5688,
+            "specificity": 0.7219,
+            "roc_auc": 0.8698,
             "cm": {
-                "tn": 121,
-                "fp": 31,
-                "fn": 10,
-                "tp": 25
+                "tn": 109,
+                "fp": 42,
+                "fn": 5,
+                "tp": 31
             }
         }
     }
