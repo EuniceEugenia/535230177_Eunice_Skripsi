@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import Plot from 'react-plotly.js';
 import { getMembers, getModels, getStats } from '../services/api';
 import KpiCard from '../components/KpiCard';
-import { Users, AlertTriangle, CheckCircle, Network, X, ExternalLink } from 'lucide-react';
+import { Users, AlertTriangle, CheckCircle, Network, X, ExternalLink, Info } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const WilayahTable = ({ wilayahStats }) => {
@@ -234,7 +234,22 @@ const Overview = () => {
           onClick={() => setIsKomisiModalOpen(true)}
         />
         <KpiCard 
-          title="Total Anak Sekolah Minggu (SM) & Remaja" 
+          title={
+            <div className="flex items-center gap-1.5">
+              <span>Anak/Remaja Tertaut (via Alamat)</span>
+              <div className="group relative flex items-center justify-center p-1 -m-1">
+                <Info size={16} className="text-gray-400 hover:text-primary transition-colors cursor-help" />
+                <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-72 p-3 bg-gray-900 text-white text-xs rounded-xl shadow-xl z-50 normal-case font-normal text-left leading-relaxed pointer-events-none">
+                  Jumlah anak/remaja yang berhasil ditautkan ke jemaat dewasa berdasarkan kecocokan alamat rumah.
+                  <div className="mt-2 text-gray-300">
+                    <strong>Catatan:</strong> Anak tanpa data alamat atau alamat tidak lengkap (≤ 10 karakter) tidak termasuk dalam hitungan ini.
+                  </div>
+                  {/* Tooltip Arrow */}
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full -mt-1 w-2 h-2 bg-gray-900 rotate-45"></div>
+                </div>
+              </div>
+            </div>
+          }  
           value={statsData.anak_tertaut_2025.toLocaleString()} 
           icon={<Users size={20} />} 
           badgeText={`${statsData.anak_berhenti} Berhenti`}
