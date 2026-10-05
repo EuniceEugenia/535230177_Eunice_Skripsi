@@ -14,6 +14,9 @@ file_usindah = 'dataset/standardized/usindah_2024_2026.xlsx'
 print(f"Reading base data from {old_csv}...")
 df_final = pd.read_csv(old_csv)
 
+# Fix Wilayah Luar Kota (Jakarta) to LK
+df_final['Wilayah'] = df_final['Wilayah'].replace('Luar Kota (Jakarta)', 'LK')
+
 df_2025 = pd.read_excel(file_2025)
 df_2026 = pd.read_excel(file_2026)
 df_pw = pd.read_excel(file_pw)
