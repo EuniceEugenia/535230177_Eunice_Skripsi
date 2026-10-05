@@ -14,8 +14,8 @@ trigger: always_on
 - **Reproducibility**: Setiap komponen acak wajib mendefinisikan `random_state=42` atau `seed=42`.
 
 ## 2. Dataset & Temporal Split Pipeline (CRITICAL)
-- **Dimensi Dataset Final**: 935 baris (Jemaat Unik) dan 10 kolom awal yang diproses menjadi 7 Fitur.
-- **Matriks Fitur (X)**: HANYA gunakan 7 fitur: `Gender`, `Wilayah`, `Total_Hadir_2024`, `Total_Hadir_2025`, `Active_Months_2025`, `Variability_2025`, dan `Trend_H2_H1_2025`. DILARANG KERAS mengekstrak atau menggunakan fitur "Sesi Ibadah" atau "Jam Check-in".
+- **Dimensi Dataset Final**: 935 baris (Jemaat Unik) dan 10 kolom awal yang diproses menjadi 8 Fitur.
+- **Matriks Fitur (X)**: HANYA gunakan 8 fitur: `Gender`, `Wilayah`, `Total_Hadir_2024`, `Total_Hadir_2025`, `Active_Months_2025`, `Variability_2025`, `Trend_H2_H1_2025`, dan `Rasio_Hari_Raya`. DILARANG KERAS mengekstrak atau menggunakan fitur "Sesi Ibadah" atau "Jam Check-in".
 - **Target Label (Y - Proxy Label)**: Kolom `Risiko_Turun`. Kalkulasikan dengan rumus (Hanya Ibadah Hari Minggu, Cutoff 19 Juli 2026): 
   - `Rata_2025 = Total_Hadir_2025 / 52` (Total 52 Minggu di 2025)
   - `Rata_2026 = Total_Hadir_2026 / 29` (Total 29 Minggu s.d 19 Juli 2026)

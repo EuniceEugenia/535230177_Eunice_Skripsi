@@ -33,7 +33,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 │   ├── 📂 raw/                          # Data mentah
 │   ├── 📂 standardized/                 # Data terstandarisasi (.xlsx)
 │   └── 📂 processed/
-│       └── dataset_jemaat_final.csv     # Dataset final (935 baris × 8 kolom)
+│       └── dataset_jemaat_final.csv     # Dataset final (935 baris × 9 kolom)
 │
 ├── 📂 src/
 │   └── 📂 analysis/
@@ -83,7 +83,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 | `Total_Hadir_2026` | Integer      | Total kehadiran Jan–19 Jul 2026*(hanya untuk label)* |
 | `Risiko_Turun`     | Binary (0/1) | **Label target** — 1=Berisiko, 0=Aman                |
 
-### Matriks Fitur Final (X) - 7 Fitur
+### Matriks Fitur Final (X) - 8 Fitur
 1. `Gender` (Kategorikal)
 2. `Wilayah` (Kategorikal)
 3. `Total_Hadir_2024` (Numerik)
@@ -91,6 +91,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 5. `Active_Months_2025` (Numerik)
 6. `Variability_2025` (Numerik)
 7. `Trend_H2_H1_2025` (Numerik)
+8. `Rasio_Hari_Raya` (Numerik)
 
 > ⚠️ Fitur "Sesi Ibadah" dan "Jam Check-in" **tidak digunakan** dalam perancangan ini.
 

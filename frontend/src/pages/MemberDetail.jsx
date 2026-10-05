@@ -110,7 +110,7 @@ const MemberDetail = () => {
           {/* Features */}
           <div>
             <h3 className="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Historis Kehadiran (Hingga 31 Des 2025)</h3>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
               <FeatureCard 
                 title="Hadir 2024" 
                 value={member.features.Total_Hadir_2024} 
@@ -135,6 +135,11 @@ const MemberDetail = () => {
                 title="Trend H2-H1" 
                 value={member.features.Trend_H2_H1_2025} 
                 tooltip="Tren perubahan kehadiran di 2025. Dihitung dari total hadir Semester 2 (Jul-Des) dikurangi Semester 1 (Jan-Jun). Nilai negatif = tren menurun."
+              />
+              <FeatureCard 
+                title="Hari Raya %" 
+                value={member.features.Rasio_Hari_Raya?.toFixed(2)} 
+                tooltip="Rasio kehadiran pada Hari Raya (Paskah, Natal, dll) dibanding kehadiran total tahunan. Mendekati 1.0 berarti jemaat lebih condong hadir hanya di momen hari raya."
               />
             </div>
           </div>
@@ -161,7 +166,7 @@ const MemberDetail = () => {
                 <div className="max-w-2xl mb-4 md:mb-0">
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">Interpretasi SHAP</h2>
                   <p className="text-sm text-gray-600 leading-relaxed">
-                    Nilai SHAP menunjukkan seberapa besar kontribusi masing-masing fitur terhadap hasil prediksi model ini. Nilai ini tidak boleh diinterpretasikan sebagai hubungan sebab-akibat. Fitur yang mendorong prediksi lebih tinggi (<strong>meningkatkan risiko</strong>) ditampilkan dalam warna magenta.
+                    Nilai SHAP menunjukkan seberapa besar kontribusi masing-masing fitur terhadap hasil prediksi model ini. Nilai ini tidak boleh diinterpretasikan sebagai hubungan sebab-akibat. Fitur yang mendorong prediksi lebih tinggi (<strong>meningkatkan risiko absen/tidak aktif</strong>) ditampilkan dalam warna magenta, sedangkan fitur yang menahan jemaat tetap aktif (<strong>menurunkan risiko</strong>) ditampilkan dalam warna abu-abu.
                   </p>
                 </div>
                 
@@ -177,11 +182,11 @@ const MemberDetail = () => {
                   <div className="flex gap-4">
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded-sm bg-[#E0E0E0]"></div>
-                      <span className="text-xs font-medium text-gray-600">Menurunkan<br/>Risiko</span>
+                      <span className="text-xs font-medium text-gray-600">Aman<br/>(Tetap Aktif)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded-sm bg-[#D81B60]"></div>
-                      <span className="text-xs font-medium text-gray-600">Meningkatkan<br/>Risiko</span>
+                      <span className="text-xs font-medium text-gray-600">Berisiko<br/>(Mulai Absen)</span>
                     </div>
                   </div>
                 </div>
@@ -237,8 +242,8 @@ const ShapChart = ({ shapData, modelChoice }) => {
       {/* Table Header */}
       <div className="flex items-end border-b border-gray-200 pb-3 mb-6 text-[11px] font-bold text-gray-500 uppercase tracking-widest relative">
         <div className="w-1/3 pr-4">FITUR</div>
-        <div className="w-1/3 text-center pr-4">MENURUNKAN RISIKO</div>
-        <div className="w-1/3 text-center pl-4">MENINGKATKAN RISIKO</div>
+        <div className="w-1/3 text-center pr-4">AMAN (TETAP AKTIF)</div>
+        <div className="w-1/3 text-center pl-4">BERISIKO (MULAI ABSEN)</div>
         {/* Base Value positioned exactly at the border */}
         <div className="absolute left-2/3 -translate-x-1/2 bottom-3 whitespace-nowrap text-[#9CA3AF]">NILAI DASAR (0)</div>
       </div>

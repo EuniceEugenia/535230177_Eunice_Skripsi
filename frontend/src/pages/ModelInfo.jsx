@@ -190,7 +190,7 @@ const ModelInfo = () => {
       <VisualDiagnostic models={models} />
 
       <GradientCard title="Fitur Terkunci (Locked Predictors)">
-        <p className="text-gray-600 mb-4">Tujuh (7) fitur yang digunakan dalam modeling berdasarkan audit pipeline final:</p>
+        <p className="text-gray-600 mb-4">Delapan (8) fitur yang digunakan dalam modeling berdasarkan audit pipeline final:</p>
         <ol className="list-decimal list-inside space-y-2 text-gray-700 font-medium">
           <li>Gender</li>
           <li>Wilayah</li>
@@ -199,6 +199,7 @@ const ModelInfo = () => {
           <li>Active_Months_2025</li>
           <li>Variability_2025</li>
           <li>Trend_H2_H1_2025</li>
+          <li>Rasio_Hari_Raya</li>
         </ol>
       </GradientCard>
     </div>
