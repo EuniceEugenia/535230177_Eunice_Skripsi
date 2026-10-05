@@ -5,6 +5,18 @@ import { getMembers, getMemberDetail, getMemberShap } from '../services/api';
 import RiskBadge from '../components/RiskBadge';
 import Plot from 'react-plotly.js';
 import CustomSelect from '../components/CustomSelect';
+import { Info } from 'lucide-react';
+
+const HOLIDAYS_2025 = {
+  "Rabu Abu": "5 Mar 2025",
+  "Minggu Palma": "13 Apr 2025",
+  "Kamis Putih": "17 Apr 2025",
+  "Jumat Agung": "18 Apr 2025",
+  "Paskah": "20 Apr 2025",
+  "Kenaikan Yesus Kristus": "29 Mei 2025",
+  "Pentakosta": "8 Jun 2025",
+  "Natal": "25 Des 2025"
+};
 
 const MemberDetail = () => {
   const [membersList, setMembersList] = useState([]);
@@ -167,28 +179,59 @@ const MemberDetail = () => {
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setHolidayModalOpen(false)}>
               <div className="bg-white rounded-xl shadow-lg max-w-sm w-full p-6" onClick={e => e.stopPropagation()}>
                 <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-bold text-gray-900">Rincian Hari Raya 2025</h3>
+                  <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    Rincian Hari Raya 2025
+                    <div className="group relative flex items-center justify-center p-1 -m-1">
+                      <Info size={16} className="text-gray-400 hover:text-primary transition-colors cursor-help" />
+                      <div className="absolute left-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-72 p-4 bg-gray-900 text-white text-xs rounded-xl shadow-xl z-50 normal-case font-normal text-left pointer-events-none">
+                        <div className="font-semibold mb-2 border-b border-gray-700 pb-2 text-gray-200">Daftar 8 Hari Raya (2025):</div>
+                        <ul className="space-y-1.5">
+                          {Object.entries(HOLIDAYS_2025).map(([name, date]) => (
+                            <li key={name} className="flex justify-between items-center">
+                              <span>{name}</span>
+                              <span className="text-gray-400 text-[10px]">{date}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        {/* Tooltip Arrow */}
+                        <div className="absolute left-3 -top-1 w-2 h-2 bg-gray-900 rotate-45"></div>
+                      </div>
+                    </div>
+                  </h3>
                   <button onClick={() => setHolidayModalOpen(false)} className="text-gray-400 hover:text-gray-600">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                   </button>
                 </div>
                 <div className="text-gray-700">
-                  <p className="mb-2 text-sm text-gray-500">Perayaan yang dihadiri oleh jemaat ini:</p>
+                  <p className="mb-2 text-sm text-gray-500 flex items-center flex-wrap gap-2">
+                    Perayaan yang dihadiri:
+                    {member.features.Detail_Hari_Raya && member.features.Detail_Hari_Raya.toLowerCase() !== 'nan' ? (
+                      <span className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full font-semibold text-xs border border-purple-100">
+                        {member.features.Detail_Hari_Raya.split(',').length} dari 8
+                      </span>
+                    ) : null}
+                  </p>
                   {member.features.Detail_Hari_Raya && member.features.Detail_Hari_Raya.toLowerCase() !== 'nan' ? (
-                    <ul className="space-y-1 mt-2 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                    <ul className="space-y-1.5 mt-3 bg-gray-50 p-3 rounded-lg border border-gray-100">
                       {member.features.Detail_Hari_Raya.split(',').map((holiday, idx) => (
-                        <li key={idx} className="flex items-center text-sm font-medium text-gray-800">
-                          <span className="text-green-500 mr-2">✅</span> {holiday.trim()}
+                        <li key={idx} className="flex justify-between items-center text-sm font-medium text-gray-800">
+                          <span className="flex items-center">
+                            <span className="text-green-500 mr-2">✅</span> 
+                            {holiday.trim()}
+                          </span>
+                          <span className="text-[11px] text-gray-500 bg-white px-2 py-0.5 rounded border border-gray-200">
+                            {HOLIDAYS_2025[holiday.trim()] || ''}
+                          </span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <div className="text-sm italic text-gray-500 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                    <div className="text-sm italic text-gray-500 bg-gray-50 p-3 rounded-lg border border-gray-100 mt-3">
                       Tidak ada kehadiran yang tercatat pada momen Hari Raya di tahun 2025.
                     </div>
                   )}
                 </div>
-                <button onClick={() => setHolidayModalOpen(false)} className="mt-6 w-full py-2 bg-primary text-white rounded-lg font-medium hover:bg-opacity-90 transition-colors">Tutup</button>
+                <button onClick={() => setHolidayModalOpen(false)} className="mt-6 w-full py-2.5 bg-primary text-white rounded-lg font-medium hover:bg-opacity-90 transition-colors">Tutup</button>
               </div>
             </div>,
             document.body
