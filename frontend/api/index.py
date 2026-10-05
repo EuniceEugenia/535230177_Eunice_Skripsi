@@ -32,10 +32,11 @@ app.add_middleware(
 )
 
 # Configuration
-DASHBOARD_DATA_PATH = os.path.join("outputs", "dashboard", "dashboard_data.csv")
-SHAP_RF_PATH = os.path.join("outputs", "dashboard", "shap_values_rf.pkl")
-SHAP_XGB_PATH = os.path.join("outputs", "dashboard", "shap_values_xgb.pkl")
-FEATURE_NAMES_PATH = os.path.join("outputs", "dashboard", "feature_names.pkl")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DASHBOARD_DATA_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "dashboard_data.csv")
+SHAP_RF_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "shap_values_rf.pkl")
+SHAP_XGB_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "shap_values_xgb.pkl")
+FEATURE_NAMES_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "feature_names.pkl")
 
 RF_THRESHOLD = 0.45
 XGB_THRESHOLD = 0.50
