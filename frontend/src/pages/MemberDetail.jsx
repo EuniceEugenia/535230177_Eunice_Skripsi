@@ -309,7 +309,9 @@ const PredictionCard = ({ title, pred }) => (
   <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm flex flex-col justify-between">
     <div>
       <h3 className="text-xl font-bold text-gray-800 mb-4">{title}</h3>
-      <div className="text-4xl font-bold text-primary mb-1">{(pred.probability * 100).toFixed(2)}%</div>
+      <div className="text-4xl font-bold text-primary mb-1">
+        {pred.class === 'Tidak Aktif' ? <span className="text-gray-400 text-3xl font-medium">N/A</span> : `${(pred.probability * 100).toFixed(2)}%`}
+      </div>
       <div className="text-gray-500 text-sm mb-6">Probability Risiko (Threshold = {pred.threshold})</div>
     </div>
     <div>

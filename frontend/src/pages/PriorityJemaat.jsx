@@ -18,6 +18,7 @@ const PriorityJemaat = () => {
   const riskClass = searchParams.get('riskClass') || '';
   const modelChoice = searchParams.get('modelChoice') || 'Random Forest';
   const currentPage = parseInt(searchParams.get('page')) || 1;
+  const activeTab = searchParams.get('tab') || 'target';
   const itemsPerPage = 10;
 
   const updateFilters = (key, value) => {
@@ -31,6 +32,14 @@ const PriorityJemaat = () => {
     if (key !== 'page') {
       newParams.set('page', 1);
     }
+    setSearchParams(newParams);
+  };
+
+  const handleTabChange = (tab) => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('tab', tab);
+    newParams.delete('riskClass');
+    newParams.set('page', 1);
     setSearchParams(newParams);
   };
 
@@ -72,7 +81,36 @@ const PriorityJemaat = () => {
   if (loading) return <div className="text-gray-500">Loading data...</div>;
   if (!data) return <div className="text-red-500">Failed to load data.</div>;
 
-  let filtered = data.members;
+  // Calculate global sorted data to assign absolute rank
+  const activeMembers = data.members.filter(m => {
+    const cls = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
+    return cls !== 'Tidak Aktif';
+  });
+  
+  const inactiveMembers = data.members.filter(m => {
+    const cls = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
+    return cls === 'Tidak Aktif';
+  });
+
+  const baseMembers = activeTab === 'target' ? activeMembers : inactiveMembers;
+
+  const globalSorted = [...baseMembers].sort((a, b) => {
+    if (activeTab === 'target') {
+      const aProb = modelChoice === 'Random Forest' ? a.rf_probability : a.xgb_probability;
+      const bProb = modelChoice === 'Random Forest' ? b.rf_probability : b.xgb_probability;
+      return bProb - aProb;
+    } else {
+      return parseInt(a.nomor) - parseInt(b.nomor);
+    }
+  });
+  
+  // Assign rank to a map for O(1) lookup
+  const rankMap = new Map();
+  globalSorted.forEach((m, idx) => {
+    rankMap.set(m.nomor, idx + 1);
+  });
+
+  let filtered = [...globalSorted]; // use the sorted array as base
 
   if (search) {
     filtered = filtered.filter(m => m.nomor.includes(search));
@@ -85,13 +123,6 @@ const PriorityJemaat = () => {
       return modelChoice === 'Random Forest' ? m.rf_class === riskClass : m.xgb_class === riskClass;
     });
   }
-
-  // Sorting
-  filtered.sort((a, b) => {
-    const aProb = modelChoice === 'Random Forest' ? a.rf_probability : a.xgb_probability;
-    const bProb = modelChoice === 'Random Forest' ? b.rf_probability : b.xgb_probability;
-    return bProb - aProb;
-  });
 
   const uniqueWilayahs = Array.from(new Set(data.members.map(m => m.wilayah))).sort((a, b) => {
     const numA = parseInt(a);
@@ -199,11 +230,26 @@ const PriorityJemaat = () => {
         <p className="text-purple-200 text-lg">Daftar jemaat diurutkan berdasarkan probabilitas risiko dari tinggi ke rendah.</p>
       </div>
 
+      <div className="flex space-x-2 border-b border-gray-200 mb-6">
+        <button
+          onClick={() => handleTabChange('target')}
+          className={`py-4 px-8 text-base font-semibold border-b-2 transition-colors ${activeTab === 'target' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+        >
+          🔥 Target Follow-Up (Berisiko & Aman)
+        </button>
+        <button
+          onClick={() => handleTabChange('arsip')}
+          className={`py-4 px-8 text-base font-semibold border-b-2 transition-colors ${activeTab === 'arsip' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+        >
+          🗃️ Arsip Jemaat (Tidak Aktif)
+        </button>
+      </div>
+
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-6 flex flex-wrap gap-4 items-end">
         <div className="flex-1 min-w-[200px]">
           <label className="block text-sm font-medium text-gray-700 mb-1">Search Nomor</label>
           <CustomSelect 
-            options={data.members.map(m => m.nomor).sort((a, b) => parseInt(a) - parseInt(b)).map(nomor => ({ value: nomor, label: nomor }))}
+            options={baseMembers.map(m => m.nomor).sort((a, b) => parseInt(a) - parseInt(b)).map(nomor => ({ value: nomor, label: nomor }))}
             value={search ? { value: search, label: search } : null}
             onChange={(selectedOption) => updateFilters('search', selectedOption ? selectedOption.value : '')}
             isClearable={true}
@@ -220,15 +266,17 @@ const PriorityJemaat = () => {
             isSearchable={false}
           />
         </div>
-        <div className="w-48 z-30">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Filter Risiko</label>
-          <CustomSelect
-            options={riskOptions}
-            value={riskOptions.find(o => o.value === riskClass) || riskOptions[0]}
-            onChange={(selected) => updateFilters('riskClass', selected.value)}
-            isSearchable={false}
-          />
-        </div>
+        {activeTab === 'target' && (
+          <div className="w-48 z-30">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Filter Risiko</label>
+            <CustomSelect
+              options={riskOptions}
+              value={riskOptions.find(o => o.value === riskClass) || riskOptions[0]}
+              onChange={(selected) => updateFilters('riskClass', selected.value)}
+              isSearchable={false}
+            />
+          </div>
+        )}
         <div className="w-48 z-20">
           <label className="block text-sm font-medium text-gray-700 mb-1">Berdasarkan Model</label>
           <CustomSelect
@@ -245,14 +293,16 @@ const PriorityJemaat = () => {
           <table className="w-full text-left border-collapse">
             <thead className="bg-gradient-to-r from-primary to-secondary text-white">
               <tr>
+                <th className="px-6 py-4 font-semibold text-sm">Urutan</th>
                 <th className="px-6 py-4 font-semibold text-sm">Nomor</th>
                 <th className="px-6 py-4 font-semibold text-sm">Wilayah</th>
-                <th className="px-6 py-4 font-semibold text-sm">Probability Berisiko</th>
-                <th className="px-6 py-4 font-semibold text-sm">Prediksi Risiko</th>
+                {activeTab === 'target' && <th className="px-6 py-4 font-semibold text-sm">Probability Berisiko</th>}
+                <th className="px-6 py-4 font-semibold text-sm">{activeTab === 'target' ? 'Prediksi Risiko' : 'Status'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {currentData.map((m) => {
+                const urutan = rankMap.get(m.nomor);
                 const prob = modelChoice === 'Random Forest' ? m.rf_probability : m.xgb_probability;
                 const status = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
                 const isExpanded = expandedRow === m.nomor;
@@ -263,14 +313,19 @@ const PriorityJemaat = () => {
                       onClick={() => setExpandedRow(isExpanded ? null : m.nomor)}
                       className={`transition-colors cursor-pointer ${isExpanded ? 'bg-purple-50' : 'hover:bg-gray-50'}`}
                     >
+                      <td className="px-6 py-4 text-sm font-medium text-gray-500">{urutan}</td>
                       <td className="px-6 py-4 text-sm font-medium text-gray-900">{m.nomor}</td>
                       <td className="px-6 py-4 text-sm text-gray-500">{m.wilayah}</td>
-                      <td className="px-6 py-4 text-sm font-bold text-gray-700">{(prob * 100).toFixed(2)}%</td>
+                      {activeTab === 'target' && (
+                        <td className="px-6 py-4 text-sm font-bold text-gray-700">
+                          {status === 'Tidak Aktif' ? <span className="text-gray-400 font-normal">N/A</span> : `${(prob * 100).toFixed(2)}%`}
+                        </td>
+                      )}
                       <td className="px-6 py-4 text-sm"><RiskBadge status={status} /></td>
                     </tr>
                     {isExpanded && (
                       <tr className="bg-gray-50 border-b border-gray-100">
-                        <td colSpan="4" className="px-6 py-4">
+                        <td colSpan={activeTab === 'target' ? "5" : "4"} className="px-6 py-4">
                           <div className="flex items-center justify-between bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
                             <div className="text-sm text-gray-600">
                               Buka profil detail untuk melihat faktor penentu klasifikasi dan historis kehadiran jemaat <strong>{m.nomor}</strong>.
