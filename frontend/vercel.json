@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/**/*.py": {
+      "includeFiles": "outputs/dashboard/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
