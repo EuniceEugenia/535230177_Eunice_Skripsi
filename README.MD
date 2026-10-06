@@ -17,7 +17,7 @@ Perancangan ini bertujuan membangun sistem prediksi dini (*early warning*) untuk
 Rata_2025 = Total_Hadir_2025_Sunday / 52
 Rata_2026 = Total_Hadir_2026_Sunday / 29
 
-Risiko_Turun = 1  jika Rata_2025 > 0 DAN Rata_2026 < 0.5 × Rata_2025
+Risiko_Turun = 1  jika Rata_2025 > 0 DAN Rata_2026 < 0.5 × Rata_2025 DAN jemaat TIDAK AKTIF di Komisi (PW/Usindah) pada 2026
 Risiko_Turun = 0  (Aman) jika sebaliknya
 ```
 
@@ -30,24 +30,26 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 ```
 📦 Code/
 ├── 📂 dataset/
-│   ├── 📂 raw/                          # Data mentah
+│   ├── 📂 additional/                   # Dokumen pendukung (izin penelitian, dsb.)
+│   ├── 📂 reference/                    # Data referensi
 │   ├── 📂 standardized/                 # Data terstandarisasi (.xlsx)
 │   └── 📂 processed/
-│       └── dataset_jemaat_final.csv     # Dataset final (935 baris × 9 kolom)
+│       └── dataset_jemaat_final.csv     # Dataset final (935 baris × 8 kolom)
 │
 ├── 📂 src/
 │   └── 📂 analysis/
-│       ├── 00b_generate_dataset.py               # Konstruksi label & dataset dari raw
-│       ├── 01_audit_missing_wilayah.py           # Audit missingness & distribusi
-│       ├── 02_feature_lock_leakage_audit.py      # Mencegah feature leakage
-│       ├── 03_audit_train_test_contamination.py  # Audit contamination
-│       ├── 04_preprocessing_pipeline.py          # Data cleaning, encoding, splitting
-│       ├── 05_baseline_modeling.py               # Pelatihan model baseline (RF & XGB)
-│       ├── 07b_final_tuning_and_threshold.py     # Hyperparameter tuning (GridSearchCV)
-│       ├── 08_audit_phase_3g.py                  # Audit performa train/val
+│       ├── 01_generate_dataset.py                # Konstruksi label & dataset dari raw
+│       ├── 02_audit_missing_wilayah.py           # Audit missingness & distribusi
+│       ├── 03_feature_lock_leakage_audit.py      # Mencegah feature leakage
+│       ├── 04_audit_train_test_contamination.py  # Audit contamination
+│       ├── 05_preprocessing_pipeline.py          # Data cleaning, encoding, splitting
+│       ├── 06_baseline_modeling.py               # Pelatihan model baseline (RF & XGB)
+│       ├── 07_final_tuning_and_threshold.py      # Hyperparameter tuning (GridSearchCV)
+│       ├── 08_audit_tuning_threshold.py          # Audit performa train/val
 │       ├── 09_final_test_evaluation.py           # Evaluasi akhir di data uji tak terlihat
-│       ├── 10b_shap_final.py                     # Explainable AI (SHAP)
-│       └── 11_audit_shap_model_integrity.py      # Audit integritas dari explainability
+│       ├── 10_shap_final.py                      # Explainable AI (SHAP)
+│       ├── 11_audit_shap_model_integrity.py      # Audit integritas dari explainability
+│       └── 12_export_dashboard_metrics.py        # Ekspor model dan metrics untuk frontend
 │
 ├── 📂 outputs/
 │   ├── 📂 models/                       # Model terlatih (.pkl) & preprocessor
@@ -55,7 +57,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 │   └── 📂 dashboard/                    # Hasil komputasi SHAP untuk visualisasi
 │
 ├── 📂 backend/                          # Backend API menggunakan FastAPI
-├── 📂 frontend/                         # Frontend WebApp menggunakan Streamlit
+├── 📂 frontend/                         # Frontend WebApp menggunakan React (Vite)
 ├── requirements.txt                     # Daftar dependensi Python
 └── README.md                            # Dokumentasi proyek ini
 ```
@@ -66,8 +68,8 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 
 | Atribut                 | Detail                                                 |
 | ----------------------- | ------------------------------------------------------ |
-| **Sumber**        | Sistem absensi digital Gereja Kristus Bogor (GKB)      |
-| **Periode**       | Januari 2024 – 19 Juli 2026                            |
+| **Sumber**        | Perangkat lunak manajemen gereja "Gerejasoft" pada Gereja Kristus Bogor (GKB) <br> *(Izin penggunaan data telah diberikan, terlampir pada [Surat Izin Penelitian](dataset/additional/Eunice,%20penelitian%20skripsi.pdf))* |
+| **Periode**       | 2024 – 2026                                            |
 | **Dimensi Final** | **935 baris** (jemaat unik)                            |
 | **Format**        | `.csv`                                                 |
 
@@ -77,13 +79,14 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 | -------------------- | ------------ | ---------------------------------------------------- |
 | `Nomor`            | Integer      | ID anonim jemaat (tidak mengandung nama/identitas)   |
 | `Gender`           | Kategorikal  | Jenis kelamin jemaat (encoded)                       |
+| `Alamat`           | String       | Alamat jemaat (digunakan untuk algoritma Fuzzy Matching) |
 | `Wilayah`          | Kategorikal  | Wilayah domisili jemaat (encoded, dirahasiakan)      |
 | `Total_Hadir_2024` | Integer      | Total kehadiran ibadah sepanjang 2024                |
 | `Total_Hadir_2025` | Integer      | Total kehadiran ibadah sepanjang 2025 (Hari Minggu)  |
 | `Total_Hadir_2026` | Integer      | Total kehadiran Jan–19 Jul 2026*(hanya untuk label)* |
 | `Risiko_Turun`     | Binary (0/1) | **Label target** — 1=Berisiko, 0=Aman                |
 
-### Matriks Fitur Final (X) - 8 Fitur
+### Matriks Fitur Final (X) - 11 Fitur
 1. `Gender` (Kategorikal)
 2. `Wilayah` (Kategorikal)
 3. `Total_Hadir_2024` (Numerik)
@@ -92,6 +95,9 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 6. `Variability_2025` (Numerik)
 7. `Trend_H2_H1_2025` (Numerik)
 8. `Rasio_Hari_Raya` (Numerik) — proporsi kehadiran dari total 9 Hari Raya (Rabu Abu, Minggu Palma, Kamis Putih, Jumat Agung, Paskah, Kenaikan Yesus Kristus, Pentakosta, Natal, dan Malam Tahun Baru)
+9. `Aktif_Komisi_2025` (Biner) — Bernilai 1 jika jemaat hadir minimal 1 kali di kegiatan Komisi (Persekutuan Wanita / Usia Indah) sepanjang tahun 2025.
+10. `Jumlah_Anak_Aktif_2025` (Numerik) — Jumlah anak/remaja yang tertaut dengan jemaat ini (via *Fuzzy String Matching*) yang rutin hadir di ibadah tahun 2025.
+11. `Anak_Berhenti` (Biner) — Apakah ada anak/remaja dari jemaat ini yang tiba-tiba berhenti hadir di tahun 2025 (churn).
 
 > ⚠️ Fitur "Sesi Ibadah" dan "Jam Check-in" **tidak digunakan** dalam perancangan ini.
 
@@ -122,7 +128,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 | `scale_pos_weight`   | Bobot kelas Berisiko pada gradient (sekitar ~4.3) |
 | `random_state`       | 42 (Reproducibility)                    |
 
-Kedua model dituning secara ekstensif menggunakan `GridSearchCV` di pipeline `07b`.
+Kedua model dituning secara ekstensif menggunakan `GridSearchCV` di pipeline `07`.
 
 ---
 
@@ -142,7 +148,7 @@ Kedua model dituning secara ekstensif menggunakan `GridSearchCV` di pipeline `07
 
 ## 🔍 Explainability (SHAP)
 
-Analisis SHAP menggunakan **TreeExplainer** diterapkan pada **kedua model** untuk transparansi dan interpretabilitas. Pipeline `10b` secara otomatis menghasilkan nilai SHAP dan menyimpannya di folder `outputs/dashboard/` untuk di-render oleh Frontend WebApp.
+Analisis SHAP menggunakan **TreeExplainer** diterapkan pada **kedua model** untuk transparansi dan interpretabilitas. Pipeline `10` secara otomatis menghasilkan nilai SHAP dan menyimpannya di folder `outputs/dashboard/` untuk di-render oleh Frontend WebApp.
 
 ---
 
@@ -191,24 +197,25 @@ pip install -r requirements.txt
 ### 2. Jalankan Pipeline Berurutan
 
 ```bash
-python src/analysis/00b_generate_dataset.py
-python src/analysis/01_audit_missing_wilayah.py
-python src/analysis/02_feature_lock_leakage_audit.py
-python src/analysis/03_audit_train_test_contamination.py
-python src/analysis/04_preprocessing_pipeline.py
-python src/analysis/05_baseline_modeling.py
-python src/analysis/07b_final_tuning_and_threshold.py
-python src/analysis/08_audit_phase_3g.py
+python src/analysis/01_generate_dataset.py
+python src/analysis/02_audit_missing_wilayah.py
+python src/analysis/03_feature_lock_leakage_audit.py
+python src/analysis/04_audit_train_test_contamination.py
+python src/analysis/05_preprocessing_pipeline.py
+python src/analysis/06_baseline_modeling.py
+python src/analysis/07_final_tuning_and_threshold.py
+python src/analysis/08_audit_tuning_threshold.py
 python src/analysis/09_final_test_evaluation.py
-python src/analysis/10b_shap_final.py
+python src/analysis/10_shap_final.py
 python src/analysis/11_audit_shap_model_integrity.py
-python src/analysis/11_shap_audit.py
+python src/analysis/12_export_dashboard_metrics.py
 ```
 
 ---
 
 ## 🔒 Privasi & Etika Data
 
+- **Izin Resmi**: Sumber data mentah didapatkan secara sah dari sistem Gerejasoft, di mana izin penggunaannya telah diberikan (terlampir pada dokumen pendukung [Surat Izin Penelitian](dataset/additional/Eunice,%20penelitian%20skripsi.pdf)).
 - **Anonimisasi**: ID jemaat hanya menggunakan kolom `Nomor` tanpa nama atau identitas pribadi.
 - **Kerahasiaan Geospasial**: Wilayah direpresentasikan dalam bentuk *encoded category*, bukan nama lokasi asli.
 - Data hanya digunakan untuk keperluan akademis perancangan skripsi ini.
