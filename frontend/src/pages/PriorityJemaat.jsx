@@ -246,7 +246,7 @@ const PriorityJemaat = () => {
       </div>
 
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-6 flex flex-wrap gap-4 items-end">
-        <div className="flex-1 min-w-[200px]">
+        <div className="flex-1 md:max-w-[480px] min-w-[200px]">
           <label className="block text-sm font-medium text-gray-700 mb-1">Search Nomor</label>
           <CustomSelect 
             options={baseMembers.map(m => m.nomor).sort((a, b) => parseInt(a) - parseInt(b)).map(nomor => ({ value: nomor, label: nomor }))}
