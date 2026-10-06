@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getModels } from '../services/api';
-import { Grid, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Grid, TrendingUp, AlertTriangle, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
 import GradientCard from '../components/GradientCard';
 import Plot from 'react-plotly.js';
@@ -154,6 +154,76 @@ const VisualDiagnostic = ({ models }) => {
     );
 };
 
+const TooltipIcon = ({ text }) => (
+    <div className="group relative inline-block ml-1 align-middle">
+        <Info className="w-4 h-4 text-gray-400 hover:text-primary cursor-help" />
+        <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 absolute z-50 w-64 p-2 bg-gray-900 text-white text-xs rounded shadow-lg bottom-full left-1/2 -translate-x-1/2 mb-2">
+            {text}
+            <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
+        </div>
+    </div>
+);
+
+const MetricsAccordion = () => {
+    const [isOpen, setIsOpen] = useState(false);
+    return (
+        <div className="mb-8 bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+            <button 
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 transition-colors"
+            >
+                <div className="flex items-center gap-2">
+                    <Info className="w-5 h-5 text-primary" />
+                    <h3 className="font-semibold text-gray-800">Cara Membaca Angka Evaluasi (Klik untuk penjelasan detail)</h3>
+                </div>
+                {isOpen ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
+            </button>
+            
+            {isOpen && (
+                <div className="p-5 border-t border-gray-200 text-sm text-gray-700 bg-white">
+                    <p className="mb-4">
+                        Nilai evaluasi di bawah ini menggunakan skala <strong>persentase (0% hingga 100%)</strong> atau <strong>skalar desimal (0.0 hingga 1.0)</strong>. 
+                        Semakin mendekati 100% atau 1.0, berarti model semakin pintar dan akurat dalam mengenali pola jemaat.
+                    </p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 className="font-bold text-primary mb-2 border-b pb-1">Istilah Dasar</h4>
+                            <ul className="space-y-3">
+                                <li>
+                                    <strong>Out-Of-Fold (OOF):</strong><br />
+                                    Teknik pengujian silang yang adil. Model dilatih dengan sebagian data, lalu diuji pada sisa data yang belum pernah ia lihat sama sekali, sehingga tidak ada "kecurangan" dalam menghitung nilai akurasinya.
+                                </li>
+                                <li>
+                                    <strong>Threshold (Batas Keputusan):</strong><br />
+                                    Angka batas (skalar desimal) yang menentukan kapan jemaat disebut "Berisiko". Misalnya, threshold 0.45 berarti: Jika kemungkinan jemaat turun lebih dari 45%, maka langsung tandai sebagai "Berisiko".
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="font-bold text-primary mb-2 border-b pb-1">Metrik Kemampuan Model</h4>
+                            <ul className="space-y-3">
+                                <li>
+                                    <strong>Accuracy (Ketepatan Total):</strong><br />
+                                    Dari seluruh total tebakan (baik berisiko maupun aman), berapa persen yang tebakannya benar.
+                                </li>
+                                <li>
+                                    <strong>Recall Risk (Kepekaan Risiko):</strong><br />
+                                    Dari seluruh jemaat yang <em>aslinya benar-benar berisiko</em>, berapa persen yang berhasil dideteksi oleh model (tidak terlewat). Fokus utama kita ada di metrik ini.
+                                </li>
+                                <li>
+                                    <strong>F1 Score Risk (Keseimbangan Risiko):</strong><br />
+                                    Nilai rata-rata seimbang yang mengukur seberapa akurat sekaligus seberapa peka model tersebut.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
 const ModelInfo = () => {
   const [models, setModels] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -177,14 +247,16 @@ const ModelInfo = () => {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <div className="mb-8">
+      <div className="mb-6">
         <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Informasi Kandidat Model</h1>
-        <p className="text-gray-500">Penelitian ini menggunakan dua kandidat model yang dievaluasi secara setara. Keputusan klasifikasi didasarkan pada threshold optimal yang diseleksi dari validasi Out-Of-Fold (OOF).</p>
+        <p className="text-gray-500">Penelitian ini menggunakan dua kandidat model (algoritma kecerdasan buatan) yang dievaluasi secara setara. Sistem akan memilih hasil berdasarkan batas optimal yang sudah teruji.</p>
       </div>
 
+      <MetricsAccordion />
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-        <ModelCard title="Random Forest" data={models.random_forest} />
-        <ModelCard title="XGBoost" data={models.xgboost} />
+        <ModelCard title="Random Forest" data={models.random_forest} description="Membangun banyak 'pohon keputusan' secara acak lalu mengambil suara terbanyak untuk menebak hasil." />
+        <ModelCard title="XGBoost" data={models.xgboost} description="Belajar dari kesalahan secara bertahap. Membuat model secara berurutan di mana model baru selalu memperbaiki kelemahan model sebelumnya." />
       </div>
 
       <VisualDiagnostic models={models} />
@@ -228,40 +300,59 @@ const ModelInfo = () => {
   );
 };
 
-const ModelCard = ({ title, data }) => (
-  <GradientCard title={title}>
+const ModelCard = ({ title, data, description }) => (
+  <GradientCard title={
+      <div className="flex items-center gap-2">
+          {title}
+          <TooltipIcon text={description} />
+      </div>
+  }>
     <table className="w-full text-left">
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-gray-100 text-sm">
           <tr>
             <th className="py-3 font-medium text-gray-500 w-1/2">Status</th>
             <td className="py-3 font-semibold text-gray-800">Kandidat Model</td>
           </tr>
           <tr>
-            <th className="py-3 font-medium text-gray-500">Threshold OOF</th>
+            <th className="py-3 font-medium text-gray-500">
+                Threshold OOF <TooltipIcon text="Batas angka desimal penentu kelas Berisiko. Contoh: 0.45 berarti probabilitas > 45% dianggap berisiko." />
+            </th>
             <td className="py-3 font-bold text-primary">{data.threshold}</td>
           </tr>
           <tr>
-            <th className="py-3 font-medium text-gray-500">Accuracy</th>
+            <th className="py-3 font-medium text-gray-500">
+                Accuracy <TooltipIcon text="Total tebakan benar dari keseluruhan total jemaat (%)." />
+            </th>
             <td className="py-3 text-gray-800">{(data.accuracy * 100).toFixed(2)}%</td>
           </tr>
           <tr>
-            <th className="py-3 font-medium text-gray-500">Precision Risk</th>
+            <th className="py-3 font-medium text-gray-500">
+                Precision Risk <TooltipIcon text="Dari semua yang 'ditebak berisiko', berapa % yang aslinya memang berisiko." />
+            </th>
             <td className="py-3 text-gray-800">{(data.precision * 100).toFixed(2)}%</td>
           </tr>
           <tr>
-            <th className="py-3 font-medium text-gray-500">Recall Risk</th>
+            <th className="py-3 font-medium text-gray-500">
+                Recall Risk <TooltipIcon text="Dari semua yang 'aslinya berisiko', berapa % yang berhasil tertangkap (ditebak) oleh model." />
+            </th>
             <td className="py-3 text-gray-800">{(data.recall * 100).toFixed(2)}%</td>
           </tr>
           <tr>
-            <th className="py-3 font-medium text-gray-500">F1 Score Risk</th>
+            <th className="py-3 font-medium text-gray-500">
+                F1 Score Risk <TooltipIcon text="Keseimbangan nilai antara Precision dan Recall (%)." />
+            </th>
             <td className="py-3 text-gray-800">{(data.f1_score * 100).toFixed(2)}%</td>
           </tr>
           <tr>
-            <th className="py-3 font-medium text-gray-500">Specificity</th>
+            <th className="py-3 font-medium text-gray-500">
+                Specificity <TooltipIcon text="Dari semua jemaat 'Aman', berapa % yang berhasil ditebak aman oleh model." />
+            </th>
             <td className="py-3 text-gray-800">{(data.specificity * 100).toFixed(2)}%</td>
           </tr>
           <tr>
-            <th className="py-3 font-medium text-gray-500">ROC-AUC</th>
+            <th className="py-3 font-medium text-gray-500">
+                ROC-AUC <TooltipIcon text="Kinerja keseluruhan model membedakan aman vs berisiko. Mendekati 100% sangat baik." />
+            </th>
             <td className="py-3 text-gray-800">{(data.roc_auc * 100).toFixed(2)}%</td>
           </tr>
         </tbody>

@@ -7,7 +7,7 @@ import numpy as np
 import os
 import math
 import bcrypt
-import hashlib
+import json
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -37,9 +37,7 @@ DASHBOARD_DATA_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "dashboard_
 SHAP_RF_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "shap_values_rf.pkl")
 SHAP_XGB_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "shap_values_xgb.pkl")
 FEATURE_NAMES_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "feature_names.pkl")
-
-RF_THRESHOLD = 0.45
-XGB_THRESHOLD = 0.50
+MODEL_METRICS_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "model_metrics.json")
 
 # Auth Configuration
 ADMIN_EMAIL = os.getenv("DASHBOARD_ADMIN_EMAIL", "admin@gkb-dashboard.local")
@@ -61,8 +59,15 @@ def load_data():
     df['Wilayah'] = df['Wilayah'].fillna('Unknown').astype(str)
     df['Wilayah'] = df['Wilayah'].replace({'LK': 'Luar Kota', 'Luar Kota (Jakarta)': 'Luar Kota'})
     
-    df['RF_Risk_Label'] = df['RF_Prob'].apply(lambda x: "Berisiko" if x >= RF_THRESHOLD else "Aman")
-    df['XGB_Risk_Label'] = df['XGB_Prob'].apply(lambda x: "Berisiko" if x >= XGB_THRESHOLD else "Aman")
+    with open(MODEL_METRICS_PATH, 'r') as f:
+        metrics = json.load(f)
+    DATA['metrics'] = metrics
+    
+    rf_thresh = metrics['models']['random_forest']['threshold']
+    xgb_thresh = metrics['models']['xgboost']['threshold']
+
+    df['RF_Risk_Label'] = df['RF_Prob'].apply(lambda x: "Berisiko" if x >= rf_thresh else "Aman")
+    df['XGB_Risk_Label'] = df['XGB_Prob'].apply(lambda x: "Berisiko" if x >= xgb_thresh else "Aman")
     df['Nomor_str'] = df['Nomor'].astype(str)
     
     DATA['df'] = df
@@ -196,12 +201,12 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
             "random_forest": {
                 "probability": safe_float(row["RF_Prob"]),
                 "class": "Tidak Aktif" if row["Total_Hadir_2025"] == 0 else row["RF_Risk_Label"],
-                "threshold": RF_THRESHOLD
+                "threshold": DATA['metrics']['models']['random_forest']['threshold']
             },
             "xgboost": {
                 "probability": safe_float(row["XGB_Prob"]),
                 "class": "Tidak Aktif" if row["Total_Hadir_2025"] == 0 else row["XGB_Risk_Label"],
-                "threshold": XGB_THRESHOLD
+                "threshold": DATA['metrics']['models']['xgboost']['threshold']
             }
         }
     }
@@ -269,38 +274,7 @@ def get_stats(user: str = Depends(require_auth)):
 
 @app.get("/api/models")
 def get_models(user: str = Depends(require_auth)):
-    return {
-        "random_forest": {
-            "threshold": RF_THRESHOLD,
-            "accuracy": 0.7968,
-            "precision": 0.4839,
-            "recall": 0.8333,
-            "f1_score": 0.6122,
-            "specificity": 0.7881,
-            "roc_auc": 0.8771,
-            "cm": {
-                "tn": 119,
-                "fp": 32,
-                "fn": 6,
-                "tp": 30
-            }
-        },
-        "xgboost": {
-            "threshold": XGB_THRESHOLD,
-            "accuracy": 0.7487,
-            "precision": 0.4247,
-            "recall": 0.8611,
-            "f1_score": 0.5688,
-            "specificity": 0.7219,
-            "roc_auc": 0.8698,
-            "cm": {
-                "tn": 109,
-                "fp": 42,
-                "fn": 5,
-                "tp": 31
-            }
-        }
-    }
+    return DATA.get('metrics', {}).get('models', {})
 # reload backend
 
 # Trigger reload
