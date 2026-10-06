@@ -208,12 +208,24 @@ const MetricsAccordion = () => {
                                     Dari seluruh total tebakan (baik berisiko maupun aman), berapa persen yang tebakannya benar.
                                 </li>
                                 <li>
+                                    <strong>Precision Risk (Ketepatan Risiko):</strong><br />
+                                    Dari semua jemaat yang <em>ditebak berisiko</em> oleh model, berapa persen yang aslinya memang benar-benar berisiko.
+                                </li>
+                                <li>
                                     <strong>Recall Risk (Kepekaan Risiko):</strong><br />
                                     Dari seluruh jemaat yang <em>aslinya benar-benar berisiko</em>, berapa persen yang berhasil dideteksi oleh model (tidak terlewat). Fokus utama kita ada di metrik ini.
                                 </li>
                                 <li>
                                     <strong>F1 Score Risk (Keseimbangan Risiko):</strong><br />
                                     Nilai rata-rata seimbang yang mengukur seberapa akurat sekaligus seberapa peka model tersebut.
+                                </li>
+                                <li>
+                                    <strong>Specificity (Kepekaan Aman):</strong><br />
+                                    Dari seluruh jemaat yang <em>aslinya aman</em>, berapa persen yang berhasil ditebak aman oleh model.
+                                </li>
+                                <li>
+                                    <strong>ROC-AUC (Kinerja Keseluruhan):</strong><br />
+                                    Angka tunggal yang mengukur kinerja keseluruhan model dalam membedakan kelas aman dan berisiko. Semakin mendekati 100%, semakin ahli model dalam memisahkan kedua kelompok.
                                 </li>
                             </ul>
                         </div>
