@@ -8,6 +8,7 @@ import os
 import math
 import bcrypt
 import json
+import hashlib
 from dotenv import load_dotenv
 
 load_dotenv()
