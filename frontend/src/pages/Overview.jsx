@@ -19,6 +19,16 @@ const KpiTitleWithInfo = ({ title, tooltip }) => (
   </div>
 );
 
+const TooltipIcon = ({ text }) => (
+    <div className="group relative inline-block ml-1 align-middle">
+        <Info className="w-4 h-4 text-gray-400 hover:text-primary cursor-help" />
+        <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 absolute z-50 w-56 sm:w-64 p-2.5 bg-gray-900 text-white text-xs rounded-md shadow-lg bottom-full left-1/2 -translate-x-8 mb-2">
+            {text}
+            <div className="absolute top-full left-8 -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
+        </div>
+    </div>
+);
+
 const WilayahTable = ({ wilayahStats }) => {
   const [expandedAman, setExpandedAman] = React.useState({});
   const [expandedBerisiko, setExpandedBerisiko] = React.useState({});
@@ -395,24 +405,24 @@ const Overview = () => {
           <p className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-4">Evaluation Metrics</p>
           <div className="space-y-4 mb-8 flex-1">
             <div className="flex justify-between items-center text-[15px] border-b border-gray-100 pb-3">
-              <span className="text-gray-600">Accuracy</span>
-              <span className="font-bold text-gray-900">{currentModelMetrics.accuracy.toFixed(3)}</span>
+              <span className="text-gray-600 flex items-center">Accuracy <TooltipIcon text="Total tebakan benar dari keseluruhan total jemaat (%)." /></span>
+              <span className="font-bold text-gray-900">{(currentModelMetrics.accuracy * 100).toFixed(2)}%</span>
             </div>
             <div className="flex justify-between items-center text-[15px] border-b border-gray-100 pb-3">
-              <span className="text-gray-600">Precision <span className="text-xs text-gray-400 font-normal ml-1">(Berisiko)</span></span>
-              <span className="font-bold text-gray-900">{currentModelMetrics.precision.toFixed(3)}</span>
+              <span className="text-gray-600 flex items-center">Precision <span className="text-xs text-gray-400 font-normal ml-1">(Berisiko)</span> <TooltipIcon text="Dari semua yang 'ditebak berisiko', berapa % yang aslinya memang berisiko." /></span>
+              <span className="font-bold text-gray-900">{(currentModelMetrics.precision * 100).toFixed(2)}%</span>
             </div>
             <div className="flex justify-between items-center text-[15px] border-b border-gray-100 pb-3">
-              <span className="text-gray-600">Recall <span className="text-xs text-gray-400 font-normal ml-1">(Berisiko)</span></span>
-              <span className="font-bold text-primary">{currentModelMetrics.recall.toFixed(3)}</span>
+              <span className="text-gray-600 flex items-center">Recall <span className="text-xs text-gray-400 font-normal ml-1">(Berisiko)</span> <TooltipIcon text="Dari semua yang 'aslinya berisiko', berapa % yang berhasil tertangkap (ditebak) oleh model." /></span>
+              <span className="font-bold text-primary">{(currentModelMetrics.recall * 100).toFixed(2)}%</span>
             </div>
             <div className="flex justify-between items-center text-[15px] border-b border-gray-100 pb-3">
-              <span className="text-gray-600">F1-Score</span>
-              <span className="font-bold text-primary">{currentModelMetrics.f1_score.toFixed(3)}</span>
+              <span className="text-gray-600 flex items-center">F1-Score <TooltipIcon text="Keseimbangan nilai antara Precision dan Recall (%)." /></span>
+              <span className="font-bold text-primary">{(currentModelMetrics.f1_score * 100).toFixed(2)}%</span>
             </div>
             <div className="flex justify-between items-center text-[15px] pb-3">
-              <span className="text-gray-600">ROC AUC</span>
-              <span className="font-bold text-gray-900">{currentModelMetrics.roc_auc.toFixed(3)}</span>
+              <span className="text-gray-600 flex items-center">ROC AUC <TooltipIcon text="Kinerja keseluruhan model membedakan aman vs berisiko. Mendekati 100% sangat baik." /></span>
+              <span className="font-bold text-gray-900">{(currentModelMetrics.roc_auc * 100).toFixed(2)}%</span>
             </div>
           </div>
 
