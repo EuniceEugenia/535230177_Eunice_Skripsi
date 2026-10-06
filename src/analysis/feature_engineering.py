@@ -34,8 +34,8 @@ def get_sunday_columns(df, year):
 
 def get_holiday_columns(df, year):
     holiday_dates = {
-        2024: [date(2024, 2, 14), date(2024, 3, 24), date(2024, 3, 28), date(2024, 3, 29), date(2024, 3, 31), date(2024, 5, 9), date(2024, 5, 19), date(2024, 12, 25)],
-        2025: [date(2025, 3, 5), date(2025, 4, 13), date(2025, 4, 17), date(2025, 4, 18), date(2025, 4, 20), date(2025, 5, 29), date(2025, 6, 8), date(2025, 12, 25)]
+        2024: [date(2024, 2, 14), date(2024, 3, 24), date(2024, 3, 28), date(2024, 3, 29), date(2024, 3, 31), date(2024, 5, 9), date(2024, 5, 19), date(2024, 12, 25), date(2024, 12, 31)],
+        2025: [date(2025, 3, 5), date(2025, 4, 13), date(2025, 4, 17), date(2025, 4, 18), date(2025, 4, 20), date(2025, 5, 29), date(2025, 6, 8), date(2025, 12, 25), date(2025, 12, 31)]
     }
     holidays = []
     unique_dates = set()
@@ -112,7 +112,8 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
         date(2025, 3, 5): "Rabu Abu", date(2025, 4, 13): "Minggu Palma",
         date(2025, 4, 17): "Kamis Putih", date(2025, 4, 18): "Jumat Agung",
         date(2025, 4, 20): "Paskah", date(2025, 5, 29): "Kenaikan Yesus Kristus",
-        date(2025, 6, 8): "Pentakosta", date(2025, 12, 25): "Natal"
+        date(2025, 6, 8): "Pentakosta", date(2025, 12, 25): "Natal",
+        date(2025, 12, 31): "Malam Tahun Baru"
     }
 
     active_months = []
@@ -120,7 +121,7 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
     trend_h2_h1 = []
     rasio_hari_raya = []
     detail_hari_raya = []
-    total_holidays = len(unique_holidays) if len(unique_holidays) > 0 else 8
+    total_holidays = len(unique_holidays) if len(unique_holidays) > 0 else 9
     
     for idx, row in att_25.iterrows():
         monthly_att = []

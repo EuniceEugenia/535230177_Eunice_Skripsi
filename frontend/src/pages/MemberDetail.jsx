@@ -15,7 +15,8 @@ const HOLIDAYS_2025 = {
   "Paskah": "20 Apr 2025",
   "Kenaikan Yesus Kristus": "29 Mei 2025",
   "Pentakosta": "8 Jun 2025",
-  "Natal": "25 Des 2025"
+  "Natal": "25 Des 2025",
+  "Malam Tahun Baru": "31 Des 2025"
 };
 
 const MemberDetail = () => {
@@ -184,7 +185,7 @@ const MemberDetail = () => {
                     <div className="group relative flex items-center justify-center p-1 -m-1">
                       <Info size={16} className="text-gray-400 hover:text-primary transition-colors cursor-help" />
                       <div className="absolute left-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-72 p-4 bg-gray-900 text-white text-xs rounded-xl shadow-xl z-50 normal-case font-normal text-left pointer-events-none">
-                        <div className="font-semibold mb-2 border-b border-gray-700 pb-2 text-gray-200">Daftar 8 Hari Raya (2025):</div>
+                        <div className="font-semibold mb-2 border-b border-gray-700 pb-2 text-gray-200">Daftar 9 Hari Raya (2025):</div>
                         <ul className="space-y-1.5">
                           {Object.entries(HOLIDAYS_2025).map(([name, date]) => (
                             <li key={name} className="flex justify-between items-center">
@@ -207,7 +208,7 @@ const MemberDetail = () => {
                     Perayaan yang dihadiri:
                     {member.features.Detail_Hari_Raya && member.features.Detail_Hari_Raya.toLowerCase() !== 'nan' ? (
                       <span className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full font-semibold text-xs border border-purple-100">
-                        {member.features.Detail_Hari_Raya.split(',').length} dari 8
+                        {member.features.Detail_Hari_Raya.split(',').length} dari 9
                       </span>
                     ) : null}
                   </p>

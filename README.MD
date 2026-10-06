@@ -91,7 +91,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 5. `Active_Months_2025` (Numerik)
 6. `Variability_2025` (Numerik)
 7. `Trend_H2_H1_2025` (Numerik)
-8. `Rasio_Hari_Raya` (Numerik)
+8. `Rasio_Hari_Raya` (Numerik) — proporsi kehadiran dari total 9 Hari Raya (Rabu Abu, Minggu Palma, Kamis Putih, Jumat Agung, Paskah, Kenaikan Yesus Kristus, Pentakosta, Natal, dan Malam Tahun Baru)
 
 > ⚠️ Fitur "Sesi Ibadah" dan "Jam Check-in" **tidak digunakan** dalam perancangan ini.
 
