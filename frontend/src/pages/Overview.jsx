@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import Plot from 'react-plotly.js';
 import { getMembers, getModels, getStats } from '../services/api';
 import KpiCard from '../components/KpiCard';
-import { Users, AlertTriangle, CheckCircle, Network, X, ExternalLink, Info, XCircle } from 'lucide-react';
+import { Users, AlertTriangle, CheckCircle, Network, X, ExternalLink, Info, XCircle, Database } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const KpiTitleWithInfo = ({ title, tooltip }) => (
@@ -229,7 +229,11 @@ const Overview = () => {
       <div className="flex justify-between items-end mb-8">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Dashboard Overview</h1>
-          <p className="text-gray-500 text-sm">System metrics and predictive analysis for congregational attendance patterns.</p>
+          <p className="text-gray-500 text-sm mb-3">System metrics and predictive analysis for congregational attendance patterns.</p>
+          <div className="inline-flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-lg text-[11px] text-gray-500 font-medium">
+            <Database size={12} className="text-gray-400" />
+            <span>Dataset diekstrak dari aplikasi pihak ketiga (Gerejasoft). Model dilatih menggunakan riwayat data tahun 2024–2025, dan diuji pada periode berjalan tahun 2026.</span>
+          </div>
         </div>
         <div className="flex flex-col items-end space-y-2">
           <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Fokus Model Analisis</div>
