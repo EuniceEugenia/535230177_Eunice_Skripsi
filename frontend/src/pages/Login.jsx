@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Info } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
   
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -83,7 +84,7 @@ const Login = () => {
               id="email"
               type="email"
               className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary text-gray-800 bg-white"
-              placeholder="admin@gkb-dashboard.local"
+              placeholder="Enter your email or username..."
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -98,7 +99,7 @@ const Login = () => {
               <label className="block text-xs font-bold text-gray-600 tracking-wider" htmlFor="password">
                 PASSWORD
               </label>
-              <a href="#" className="text-xs font-bold text-secondary hover:underline" tabIndex="-1" onClick={(e) => e.preventDefault()}>
+              <a href="#" className="text-xs font-bold text-secondary hover:underline" tabIndex="-1" onClick={(e) => { e.preventDefault(); setIsForgotModalOpen(true); }}>
                 Forgot?
               </a>
             </div>
@@ -154,6 +155,29 @@ const Login = () => {
         <p>© 2026 Gereja Kristus Bogor. All rights reserved.</p>
         <p>Internal Use Only.</p>
       </div>
+
+      {/* Forgot Password Modal */}
+      {isForgotModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 backdrop-blur-sm px-4">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-6">
+              <div className="w-12 h-12 bg-purple-50 text-primary rounded-full flex items-center justify-center mb-4 border border-purple-100">
+                <Info size={24} />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Password Reset</h3>
+              <p className="text-sm text-gray-600 leading-relaxed mb-6">
+                For security reasons, password resets are handled manually. Please contact the church administration or the IT division to reset your dashboard access.
+              </p>
+              <button
+                onClick={() => setIsForgotModalOpen(false)}
+                className="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-lg transition-colors"
+              >
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
