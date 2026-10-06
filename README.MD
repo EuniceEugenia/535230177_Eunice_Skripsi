@@ -146,6 +146,32 @@ Analisis SHAP menggunakan **TreeExplainer** diterapkan pada **kedua model** untu
 
 ---
 
+## 🛠️ Teknologi & Library Utama
+
+Sistem ini dibangun menggunakan arsitektur pemisahan *backend* (pengolahan AI) dan *frontend* (antarmuka pengguna), dengan ragam dependensi sebagai berikut:
+
+### 1. Data Science & Machine Learning (Python)
+- **`pandas` & `numpy`**: Digunakan untuk manipulasi data mentah, matriks ketidakhadiran, serta transformasi fitur tabular.
+- **`scikit-learn`**: Menyediakan *Random Forest Classifier*, modul pembagian data (*train_test_split* dengan stratifikasi), metrik evaluasi (F1-score, Recall, Confusion Matrix), dan *StandardScaler/OneHotEncoder*.
+- **`xgboost`**: Library implementasi algoritma Gradient Boosting berkinerja tinggi, yang optimal untuk klasifikasi data tidak seimbang.
+- **`shap` (SHapley Additive exPlanations)**: Digunakan untuk membuat model *TreeExplainer*, membedah kontribusi individual masing-masing fitur terhadap hasil prediksi *(Global & Local Interpretability)*.
+- **`thefuzz`**: Menerapkan algoritma *Fuzzy String Matching* (Levenshtein distance) untuk melakukan *Record Linkage* penggabungan data jemaat Umum dan Anak berdasarkan kedekatan alamat.
+
+### 2. Backend Server & API
+- **`FastAPI`**: Framework web modern berkinerja tinggi berbasis *Python* untuk mendirikan server API. Menjembatani komunikasi antara antarmuka React dengan model prediksi (.pkl).
+- **`Uvicorn`**: Server ASGI super cepat untuk menjalankan aplikasi web FastAPI secara asinkron.
+
+### 3. Frontend WebApp & Visualisasi (Javascript)
+- **`React.js` dengan `Vite`**: *Library* reaktif untuk membangun antarmuka pengguna interaktif (SPA) yang cepat. Vite digunakan sebagai *build tool* (bundler) yang sangat ringan dan kilat.
+- **`TailwindCSS`**: *Framework* CSS berbasis *utility-first* untuk proses desain UI yang responsif dan konsisten dengan sangat cepat.
+- **`Recharts` & `Plotly.js`**: *Library* diagram/grafik untuk merender komponen visual seperti komposisi kelas prediksi, metrik SHAP waterfall, maupun grafik plot lainnya.
+- **`lucide-react`**: Kumpulan set ikon vektor profesional.
+
+### 4. Deployment & Hosting
+- **`Vercel`**: *Platform cloud hosting* mutakhir untuk men-deploy frontend web berbasis *React/Vite* secara otomatis (CI/CD) dari repositori Git, menawarkan CDN global yang efisien.
+
+---
+
 ## ⚙️ Cara Menjalankan
 
 ### 1. Persiapan Environment

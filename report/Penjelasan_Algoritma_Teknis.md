@@ -39,7 +39,7 @@ Dalam proses rekursif pembentukan *Decision Tree*, Random Forest membagi *node* 
 ### B.3 Majority Voting & Threshold Tuning
 Model membangun 100 *Decision Trees* independen via teknik *Bagging*.
 * Output setiap pohon adalah probabilitas (0 atau 1). Jika 65 pohon memprediksi 'Berisiko', maka P(Berisiko) = 0.65.
-* **Threshold Optimal:** Daripada menggunakan batas statis 0.50, sistem menggeser *threshold* penentu ke angka **0.40**. Artinya, jika P(Berisiko) >= 0.40, jemaat langsung diklasifikasikan ke kelas 1.
+* **Threshold Optimal:** Daripada menggunakan batas statis 0.50, sistem menggeser *threshold* penentu ke angka **0.45**. Artinya, jika P(Berisiko) >= 0.45, jemaat langsung diklasifikasikan ke kelas 1.
 
 ---
 
@@ -66,13 +66,13 @@ Pohon baru (*w**) dibangun untuk meminimalkan nilai *Loss* dengan menghitung bob
 
 ## BAGIAN D — HASIL METRIK EVALUASI TERAKHIR
 
-Pada data *Test Set* (187 jemaat), algoritma diukur menggunakan batas probabilitas hasil *tuning* (RF=0.40, XGBoost=0.55).
+Pada data *Test Set* (187 jemaat), algoritma diukur menggunakan batas probabilitas hasil *tuning* (RF=0.45, XGBoost=0.35).
 
 ### Matriks Evaluasi XGBoost
-Berdasarkan *Confusion Matrix*: True Negative (122), False Positive (29), False Negative (10), True Positive (26).
-* **Recall:** `26 / (26 + 10) = 0.7222 (72%)`
-* **Precision:** `26 / (26 + 29) = 0.4727`
-* **F1-Score:** `0.5714`
+Berdasarkan *Confusion Matrix*: True Negative (112), False Positive (39), False Negative (8), True Positive (28).
+* **Recall:** `28 / (28 + 8) = 0.7778 (77.8%)`
+* **Precision:** `28 / (28 + 39) = 0.4179`
+* **F1-Score:** `0.5437`
 
 ### Mengapa Recall Menjadi Prioritas?
-Dalam konteks retensi jemaat, *False Negative* (model gagal mendeteksi jemaat yang benar-benar akan pergi) merupakan kerugian *irreversible*. Sebaliknya, *False Positive* (alarm palsu pada jemaat aman) hanya memakan sedikit biaya pastoral (sapaan / kunjungan). Model mengutamakan *Recall* agar *False Negative* ditekan serendah mungkin (hingga tersisa 10 kasus), meski harus menoleransi *False Positive* sejumlah 29 kasus.
+Dalam konteks retensi jemaat, *False Negative* (model gagal mendeteksi jemaat yang benar-benar akan pergi) merupakan kerugian *irreversible*. Sebaliknya, *False Positive* (alarm palsu pada jemaat aman) hanya memakan sedikit biaya pastoral (sapaan / kunjungan). Model mengutamakan *Recall* agar *False Negative* ditekan serendah mungkin (hingga tersisa 8 kasus), meski harus menoleransi *False Positive* sejumlah 39 kasus.

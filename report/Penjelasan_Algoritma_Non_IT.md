@@ -78,8 +78,8 @@ AI tidak mengeluarkan jawaban "Ya" atau "Tidak". Ia mengeluarkan probabilitas ke
 
 ### D.1 Penyesuaian Batas Sensitivitas (Threshold Tuning)
 Secara standar, batas penentu adalah 0.50 (50%). Namun, untuk mendeteksi dini *churn*, kita ingin model lebih waspada (sensitif). 
-* Batas XGBoost yang dipakai: **0.55** (55%)
-* Batas Random Forest yang dipakai: **0.40** (40%)
+* Batas XGBoost yang dipakai: **0.35** (35%)
+* Batas Random Forest yang dipakai: **0.45** (45%)
 *Catatan: Nilai ini bukan ditebak, melainkan dicari secara matematis (Tuning) agar mendeteksi jemaat berisiko sebanyak mungkin tanpa terlalu sering menuduh salah.*
 
 ### D.2 Membaca Tabel Evaluasi Ujian (Confusion Matrix)
@@ -87,19 +87,19 @@ Dari 187 jemaat *Data Uji*, kita melihat seberapa pintar AI kita. Berikut adalah
 
 | Aktual vs Tebakan AI | AI Menebak AMAN | AI Menebak BERISIKO |
 | ------------------- | :-----------------: | :--------------------: |
-| **Aslinya AMAN** (151) | **122 (Tebakan Benar)** | 29 (Tebakan Salah - *False Alarm*) |
-| **Aslinya BERISIKO** (36) | 10 (AI Terlewat/Gagal) | **26 (Deteksi Sukses)** |
+| **Aslinya AMAN** (151) | **112 (Tebakan Benar)** | 39 (Tebakan Salah - *False Alarm*) |
+| **Aslinya BERISIKO** (36) | 8 (AI Terlewat/Gagal) | **28 (Deteksi Sukses)** |
 
 **Cara membaca performanya (Metrik):**
-1. **Recall (Sensitivitas) = 72%**
-   * *Rumus:* 26 Deteksi Sukses / Total 36 Aslinya Berisiko.
-   * *Artinya:* Dari seluruh jemaat yang *benar-benar berisiko pergi*, AI berhasil menangkap dan menyelamatkan 72% di antaranya.
-2. **Precision (Ketepatan) = 47%**
-   * *Rumus:* 26 Deteksi Sukses / Total 55 (26+29) orang yang ditebak Berisiko.
-   * *Artinya:* Saat AI membunyikan alarm "Orang ini Berisiko!", kemungkinan ia benar-benar berisiko adalah 47%. Sisanya (53%) adalah alarm palsu (jemaatnya sebenarnya aman).
-3. **Mengapa banyak alarm palsu?** Karena kita memilih untuk "Sedia payung sebelum hujan". Dalam pelayanan pastoral, jauh lebih baik menyapa 29 orang yang ternyata aman, daripada kehilangan 26 jemaat tanpa kita sadari.
+1. **Recall (Sensitivitas) = 77.8%**
+   * *Rumus:* 28 Deteksi Sukses / Total 36 Aslinya Berisiko.
+   * *Artinya:* Dari seluruh jemaat yang *benar-benar berisiko pergi*, AI berhasil menangkap dan menyelamatkan 77.8% di antaranya.
+2. **Precision (Ketepatan) = 41.8%**
+   * *Rumus:* 28 Deteksi Sukses / Total 67 (28+39) orang yang ditebak Berisiko.
+   * *Artinya:* Saat AI membunyikan alarm "Orang ini Berisiko!", kemungkinan ia benar-benar berisiko adalah 41.8%. Sisanya (58.2%) adalah alarm palsu (jemaatnya sebenarnya aman).
+3. **Mengapa banyak alarm palsu?** Karena kita memilih untuk "Sedia payung sebelum hujan". Dalam pelayanan pastoral, jauh lebih baik menyapa 39 orang yang ternyata aman, daripada kehilangan 28 jemaat tanpa kita sadari.
 
-> **(Perbandingan Tambahan)** Model Random Forest memiliki *Recall* hingga **83%** (menangkap 30 dari 36 orang), namun dengan alarm palsu yang lebih tinggi (40 orang). Pengguna (Majelis) bebas memilih melihat prediksi dari AI mana di Dashboard.
+> **(Perbandingan Tambahan)** Model Random Forest memiliki *Recall* hingga **83.3%** (menangkap 30 dari 36 orang), namun dengan alarm palsu yang tidak jauh beda (35 orang). Pengguna (Majelis) bebas memilih melihat prediksi dari AI mana di Dashboard.
 
 ---
 
