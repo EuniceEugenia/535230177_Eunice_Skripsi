@@ -9,7 +9,7 @@
 
 ## 📋 Deskripsi Proyek
 
-Perancangan ini bertujuan membangun sistem prediksi dini (*early warning*) untuk mengidentifikasi jemaat yang berisiko mengalami penurunan keaktifan ibadah. Sistem menggunakan data historis kehadiran longitudinal (2024–2025) dan informasi demografis jemaat sebagai fitur, dengan **Random Forest** dan **XGBoost** sebagai dua kandidat model klasifikasi yang dievaluasi secara setara.
+Perancangan ini bertujuan membangun sistem prediksi dini (*early warning*) untuk mengidentifikasi jemaat yang berisiko mengalami penurunan keaktifan ibadah. Sistem menggunakan data historis kehadiran longitudinal (mulai efektif 10 Nov 2024–2025) dan informasi demografis jemaat sebagai fitur, dengan **Random Forest** dan **XGBoost** sebagai dua kandidat model klasifikasi yang dievaluasi secara setara.
 
 **Label target (`Risiko_Turun`)** didefinisikan berdasarkan penurunan rata-rata kehadiran Hari Minggu lebih dari 50% antara periode 2025 dan s.d. 19 Juli 2026:
 
@@ -39,6 +39,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 ├── 📂 src/
 │   └── 📂 analysis/
 │       ├── 01_generate_dataset.py                # Konstruksi label & dataset dari raw
+│       ├── feature_engineering.py                # Pipeline ekstraksi fitur lanjut (Komisi & Anak)
 │       ├── 02_audit_missing_wilayah.py           # Audit missingness & distribusi
 │       ├── 03_feature_lock_leakage_audit.py      # Mencegah feature leakage
 │       ├── 04_audit_train_test_contamination.py  # Audit contamination
@@ -81,7 +82,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 | `Gender`           | Kategorikal  | Jenis kelamin jemaat (encoded)                       |
 | `Alamat`           | String       | Alamat jemaat (digunakan untuk algoritma Fuzzy Matching) |
 | `Wilayah`          | Kategorikal  | Wilayah domisili jemaat (encoded, dirahasiakan)      |
-| `Total_Hadir_2024` | Integer      | Total kehadiran ibadah sepanjang 2024                |
+| `Total_Hadir_2024` | Integer      | Total kehadiran ibadah (mulai efektif 10 Nov - 31 Des 2024) |
 | `Total_Hadir_2025` | Integer      | Total kehadiran ibadah sepanjang 2025 (Hari Minggu)  |
 | `Total_Hadir_2026` | Integer      | Total kehadiran Jan–19 Jul 2026*(hanya untuk label)* |
 | `Risiko_Turun`     | Binary (0/1) | **Label target** — 1=Berisiko, 0=Aman                |
@@ -89,7 +90,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 ### Matriks Fitur Final (X) - 11 Fitur
 1. `Gender` (Kategorikal)
 2. `Wilayah` (Kategorikal)
-3. `Total_Hadir_2024` (Numerik)
+3. `Total_Hadir_2024` (Numerik) — Terhitung mulai masa efektif absensi (10 November 2024).
 4. `Total_Hadir_2025` (Numerik)
 5. `Active_Months_2025` (Numerik)
 6. `Variability_2025` (Numerik)

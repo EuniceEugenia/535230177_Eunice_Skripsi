@@ -15,7 +15,7 @@ trigger: always_on
 
 ## 2. Dataset, Komisi, & Temporal Split Pipeline (CRITICAL)
 - **Dimensi Dataset Final**: 935 baris (Jemaat Unik Dewasa). Data Anak dan Komisi wajib di-*merge* ke tabel jemaat unik ini.
-- **Matriks Fitur (X)**: Gunakan 11 fitur: `Gender`, `Wilayah`, `Total_Hadir_2024`, `Total_Hadir_2025`, `Active_Months_2025`, `Variability_2025`, `Trend_H2_H1_2025`, `Rasio_Hari_Raya`, `Aktif_Komisi_2025`, `Jumlah_Anak_Aktif_2025`, dan `Anak_Berhenti`. DILARANG KERAS menggunakan fitur "Sesi Ibadah" atau "Jam Check-in".
+- **Matriks Fitur (X)**: Gunakan 11 fitur: `Gender`, `Wilayah`, `Total_Hadir_2024` (mulai efektif 10 Nov - 31 Des), `Total_Hadir_2025`, `Active_Months_2025`, `Variability_2025`, `Trend_H2_H1_2025`, `Rasio_Hari_Raya`, `Aktif_Komisi_2025`, `Jumlah_Anak_Aktif_2025`, dan `Anak_Berhenti`. DILARANG KERAS menggunakan fitur "Sesi Ibadah" atau "Jam Check-in".
 - **Target Label (Y - Proxy Label)**: Kolom `Risiko_Turun`. Kalkulasikan dengan rumus (Cutoff 19 Juli 2026): 
   - `Rata_2025 = Total_Hadir_2025 / 52`
   - `Rata_2026 = Total_Hadir_2026 / 29`
