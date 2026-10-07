@@ -2,6 +2,7 @@ import pandas as pd
 from datetime import datetime, date
 import numpy as np
 
+file_2024 = 'dataset/standardized/umum_2024.xlsx'
 file_2025 = 'dataset/standardized/umum_2025.xlsx'
 file_2026 = 'dataset/standardized/umum_2026.xlsx'
 old_csv = 'dataset/processed/dataset_jemaat_final.csv'
@@ -17,6 +18,7 @@ df_final = pd.read_csv(old_csv)
 # Fix Wilayah Luar Kota (Jakarta) to LK
 df_final['Wilayah'] = df_final['Wilayah'].replace('Luar Kota (Jakarta)', 'LK')
 
+df_2024 = pd.read_excel(file_2024)
 df_2025 = pd.read_excel(file_2025)
 df_2026 = pd.read_excel(file_2026)
 df_pw = pd.read_excel(file_pw)
@@ -32,18 +34,21 @@ def parse_date(c):
         else: return datetime.strptime(date_str, '%Y-%m-%d %H:%M:%S').date()
     except Exception: return None
 
-def get_sunday_columns(df, year, cutoff_date=None):
+def get_sunday_columns(df, year, start_date=None, cutoff_date=None):
     sundays = []
     unique_dates = set()
     for c in df.columns:
         if c in ['No.', 'Gender', 'Alamat', 'Wilayah', 'Nomor', 'Hadir/Total', 'Persentase(%)']: continue
         dt = parse_date(c)
         if dt and dt.year == year and dt.weekday() == 6:
+            if start_date and dt < start_date: continue
             if cutoff_date and dt > cutoff_date: continue
             sundays.append(c)
             unique_dates.add(dt)
     return sundays, len(unique_dates), sorted(list(unique_dates))
 
+start_2024 = date(2024, 11, 10)
+sun_cols_24, unique_sun_24, dates_24 = get_sunday_columns(df_2024, 2024, start_date=start_2024)
 sun_cols_25, unique_sun_25, dates_25 = get_sunday_columns(df_2025, 2025)
 cutoff_2026 = date(2026, 7, 19)
 sun_cols_26, unique_sun_26, dates_26 = get_sunday_columns(df_2026, 2026, cutoff_date=cutoff_2026)
@@ -59,6 +64,7 @@ def calc_attendance(df, cols):
             df_temp[str(dt)] = (df_temp[str(dt)] | attended.astype(int))
     return df_temp.set_index('Nomor').sum(axis=1)
 
+att_24 = calc_attendance(df_2024, sun_cols_24)
 att_25 = calc_attendance(df_2025, sun_cols_25)
 att_26 = calc_attendance(df_2026, sun_cols_26)
 
@@ -79,6 +85,7 @@ usindah_26 = get_komisi_attendance(df_usindah, 2026, cutoff=cutoff_2026)
 komisi_26 = pw_26.add(usindah_26, fill_value=0)
 
 df_recon = pd.DataFrame({'Nomor': df_final['Nomor']})
+df_recon = df_recon.merge(att_24.rename('Total_Hadir_2024'), on='Nomor', how='left')
 df_recon = df_recon.merge(att_25.rename('Total_Hadir_2025'), on='Nomor', how='left')
 df_recon = df_recon.merge(att_26.rename('Total_Hadir_2026'), on='Nomor', how='left')
 df_recon = df_recon.merge(komisi_26.rename('Hadir_Komisi_2026'), on='Nomor', how='left')
@@ -92,8 +99,8 @@ df_recon['Risiko_Turun'] = ((df_recon['Rate_2025'] > 0) &
                             (df_recon['Hadir_Komisi_2026'] == 0)).astype(int)
 
 # Update the dataset
-cols_to_keep = ['Nomor', 'Gender', 'Alamat', 'Wilayah', 'Total_Hadir_2024']
-df_new = df_final[cols_to_keep].merge(df_recon[['Nomor', 'Total_Hadir_2025', 'Total_Hadir_2026', 'Risiko_Turun']], on='Nomor', how='left')
+cols_to_keep = ['Nomor', 'Gender', 'Alamat', 'Wilayah']
+df_new = df_final[cols_to_keep].merge(df_recon[['Nomor', 'Total_Hadir_2024', 'Total_Hadir_2025', 'Total_Hadir_2026', 'Risiko_Turun']], on='Nomor', how='left')
 
 # Save
 df_new.to_csv(final_csv, index=False)

@@ -1,4 +1,7 @@
 import pandas as pd
+import sys, os
+sys.path.append(os.path.dirname(__file__))
+from feature_engineering import generate_enhanced_features
 import numpy as np
 import os
 import json
@@ -11,6 +14,7 @@ os.makedirs(out_dir, exist_ok=True)
 
 # 1. Dataset & Split (Audit ONLY)
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
+df = generate_enhanced_features(df)
 FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025", "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya"]
 TARGET = "Risiko_Turun"
 X = df[FEATURES].copy()

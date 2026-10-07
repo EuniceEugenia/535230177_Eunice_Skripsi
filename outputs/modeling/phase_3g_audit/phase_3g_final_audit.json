@@ -2,7 +2,7 @@
     "RF": {
         "CV configuration": "PASS",
         "Best parameter verified": "PASS",
-        "OOF verified": "PASS",
+        "OOF verified": "FAIL",
         "Threshold verified": "PASS",
         "Max F1 verified": "PASS",
         "Test-set access": 0,
@@ -11,7 +11,7 @@
     "XGBoost": {
         "CV configuration": "PASS",
         "Best parameter verified": "PASS",
-        "OOF verified": "PASS",
+        "OOF verified": "FAIL",
         "Threshold verified": "PASS",
         "Max F1 verified": "PASS",
         "Test-set access": 0,
