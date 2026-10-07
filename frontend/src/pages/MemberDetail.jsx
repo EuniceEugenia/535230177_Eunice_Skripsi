@@ -127,14 +127,14 @@ const MemberDetail = () => {
             <h3 className="text-lg font-bold text-gray-800 mb-3 border-b pb-2">Historis Kehadiran (Hingga 31 Des 2025)</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
               <FeatureCard 
-                title="Hadir 2024" 
-                value={member.features.Total_Hadir_2024} 
-                tooltip="Total kehadiran hari Minggu di tahun 2024 (terhitung sejak awal mula sistem absensi dijalankan hingga Desember 2024)."
+                title="Minggu Reguler '24" 
+                value={member.features.Total_Hadir_2024 != null ? `${member.features.Total_Hadir_2024} dari 8` : null} 
+                tooltip="Ibadah Minggu Reguler yang dihadiri di tahun 2024 (terhitung efektif sejak 10 Nov - 31 Des 2024)."
               />
               <FeatureCard 
-                title="Hadir 2025" 
-                value={member.features.Total_Hadir_2025} 
-                tooltip="Total kehadiran ibadah hari Minggu selama setahun penuh (Januari - Desember 2025)."
+                title="Minggu Reguler '25" 
+                value={member.features.Total_Hadir_2025 != null ? `${member.features.Total_Hadir_2025} dari 52` : null} 
+                tooltip="Ibadah Minggu Reguler yang dihadiri selama setahun penuh (Januari - Desember 2025)."
               />
               <FeatureCard 
                 title="Active Mos '25" 

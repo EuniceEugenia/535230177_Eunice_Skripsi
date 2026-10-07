@@ -232,7 +232,7 @@ const Overview = () => {
           <p className="text-gray-500 text-sm mb-3">System metrics and predictive analysis for congregational attendance patterns.</p>
           <div className="inline-flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-lg text-[11px] text-gray-500 font-medium">
             <Database size={12} className="text-gray-400" />
-            <span>Dataset diekstrak dari aplikasi pihak ketiga (Gerejasoft). Model dilatih menggunakan riwayat data tahun 2024–2025, dan diuji pada periode berjalan tahun 2026.</span>
+            <span>Dataset diekstrak dari aplikasi pihak ketiga (Gerejasoft). Model dilatih menggunakan riwayat kehadiran 2024 (mulai efektif 10 Nov - 31 Des) dan 2025 (1 Jan - 31 Des). Model diuji pada periode berjalan 2026 (1 Jan - 19 Jul).</span>
           </div>
         </div>
         <div className="flex flex-col items-end space-y-2">
