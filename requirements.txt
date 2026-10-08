@@ -34,5 +34,4 @@ fastapi
 uvicorn
 python-dotenv
 bcrypt
-streamlit
-plotly
+thefuzz>=0.20.0
