@@ -30,7 +30,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 ```
 📦 Code/
 ├── 📂 dataset/
-│   ├── 📂 additional/                   # Dokumen pendukung (izin penelitian, dsb.)
+│   ├── 📂 raw/                          # Data mentah asli dari gereja (Laporan, Anak, Remaja, Komisi, Izin)
 │   ├── 📂 reference/                    # Data referensi
 │   ├── 📂 standardized/                 # Data terstandarisasi (.xlsx)
 │   └── 📂 processed/
@@ -69,7 +69,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 
 | Atribut                 | Detail                                                 |
 | ----------------------- | ------------------------------------------------------ |
-| **Sumber**        | Perangkat lunak manajemen gereja "Gerejasoft" pada Gereja Kristus Bogor (GKB) <br> *(Izin penggunaan data telah diberikan, terlampir pada [Surat Izin Penelitian](dataset/additional/Eunice,%20penelitian%20skripsi.pdf))* |
+| **Sumber**        | Perangkat lunak manajemen gereja "Gerejasoft" pada Gereja Kristus Bogor (GKB) <br> *(Izin penggunaan data telah diberikan, terlampir pada [Surat Izin Penelitian](dataset/raw/Eunice,%20penelitian%20skripsi.pdf))* |
 | **Periode**       | 2024 – 2026                                            |
 | **Dimensi Final** | **935 baris** (jemaat unik)                            |
 | **Format**        | `.csv`                                                 |
@@ -216,7 +216,7 @@ python src/analysis/12_export_dashboard_metrics.py
 
 ## 🔒 Privasi & Etika Data
 
-- **Izin Resmi**: Sumber data mentah didapatkan secara sah dari sistem Gerejasoft, di mana izin penggunaannya telah diberikan (terlampir pada dokumen pendukung [Surat Izin Penelitian](dataset/additional/Eunice,%20penelitian%20skripsi.pdf)).
+- **Izin Resmi**: Sumber data mentah didapatkan secara sah dari sistem Gerejasoft, di mana izin penggunaannya telah diberikan (terlampir pada dokumen pendukung [Surat Izin Penelitian](dataset/raw/Eunice,%20penelitian%20skripsi.pdf)).
 - **Anonimisasi**: ID jemaat hanya menggunakan kolom `Nomor` tanpa nama atau identitas pribadi.
 - **Kerahasiaan Geospasial**: Wilayah direpresentasikan dalam bentuk *encoded category*, bukan nama lokasi asli.
 - Data hanya digunakan untuk keperluan akademis perancangan skripsi ini.
