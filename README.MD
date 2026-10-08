@@ -50,7 +50,8 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 │       ├── 09_final_test_evaluation.py           # Evaluasi akhir di data uji tak terlihat
 │       ├── 10_shap_final.py                      # Explainable AI (SHAP)
 │       ├── 11_audit_shap_model_integrity.py      # Audit integritas dari explainability
-│       └── 12_export_dashboard_metrics.py        # Ekspor model dan metrics untuk frontend
+│       ├── 12_export_dashboard_metrics.py        # Ekspor model dan metrics untuk frontend
+│       └── 13_audit_scaling_and_robustness.py    # Audit scale-invariance & multi-seed robustness
 │
 ├── 📂 outputs/
 │   ├── 📂 models/                       # Model terlatih (.pkl) & preprocessor
@@ -210,6 +211,7 @@ python src/analysis/09_final_test_evaluation.py
 python src/analysis/10_shap_final.py
 python src/analysis/11_audit_shap_model_integrity.py
 python src/analysis/12_export_dashboard_metrics.py
+python src/analysis/13_audit_scaling_and_robustness.py
 ```
 
 ---

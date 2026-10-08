@@ -39,7 +39,7 @@ Dalam proses rekursif pembentukan *Decision Tree*, Random Forest membagi *node* 
 ### B.3 Majority Voting & Threshold Tuning
 Model membangun 100 *Decision Trees* independen via teknik *Bagging*.
 * Output setiap pohon adalah probabilitas (0 atau 1). Jika 65 pohon memprediksi 'Berisiko', maka P(Berisiko) = 0.65.
-* **Threshold Optimal:** Daripada menggunakan batas statis 0.50, sistem menggeser *threshold* penentu ke angka **0.45**. Artinya, jika P(Berisiko) >= 0.45, jemaat langsung diklasifikasikan ke kelas 1.
+* **Threshold Optimal:** Daripada menggunakan batas statis 0.50, sistem menggeser *threshold* penentu ke angka **0.40**. Artinya, jika P(Berisiko) >= 0.40, jemaat langsung diklasifikasikan ke kelas 1.
 
 ---
 
@@ -66,13 +66,25 @@ Pohon baru (*w**) dibangun untuk meminimalkan nilai *Loss* dengan menghitung bob
 
 ## BAGIAN D — HASIL METRIK EVALUASI TERAKHIR
 
-Pada data *Test Set* (187 jemaat), algoritma diukur menggunakan batas probabilitas hasil *tuning* (RF=0.45, XGBoost=0.35).
+Pada data *Test Set* (187 jemaat: 151 Aman, 36 Berisiko), kedua kandidat model diukur menggunakan batas probabilitas hasil *tuning* (Random Forest = 0.40, XGBoost = 0.55).
 
-### Matriks Evaluasi XGBoost
-Berdasarkan *Confusion Matrix*: True Negative (112), False Positive (39), False Negative (8), True Positive (28).
-* **Recall:** `28 / (28 + 8) = 0.7778 (77.8%)`
-* **Precision:** `28 / (28 + 39) = 0.4179`
-* **F1-Score:** `0.5437`
+### D.1 Matriks Evaluasi XGBoost (Cutoff 0.55)
+Berdasarkan *Confusion Matrix*: True Negative (115), False Positive (36), False Negative (5), True Positive (31).
+* **Accuracy:** `(115 + 31) / 187 = 0.7807 (78.1%)`
+* **Recall:** `31 / (31 + 5) = 0.8611 (86.1%)`
+* **Precision:** `31 / (31 + 36) = 0.4627 (46.3%)`
+* **F1-Score:** `0.6019 (60.2%)`
+* **Specificity:** `115 / (115 + 36) = 0.7616 (76.2%)`
+* **ROC-AUC:** `0.8717`
 
-### Mengapa Recall Menjadi Prioritas?
-Dalam konteks retensi jemaat, *False Negative* (model gagal mendeteksi jemaat yang benar-benar akan pergi) merupakan kerugian *irreversible*. Sebaliknya, *False Positive* (alarm palsu pada jemaat aman) hanya memakan sedikit biaya pastoral (sapaan / kunjungan). Model mengutamakan *Recall* agar *False Negative* ditekan serendah mungkin (hingga tersisa 8 kasus), meski harus menoleransi *False Positive* sejumlah 39 kasus.
+### D.2 Matriks Evaluasi Random Forest (Cutoff 0.40)
+Berdasarkan *Confusion Matrix*: True Negative (111), False Positive (40), False Negative (6), True Positive (30).
+* **Accuracy:** `(111 + 30) / 187 = 0.7540 (75.4%)`
+* **Recall:** `30 / (30 + 6) = 0.8333 (83.3%)`
+* **Precision:** `30 / (30 + 40) = 0.4286 (42.9%)`
+* **F1-Score:** `0.5660 (56.6%)`
+* **Specificity:** `111 / (111 + 40) = 0.7351 (73.5%)`
+* **ROC-AUC:** `0.8720`
+
+### D.3 Mengapa Recall Menjadi Prioritas?
+Dalam konteks retensi jemaat, *False Negative* (model gagal mendeteksi jemaat yang benar-benar akan pergi) merupakan kerugian *irreversible*. Sebaliknya, *False Positive* (alarm palsu pada jemaat aman) hanya memakan sedikit biaya pastoral (sapaan / kunjungan). Kedua kandidat model berhasil menekan *False Negative* hingga titik terendah (hanya tersisa 5 kasus pada XGBoost dan 6 kasus pada Random Forest dari total 36 jemaat berisiko).
