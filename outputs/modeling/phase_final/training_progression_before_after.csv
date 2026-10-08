@@ -1,0 +1,5 @@
+Stage,Model,Accuracy,Precision,Recall,F1-Score,ROC-AUC
+"1. Baseline (Default Param, Cutoff 0.50)",Random Forest,0.8075,0.5,0.2778,0.3571,0.8346
+"1. Baseline (Default Param, Cutoff 0.50)",XGBoost,0.8075,0.5,0.5278,0.5135,0.8024
+2. Final (Tuned Hyperparams & Optimized Threshold),Random Forest (Cutoff 0.40),0.754,0.4286,0.8333,0.566,0.872
+2. Final (Tuned Hyperparams & Optimized Threshold),XGBoost (Cutoff 0.55),0.7807,0.4627,0.8611,0.6019,0.8717
