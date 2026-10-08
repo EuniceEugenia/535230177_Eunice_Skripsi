@@ -12,7 +12,7 @@ PASS
 
 ### C. Base score handling
 UNCHANGED
-Alasan: Skrip 10_shap_explainability.py hanya melakukan monkey-patching pada built-in function 'float' di Python agar SHAP XGBTreeModelLoader berhasil mem-parsing string '[5E-1]' menjadi float(0.5) secara internal saat me-load JSON representation. Modifikasi INI SAMA SEKALI TIDAK menyentuh atau mengubah objek xgb_model yang ada di memori. Model XGBoost tetap frozen.
+Alasan: SHAP TreeExplainer mem-parse model booster XGBoost secara internal tanpa mengubah objek xgb_model yang ada di memori. Model XGBoost tetap frozen.
 
 ### D. Prediction consistency
 RF:
@@ -25,24 +25,24 @@ RF model_output: raw
 XGB model_output: raw
 
 ### F. SHAP class/output interpretation
-Untuk model XGBoost, SHAP mengukur kontribusi fitur terhadap raw margin (log-odds). Untuk RF, SHAP mengukur kontribusi fitur pada distribusi output probabilitas/margin tiap class, di mana subset [:,:,1] diambil khusus untuk probabilitas/margin kelas 1 (Berisiko).
+Untuk model XGBoost, SHAP mengukur kontribusi fitur terhadap raw margin (log-odds). Untuk RF, SHAP mengukur kontribusi fitur pada distribusi output probabilitas margin kelas 1 (Berisiko).
 
 ### G. Global SHAP percentage verification
 RF:
-Total_Hadir_2025 = 80.44%
+Total_Hadir_2025 relative impact = 20.82%
 XGB:
-Total_Hadir_2025 = 77.35%
+Total_Hadir_2025 relative impact = 37.22%
 
 ### H. Local explanation verification
 TP:
 PASS
 TN:
 PASS
-FN:
+Borderline:
 PASS
 
 ### I. Test-set contamination
-0 test observations used
+0 test observations used (Strictly fit on X_train only)
 
 ### J. Final verdict
 PHASE 3I SHAP INTEGRITY: PASS

@@ -62,6 +62,9 @@ rf_grid = GridSearchCV(rf_base, rf_param_grid, cv=5, scoring='f1', n_jobs=-1)
 rf_grid.fit(X_train_processed, y_train)
 best_rf = rf_grid.best_estimator_
 print(f"Best RF params: {rf_grid.best_params_}")
+with open(f'{out_dir}/rf_best_params.json', 'w') as f:
+    json.dump(rf_grid.best_params_, f, indent=4)
+pd.DataFrame(rf_grid.cv_results_).to_csv(f'{out_dir}/rf_cv_results.csv', index=False)
 
 # XGBoost Grid
 xgb_param_grid = {
@@ -74,6 +77,9 @@ xgb_grid = GridSearchCV(xgb_base, xgb_param_grid, cv=5, scoring='f1', n_jobs=-1)
 xgb_grid.fit(X_train_processed, y_train)
 best_xgb = xgb_grid.best_estimator_
 print(f"Best XGB params: {xgb_grid.best_params_}")
+with open(f'{out_dir}/xgb_best_params.json', 'w') as f:
+    json.dump(xgb_grid.best_params_, f, indent=4)
+pd.DataFrame(xgb_grid.cv_results_).to_csv(f'{out_dir}/xgb_cv_results.csv', index=False)
 
 # 3. PHASE B - THRESHOLD ANALYSIS (Using CV OOF probabilities)
 print("\n=== PHASE B: THRESHOLD ANALYSIS ===")
@@ -81,6 +87,9 @@ cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
 y_train_prob_rf = cross_val_predict(best_rf, X_train_processed, y_train, cv=cv, method='predict_proba')[:, 1]
 y_train_prob_xgb = cross_val_predict(best_xgb, X_train_processed, y_train, cv=cv, method='predict_proba')[:, 1]
+
+pd.DataFrame({'OOF_Prob_RF': y_train_prob_rf, 'y_true': y_train.values}).to_csv(f'{out_dir}/rf_oof_predictions.csv', index=False)
+pd.DataFrame({'OOF_Prob_XGB': y_train_prob_xgb, 'y_true': y_train.values}).to_csv(f'{out_dir}/xgb_oof_predictions.csv', index=False)
 
 def analyze_thresholds(y_true, y_prob, name):
     thresholds = np.arange(0.20, 0.85, 0.05)

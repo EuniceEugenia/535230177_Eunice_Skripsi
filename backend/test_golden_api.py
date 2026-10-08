@@ -1,3 +1,7 @@
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 from fastapi.testclient import TestClient
 from backend.main import app, load_data
 
@@ -18,9 +22,9 @@ def run_tests():
     golden_ids = ["111", "144", "145"]
     
     expected = {
-        "111": {"rf_prob": 0.0717, "rf_class": "Aman", "xgb_prob": 0.0995, "xgb_class": "Aman"},
-        "144": {"rf_prob": 0.1072, "rf_class": "Aman", "xgb_prob": 0.3832, "xgb_class": "Aman"},
-        "145": {"rf_prob": 0.5886, "rf_class": "Berisiko", "xgb_prob": 0.6827, "xgb_class": "Berisiko"},
+        "111": {"rf_prob": 0.0679, "rf_class": "Aman", "xgb_prob": 0.1069, "xgb_class": "Aman"},
+        "144": {"rf_prob": 0.0819, "rf_class": "Aman", "xgb_prob": 0.1883, "xgb_class": "Aman"},
+        "145": {"rf_prob": 0.7222, "rf_class": "Berisiko", "xgb_prob": 0.7065, "xgb_class": "Berisiko"},
     }
     
     for gid in golden_ids:
@@ -53,6 +57,9 @@ def run_tests():
         print(f"  [PASS]")
 
     print("\nALL GOLDEN TESTS PASSED.")
+
+def test_golden():
+    run_tests()
 
 if __name__ == "__main__":
     run_tests()
