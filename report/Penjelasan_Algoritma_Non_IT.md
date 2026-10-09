@@ -16,24 +16,32 @@ Sistem Artificial Intelligence (AI) dapat dianalogikan sebagai sebuah proses pem
 Untuk memprediksi risiko jemaat dengan akurat, model menggunakan 11 indikator (*features*) sebagai berikut:
 1. **Gender:** Pria / Wanita
 2. **Wilayah:** Area tempat tinggal (Wilayah 1-12, Luar Kota/LK)
-3. **Total Hadir 2024:** Jumlah kedatangan di tahun 2024
-4. **Total Hadir 2025:** Jumlah kedatangan di tahun 2025
+3. **Total Hadir 2024:** Jumlah kedatangan di tahun 2024 (periode efektif 10 Nov - 31 Des 2024)
+4. **Total Hadir 2025:** Jumlah kedatangan di tahun 2025 (ibadah umum Minggu)
 5. **Active Months 2025:** Jumlah bulan di mana jemaat hadir minimal 1 kali (0-12 bulan)
 6. **Variability 2025:** Seberapa sering kehadiran jemaat berfluktuasi bolong-bolong (semakin tinggi angkanya, semakin tidak konsisten)
 7. **Trend H2-H1 2025:** Selisih kehadiran semester 2 dikurangi semester 1 (Minus = makin jarang ke gereja di akhir tahun)
 8. **Rasio Hari Raya:** Persentase kedatangan di hari raya gerejawi (Natal, Paskah, dll)
-9. **Aktif Komisi 2025:** Apakah aktif di Persekutuan Wanita / Usia Indah (Ya/Tidak)
-10. **Jumlah Anak Aktif 2025:** Berapa anak/remaja yang tertaut di data Sekolah Minggu
+9. **Total Hadir Komisi 2025 (Jemaat Pernah Ikut Komisi):** Total frekuensi kehadiran jemaat pada ibadah kategorial (Persekutuan Wanita / Usia Indah) sepanjang tahun 2025 (berupa angka: 0, 1, 2, dst). Indikator ini mengukur keikutsertaan persekutuan tambahan di luar ibadah umum.
+10. **Jumlah Anak Aktif 2025:** Berapa anak/remaja yang tertaut di data Sekolah Minggu (dihubungkan otomatis menggunakan pencocokan alamat cerdas berbasis kamus singkatan seperti BNR, BSI, dll)
 11. **Anak Berhenti:** Apakah ada anak yang tiba-tiba berhenti hadir di tahun 2025 (Ya/Tidak)
 
-### A.2 Pengubahan Teks menjadi Angka (One-Hot Encoding)
+### A.2 Bagaimana Menentukan Siapa yang "Berisiko"? (Aturan Target Label)
+Sebelum AI belajar, sistem menetapkan siapa jemaat yang berstatus **"Berisiko"** dan **"Aman"** berdasarkan data riil kehadiran di awal tahun 2026 (Januari hingga 19 Juli 2026):
+1. **Penurunan Drastis Ibadah Umum:** Rata-rata kehadiran jemaat di ibadah Minggu pada tahun 2026 anjlok lebih dari 50% dibanding rata-rata kehadirannya di tahun 2025.
+2. **Jaring Pengaman Komisi (Safety Net):** Jemaat tersebut **benar-benar tidak pernah hadir sama sekali** di ibadah komisi (Persekutuan Wanita atau Usia Indah) pada tahun 2026.
+
+> **Mengapa Aturan Komisi Ini Sangat Penting?**
+> Seseorang yang mulai jarang ke ibadah umum hari Minggu belum tentu meninggalkan gereja jika ia masih aktif bersekutu di kegiatan komisi. Jika ia masih hadir di komisi walau hanya 1 atau 2 kali, gereja menganggap jemaat tersebut masih terhubung dengan komunitas, sehingga statusnya tetap **AMAN**. Jemaat baru diberi label **BERISIKO** jika kedua pintunya benar-benar tertutup (ibadah Minggu anjlok DAN komisi 0).
+
+### A.3 Pengubahan Teks menjadi Angka (One-Hot Encoding)
 AI tidak mengerti kata "Wanita" atau "Wilayah 6". Oleh karena itu, kita memecahnya menggunakan *One-Hot Encoding* (Memberi angka 1 jika Ya, 0 jika Tidak).
 
 **Contoh 1 Jemaat:**
 * Asli: `Gender = Pria`, `Wilayah = LK`.
 * Diubah menjadi: `Gender_Pria = 1`, `Gender_Wanita = 0`, `Wilayah_LK = 1`, `Wilayah_1 = 0` (dan seterusnya).
 
-> **Hasil Akhir:** Dari 11 indikator asli, sistem mengubahnya menjadi **25 kolom angka (fitur numerik)** yang siap dikunyah oleh AI.
+> **Hasil Akhir:** Dari 11 indikator asli, sistem mengubahnya menjadi **25 kolom angka (fitur numerik)** yang siap dipelajari oleh AI tanpa mengubah skala aslinya (*scale-invariance*).
 
 ---
 
@@ -79,27 +87,34 @@ AI tidak mengeluarkan jawaban "Ya" atau "Tidak". Ia mengeluarkan probabilitas ke
 ### D.1 Penyesuaian Batas Sensitivitas (Threshold Tuning)
 Secara standar, batas penentu adalah 0.50 (50%). Namun, untuk mendeteksi dini *churn*, kita ingin model lebih waspada (sensitif). 
 * Batas XGBoost yang dipakai: **0.55** (55%)
-* Batas Random Forest yang dipakai: **0.40** (40%)
-*Catatan: Nilai ini bukan ditebak, melainkan dicari secara matematis (Tuning) agar mendeteksi jemaat berisiko sebanyak mungkin tanpa terlalu sering menuduh salah.*
+* Batas Random Forest yang dipakai: **0.45** (45%)
+*Catatan: Nilai batas ini dicari secara matematis melalui pengujian 5-Fold Cross-Validation agar mendeteksi jemaat berisiko sebanyak mungkin tanpa terlalu sering membunyikan alarm palsu.*
 
 ### D.2 Membaca Tabel Evaluasi Ujian (Confusion Matrix)
-Dari 187 jemaat *Data Uji*, kita melihat seberapa pintar AI kita. Berikut adalah hasil ujian algoritma **XGBoost**:
+Dari 187 jemaat *Data Uji*, kita melihat seberapa pintar kedua kandidat AI kita:
 
+#### 1. Hasil Ujian XGBoost (Batas 0.55)
 | Aktual vs Tebakan AI | AI Menebak AMAN | AI Menebak BERISIKO |
 | ------------------- | :-----------------: | :--------------------: |
-| **Aslinya AMAN** (151) | **115 (Tebakan Benar)** | 36 (Tebakan Salah - *False Alarm*) |
-| **Aslinya BERISIKO** (36) | 5 (AI Terlewat/Gagal) | **31 (Deteksi Sukses)** |
+| **Aslinya AMAN** (151) | **115 (Tebakan Benar)** | 36 (Alarm Palsu) |
+| **Aslinya BERISIKO** (36) | 5 (AI Terlewat/Gagal) | **31 (Deteksi Sukses - 86.1%)** |
 
-**Cara membaca performanya (Metrik):**
-1. **Recall (Sensitivitas) = 86.1%**
-   * *Rumus:* 31 Deteksi Sukses / Total 36 Aslinya Berisiko.
-   * *Artinya:* Dari seluruh jemaat yang *benar-benar berisiko pergi*, AI berhasil menangkap dan menyelamatkan 86.1% di antaranya (hanya terlewat 5 orang).
-2. **Precision (Ketepatan) = 46.3%**
-   * *Rumus:* 31 Deteksi Sukses / Total 67 (31+36) orang yang ditebak Berisiko.
-   * *Artinya:* Saat AI membunyikan alarm "Orang ini Berisiko!", kemungkinan ia benar-benar berisiko adalah 46.3%. Sisanya (53.7%) adalah alarm palsu (jemaatnya sebenarnya aman).
-3. **Mengapa banyak alarm palsu?** Karena kita memilih untuk "Sedia payung sebelum hujan". Dalam pelayanan pastoral, jauh lebih baik menyapa 36 orang yang ternyata aman, daripada kehilangan 31 jemaat tanpa kita sadari.
+* **Recall (Sensitivitas) = 86.1%:** Dari 36 jemaat berisiko, AI menangkap 31 orang (hanya terlewat 5).
+* **Precision (Ketepatan) = 46.3%:** Dari 67 orang yang ditebak berisiko, 31 orang benar-benar berisiko.
+* **F1-Score = 60.2%**
 
-> **(Perbandingan Tambahan)** Model Random Forest memiliki *Recall* hingga **83.3%** (menangkap 30 dari 36 orang dengan 40 alarm palsu). Pengguna (Majelis) bebas memilih melihat prediksi dari AI mana di Dashboard.
+#### 2. Hasil Ujian Random Forest (Batas 0.45)
+| Aktual vs Tebakan AI | AI Menebak AMAN | AI Menebak BERISIKO |
+| ------------------- | :-----------------: | :--------------------: |
+| **Aslinya AMAN** (151) | **118 (Tebakan Benar)** | 33 (Alarm Palsu) |
+| **Aslinya BERISIKO** (36) | 6 (AI Terlewat/Gagal) | **30 (Deteksi Sukses - 83.3%)** |
+
+* **Recall (Sensitivitas) = 83.3%:** AI menangkap 30 dari 36 jemaat berisiko (hanya terlewat 6).
+* **Precision (Ketepatan) = 47.6%:** Alarm palsu berhasil ditekan menjadi 33 kasus (lebih sedikit daripada XGBoost).
+* **F1-Score = 60.6%** (Paling seimbang dan optimal).
+
+### D.3 Mengapa Menoleransi Alarm Palsu?
+Dalam pelayanan pastoral gereja, jauh lebih baik mendatangi 33 atau 36 orang yang ternyata masih aman (sekadar menyapa/kunjungan kasih), daripada kehilangan 30 atau 31 jemaat tanpa gereja pernah menyadarinya sama sekali.
 
 ---
 
@@ -107,9 +122,10 @@ Dari 187 jemaat *Data Uji*, kita melihat seberapa pintar AI kita. Berikut adalah
 
 Secara garis besar, saat Anda menggunakan *Dashboard*, beginilah alur yang terjadi dalam hitungan milidetik:
 
-1. **Dashboard (Frontend)** mengirimkan data 11 fitur jemaat (Misal: Hadir 25 kali, Variabilitas Tinggi, Anak tidak hadir).
-2. **Backend (Otak AI)** membaca arsip file `.pkl` (yang berisi rumus dari ratusan pohon XGBoost/RF yang sudah ahli tadi).
-3. AI mengkalkulasi probabilitas risiko orang tersebut.
-4. Jika probabilitas melewati batas (*Threshold*) 0.55 untuk XGBoost, sistem memberi cap **"Berisiko"**.
-5. Sistem (SHAP) menerjemahkan keputusan tersebut: *"Jemaat ini berisiko sebesar 65% karena trennya menurun di akhir tahun dan variabilitasnya tidak stabil."*
-6. Hasilnya tampil cantik di layar Anda!
+1. **Dashboard (Frontend)** mengirimkan data 11 fitur jemaat (misal: Total hadir, keikutsertaan komisi, variabilitas kehadiran, status anak).
+2. **Backend (Otak AI)** membaca model `.pkl` (Random Forest atau XGBoost).
+3. AI mengkalkulasi probabilitas risiko jemaat tersebut.
+4. Jika probabilitas melewati batas *threshold*, sistem menandai jemaat sebagai **"Berisiko"**.
+5. Modul **Explainable AI (SHAP)** menerjemahkan alasan keputusan: *"Jemaat ini berisiko 65% karena tren kehadiran di akhir tahun anjlok dan riwayat kehadiran komisi rendah."*
+6. Informasi prioritas dan penjelasan visual tersaji langsung di layar untuk membantu Majelis Jemaat mengambil tindakan pastoral secara tepat sasaran.
+

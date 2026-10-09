@@ -97,8 +97,8 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 6. `Variability_2025` (Numerik)
 7. `Trend_H2_H1_2025` (Numerik)
 8. `Rasio_Hari_Raya` (Numerik) — proporsi kehadiran dari total 9 Hari Raya (Rabu Abu, Minggu Palma, Kamis Putih, Jumat Agung, Paskah, Kenaikan Yesus Kristus, Pentakosta, Natal, dan Malam Tahun Baru)
-9. `Aktif_Komisi_2025` (Biner) — Bernilai 1 jika jemaat hadir minimal 1 kali di kegiatan Komisi (Persekutuan Wanita / Usia Indah) sepanjang tahun 2025.
-10. `Jumlah_Anak_Aktif_2025` (Numerik) — Jumlah anak/remaja yang tertaut dengan jemaat ini (via *Fuzzy String Matching*) yang rutin hadir di ibadah tahun 2025.
+9. `Total_Hadir_Komisi_2025` (Numerik) — Akumulasi frekuensi kehadiran jemaat pada kegiatan ibadah Komisi (Persekutuan Wanita / Usia Indah) sepanjang tahun 2025.
+10. `Jumlah_Anak_Aktif_2025` (Numerik) — Jumlah anak/remaja yang tertaut dengan jemaat ini (via *Fuzzy String Matching* Levenshtein > 90% dengan kamus normalisasi alamat `ADDRESS_ACRONYMS`) yang rutin hadir di ibadah tahun 2025.
 11. `Anak_Berhenti` (Biner) — Apakah ada anak/remaja dari jemaat ini yang tiba-tiba berhenti hadir di tahun 2025 (churn).
 
 > ⚠️ Fitur "Sesi Ibadah" dan "Jam Check-in" **tidak digunakan** dalam perancangan ini.
@@ -107,10 +107,10 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 
 | Kelas         | Jumlah | Proporsi |
 | ------------- | ------ | -------- |
-| 0 — Aman     | 759    | ~81%     |
-| 1 — Berisiko | 176    | ~19%     |
+| 0 — Aman     | 753    | 80.53%   |
+| 1 — Berisiko | 182    | 19.47%   |
 
-> **Imbalance ratio ≈ 81:19** → ditangani dengan *class weighting* pada kedua model.
+> **Imbalance ratio ≈ 81:19 (4.12 : 1)** → ditangani dengan *class weighting* pada kedua model (`class_weight='balanced'` untuk Random Forest dan `scale_pos_weight=4.123` untuk XGBoost).
 
 ---
 
@@ -120,17 +120,20 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 
 | Parameter        | Keterangan                                  |
 | ---------------- | ------------------------------------------- |
-| `class_weight` | `'balanced'` (Bobot kelas Berisiko lebih tinggi) |
+| `class_weight` | `'balanced'` (Bobot penalti kelas Berisiko: 2.561 vs Aman: 0.621) |
 | `random_state` | 42 (Reproducibility)                        |
+| `threshold`    | 0.45 (Optimal dari 5-Fold Cross-Validation) |
 
 ### B. XGBoost
 
 | Parameter              | Keterangan                         |
 | ---------------------- | ---------------------------------- |
-| `scale_pos_weight`   | Bobot kelas Berisiko pada gradient (sekitar ~4.3) |
+| `scale_pos_weight`   | 4.123 (Rasio 602 sampel Aman / 146 sampel Berisiko) |
 | `random_state`       | 42 (Reproducibility)                    |
+| `threshold`          | 0.55 (Optimal dari 5-Fold Cross-Validation) |
 
 Kedua model dituning secara ekstensif menggunakan `GridSearchCV` di pipeline `07`.
+
 
 ---
 

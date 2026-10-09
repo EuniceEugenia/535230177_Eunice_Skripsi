@@ -8,83 +8,125 @@
 
 ---
 
-## BAGIAN A — PERSIAPAN DATA DAN PREPROCESSING
+## BAGIAN A — FORMULASI TARGET LABEL (PROXY LABEL Y) & DATA PREPARATION
 
-### A.1 Pembagian Data (Train-Test Split) dengan Stratifikasi
-Dataset berjumlah 935 jemaat dipisah menggunakan parameter `test_size=0.2` dan `stratify=y` untuk menjaga distribusi kelas (Imbalance Data).
+### A.1 Konstruksi Target Label (Proxy Label: `Risiko_Turun`)
+Karena Gereja Kristus Bogor tidak memiliki label riil *churn* yang terstandarisasi, target klasifikasi dirumuskan sebagai *proxy label* biner ($Y \in \{0, 1\}$) melalui pemisahan jendela waktu (*Temporal Split*):
+* **Feature Window (Periode Pengamatan Fitur):** 10 November 2024 s.d. 31 Desember 2025 (52 minggu efektif pada 2025).
+* **Target Window (Periode Pengamatan Luaran):** 1 Januari 2026 s.d. 19 Juli 2026 (29 minggu pengamatan).
+
+Formulasi matematis penetapan target label dihitung sebagai berikut:
+1. Menghitung rata-rata kehadiran mingguan pada periode dasar:
+   `Rata_2025 = Total_Hadir_2025 / 52`
+2. Menghitung rata-rata kehadiran mingguan pada periode target:
+   `Rata_2026 = Total_Hadir_2026 / 29`
+3. Menetapkan status biner `Risiko_Turun`:
+   `Risiko_Turun = 1` JIKA:
+   `(Rata_2025 > 0)` DAN `(Rata_2026 < 0.5 * Rata_2025)` DAN `(Total_Hadir_Komisi_2026 == 0)`
+   Jika tidak memenuhi ketiga syarat di atas, maka `Risiko_Turun = 0` (Aman).
+
+**Justifikasi Bisnis & Konseptual Safety Net Komisi:**
+Penurunan kehadiran ibadah umum lebih dari 50% merefleksikan penurunan atensi jemaat secara drastis. Namun, jika jemaat tersebut masih tercatat hadir di ibadah kategorial (Komisi Persekutuan Wanita atau Usia Indah) pada tahun 2026 (walaupun hanya 1-2 kali), jemaat tersebut tidak dikategorikan sebagai *churn/berisiko*. Partisipasi komisi berfungsi sebagai *safety net* yang membuktikan keterikatan relasional jemaat dengan komunitas gereja masih aktif.
+
+---
+
+### A.2 Pembagian Data (Train-Test Split) dengan Stratifikasi
+Dataset berjumlah 935 jemaat dipisah menggunakan parameter `test_size=0.2`, `random_state=42`, dan `stratify=y` untuk menjaga distribusi kelas (*Imbalance Data*).
+* **Total Dataset:** 935 jemaat (753 Aman / 80.53%, 182 Berisiko / 19.47%)
 * **Train Set (80%):** 748 jemaat (602 Aman, 146 Berisiko)
 * **Test Set (20%):** 187 jemaat (151 Aman, 36 Berisiko)
-Rasio ketimpangan kelas di kedua set tetap terjaga pada proporsi **4.12 : 1** (Aman : Berisiko).
+Rasio ketimpangan kelas di kedua set tetap terjaga secara konsisten pada proporsi **4.12 : 1** (Aman : Berisiko).
 
-### A.2 Ekstraksi Fitur (Feature Engineering) & Encoding
-Sistem mengekstrak 11 fitur mentah (demografi, historis kehadiran 2024-2025, dan relasional sekolah minggu/komisi). Untuk fitur kategorikal seperti `Gender` dan `Wilayah`, dilakukan *One-Hot Encoding* (OHE) untuk menghindari asumsi ordinalitas. 
-* **Input Mentah:** 11 Fitur
-* **Output Dimensi OHE:** Matriks *input* berukuran 748 x 25 (*Train*) dan 187 x 25 (*Test*). Kategori 'Luar Kota (Jakarta)' dan 'LK' telah digabungkan menjadi satu variabel biner `Wilayah_LK`.
+---
+
+### A.3 Matriks Fitur (11 Fitur Input) & Prapemrosesan
+Sistem mengekstrak 11 fitur prediktif dari data historis sebelum periode target (hingga 31 Desember 2025):
+1. `Gender` (Kategorikal: Pria, Wanita)
+2. `Wilayah` (Kategorikal: Wilayah 1-12, LK)
+3. `Total_Hadir_2024` (Numerik: Kehadiran efektif 10 Nov - 31 Des 2024)
+4. `Total_Hadir_2025` (Numerik: Kehadiran ibadah umum 2025)
+5. `Active_Months_2025` (Numerik: Bulan aktif dengan minimal 1 kehadiran, 0-12)
+6. `Variability_2025` (Numerik: Standar deviasi kehadiran bulanan)
+7. `Trend_H2_H1_2025` (Numerik: Selisih kehadiran Semester 2 dikurangi Semester 1)
+8. `Rasio_Hari_Raya` (Numerik: Rasio kehadiran ibadah raya gerejawi)
+9. `Total_Hadir_Komisi_2025` (Numerik: Total akumulasi kehadiran pada ibadah kategorial PW/Usindah sepanjang 2025)
+10. `Jumlah_Anak_Aktif_2025` (Numerik: Jumlah anak/remaja aktif yang terhubung via Fuzzy String Matching Levenshtein > 90% dengan kamus normalisasi alamat `ADDRESS_ACRONYMS`)
+11. `Anak_Berhenti` (Biner: Indikasi anak/remaja yang berhenti hadir pada 2025)
+
+Untuk fitur kategorikal (`Gender` dan `Wilayah`), diterapkan *One-Hot Encoding* (OHE). Kategori 'Luar Kota (Jakarta)' dan 'LK' dikonsolidasikan menjadi satu variabel biner `Wilayah_LK`. Matriks akhir menghasilkan **25 kolom numerik** pasca-OHE. Prapemrosesan mempertahankan skala asli (*passthrough/scale-invariance*) karena model berbasis pohon kebal terhadap penskalaan monotonik.
 
 ---
 
 ## BAGIAN B — PELATIHAN MODEL RANDOM FOREST
 
 ### B.1 Penanganan Class Imbalance (`class_weight='balanced'`)
-Karena jumlah jemaat Berisiko sangat sedikit, penalti kesalahan (bobot kelas) disesuaikan secara berbanding terbalik dengan frekuensi kelas.
-* **Bobot Kelas 0 (Aman):** `748 / (2 x 602) = 0.62`
-* **Bobot Kelas 1 (Berisiko):** `748 / (2 x 146) = 2.56`
-Perbandingan bobot adalah **4.12 kali lipat**, memaksa model lebih peka terhadap jemaat berisiko (Meningkatkan parameter *Recall*).
+Karena jumlah jemaat Berisiko merupakan kelas minoritas (19.5%), penalti kesalahan (*loss penalty*) disesuaikan secara berbanding terbalik dengan frekuensi kelas:
+* **Bobot Kelas 0 (Aman):** `748 / (2 x 602) = 0.621`
+* **Bobot Kelas 1 (Berisiko):** `748 / (2 x 146) = 2.561`
+Perbandingan penalti berbobot **4.123 kali lipat**, mengarahkan model untuk memaksimalkan *Recall* pada kelas positif.
 
-### B.2 Perhitungan Gini Impurity (Information Gain)
-Dalam proses rekursif pembentukan *Decision Tree*, Random Forest membagi *node* menggunakan kriteria *Gini Impurity*.
+### B.2 Kriteria Pemisahan Node (Gini Impurity)
+Pada setiap simpul pohon (*decision tree*), pemilihan pemisahan cabang (*split*) dihitung berdasarkan kriteria *Gini Impurity*:
 * **Rumus:** `Gini = 1 - (p_Aman)^2 - (p_Berisiko)^2`
-* **Cara Kerja:** Model mengevaluasi *threshold* acak pada subset 4 fitur (`sqrt(25)`) pada tiap *node*, lalu menghitung selisih Gini antara *Parent Node* dan *Weighted Child Nodes*. Batas pemisahan (misal: `Trend_H2_H1_2025 < -0.5`) yang menghasilkan *Information Gain* terbesar akan dipilih sebagai cabang.
+* Subset fitur yang dievaluasi secara acak pada tiap *split* adalah `sqrt(25) = 5` fitur. Cabang dengan *Information Gain* terbesar dipilih.
 
-### B.3 Majority Voting & Threshold Tuning
-Model membangun 100 *Decision Trees* independen via teknik *Bagging*.
-* Output setiap pohon adalah probabilitas (0 atau 1). Jika 65 pohon memprediksi 'Berisiko', maka P(Berisiko) = 0.65.
-* **Threshold Optimal:** Daripada menggunakan batas statis 0.50, sistem menggeser *threshold* penentu ke angka **0.40**. Artinya, jika P(Berisiko) >= 0.40, jemaat langsung diklasifikasikan ke kelas 1.
+### B.3 Ensembel Bagging & Penyesuaian Threshold
+Random Forest mengombinasikan 100 *decision trees* independen (*bootstrap aggregation*). Output berupa probabilitas agregat suara mayoritas.
+* **Threshold Optimal Hasil Tuning:** **0.45** (dioptimalkan dari 5-Fold Stratified Cross-Validation). Jika $P(\text{Berisiko}) \ge 0.45$, sampel diprediksi ke kelas 1.
 
 ---
 
 ## BAGIAN C — PELATIHAN MODEL XGBOOST (EXtreme Gradient Boosting)
 
 ### C.1 Penanganan Class Imbalance (`scale_pos_weight`)
-*Parameter* ini mengalikan nilai *Gradient* (g) pada turunan pertama *Loss Function* untuk kelas minoritas.
+Parameter `scale_pos_weight` mengalikan nilai *Gradient* ($g$) pada turunan pertama *Loss Function* untuk kelas minoritas:
 * **Nilai:** `scale_pos_weight = 602 / 146 = 4.123`
 
-### C.2 Log-Odds Awal (F0)
-XGBoost melakukan optimasi di ruang *Log-Odds*. Pohon pertama (F0) diinisialisasi menggunakan probabilitas (*p0*) dasar dari set latih.
-* `p0 = 146 / 748 = 0.195`
-* `F0 = log(p0 / (1 - p0)) = log(0.195 / 0.805) = -1.417`
-Prediksi awal seluruh jemaat adalah -1.417 (setara dengan probabilitas 19.5%).
+### C.2 Log-Odds Awal ($F_0$)
+XGBoost melakukan optimasi di ruang *Log-Odds*. Pohon dasar ($F_0$) diinisialisasi menggunakan proporsi dasar kelas positif pada *Train Set*:
+* $p_0 = 146 / 748 = 0.195$
+* $F_0 = \ln(p_0 / (1 - p_0)) = \ln(0.195 / 0.805) = -1.417$
 
 ### C.3 Siklus Boosting (Gradient & Hessian)
-Pada iterasi ke-1 hingga 100, algoritma menghitung turunan pertama (*Gradient / g*) dan turunan kedua (*Hessian / h*).
-* `g = prediksi - aktual` (dikalikan 4.123 untuk aktual berisiko).
-* `h = prediksi x (1 - prediksi)`
-Pohon baru (*w**) dibangun untuk meminimalkan nilai *Loss* dengan menghitung bobot terminal daun (leaf weight): `w* = -Sigma(g) / (Sigma(h) + lambda)`.
-* Update prediksi: `F1 = F0 + (learning_rate * w*)`
+Pada iterasi ke-1 hingga 100, algoritma menghitung turunan pertama (*Gradient / g*) dan turunan kedua (*Hessian / h*):
+* $g = \text{prediksi} - \text{aktual}$ (dikalikan 4.123 untuk sampel positif aktual).
+* $h = \text{prediksi} \times (1 - \text{prediksi})$
+Pohon baru dibangun untuk meminimalkan *Loss Function* dengan bobot daun (*leaf weight*): $w^* = -\sum g / (\sum h + \lambda)$.
+* **Threshold Optimal Hasil Tuning:** **0.55**.
 
 ---
 
-## BAGIAN D — HASIL METRIK EVALUASI TERAKHIR
+## BAGIAN D — HASIL METRIK EVALUASI TERVERIFIKASI PADA TEST SET
 
-Pada data *Test Set* (187 jemaat: 151 Aman, 36 Berisiko), kedua kandidat model diukur menggunakan batas probabilitas hasil *tuning* (Random Forest = 0.40, XGBoost = 0.55).
+Pengujian dilakukan pada *unseen test set* (187 observasi: 151 Aman, 36 Berisiko).
 
-### D.1 Matriks Evaluasi XGBoost (Cutoff 0.55)
-Berdasarkan *Confusion Matrix*: True Negative (115), False Positive (36), False Negative (5), True Positive (31).
-* **Accuracy:** `(115 + 31) / 187 = 0.7807 (78.1%)`
-* **Recall:** `31 / (31 + 5) = 0.8611 (86.1%)`
-* **Precision:** `31 / (31 + 36) = 0.4627 (46.3%)`
-* **F1-Score:** `0.6019 (60.2%)`
-* **Specificity:** `115 / (115 + 36) = 0.7616 (76.2%)`
-* **ROC-AUC:** `0.8717`
+### D.1 Matriks Evaluasi Komparatif
 
-### D.2 Matriks Evaluasi Random Forest (Cutoff 0.40)
-Berdasarkan *Confusion Matrix*: True Negative (111), False Positive (40), False Negative (6), True Positive (30).
-* **Accuracy:** `(111 + 30) / 187 = 0.7540 (75.4%)`
-* **Recall:** `30 / (30 + 6) = 0.8333 (83.3%)`
-* **Precision:** `30 / (30 + 40) = 0.4286 (42.9%)`
-* **F1-Score:** `0.5660 (56.6%)`
-* **Specificity:** `111 / (111 + 40) = 0.7351 (73.5%)`
-* **ROC-AUC:** `0.8720`
+| Metrik Evaluasi | Random Forest (Cutoff 0.45) | XGBoost (Cutoff 0.55) |
+| :--- | :---: | :---: |
+| **Accuracy** | **79.14% (0.7914)** | **78.07% (0.7807)** |
+| **Recall (Deteksi Risiko)** | **83.33% (0.8333)** | **86.11% (0.8611)** |
+| **Precision** | **47.62% (0.4762)** | **46.27% (0.4627)** |
+| **F1-Score** | **60.61% (0.6061)** | **60.19% (0.6019)** |
+| **Specificity** | **78.15% (0.7815)** | **76.16% (0.7616)** |
+| **ROC-AUC** | **0.8756** | **0.8717** |
+| **Average Precision (PR-AUC)** | **0.5953** | **0.5585** |
 
-### D.3 Mengapa Recall Menjadi Prioritas?
-Dalam konteks retensi jemaat, *False Negative* (model gagal mendeteksi jemaat yang benar-benar akan pergi) merupakan kerugian *irreversible*. Sebaliknya, *False Positive* (alarm palsu pada jemaat aman) hanya memakan sedikit biaya pastoral (sapaan / kunjungan). Kedua kandidat model berhasil menekan *False Negative* hingga titik terendah (hanya tersisa 5 kasus pada XGBoost dan 6 kasus pada Random Forest dari total 36 jemaat berisiko).
+### D.2 Rincian Confusion Matrix
+
+1. **Random Forest (Threshold 0.45):**
+   * True Positive (TP): **30** (Jemaat berisiko berhasil terdeteksi)
+   * True Negative (TN): **118** (Jemaat aman terklasifikasi benar)
+   * False Positive (FP): **33** (Alarm peringatan palsu)
+   * False Negative (FN): **6** (Jemaat berisiko yang terlewat)
+
+2. **XGBoost (Threshold 0.55):**
+   * True Positive (TP): **31** (Jemaat berisiko berhasil terdeteksi)
+   * True Negative (TN): **115** (Jemaat aman terklasifikasi benar)
+   * False Positive (FP): **36** (Alarm peringatan palsu)
+   * False Negative (FN): **5** (Jemaat berisiko yang terlewat)
+
+### D.3 Analisis Trade-Off dan Prioritas Pelayanan
+Kedua kandidat model menunjukkan performa yang setara dan solid dengan nilai AUC di atas 0.87. Sesuai prinsip *early warning system*, metrik **Recall** diprioritaskan untuk meminimalkan *False Negative* (kasus kegagalan mendeteksi jemaat yang berisiko keluar), di mana XGBoost menangkap 31 dari 36 kasus (86.11%) dan Random Forest menangkap 30 dari 36 kasus (83.33%). 
+
+Sementara itu, Random Forest memiliki keunggulan pada *Precision* (47.62%) dan *Specificity* (78.15%), yang mampu menekan jumlah *False Positive* ke angka 33 kasus sehingga F1-Score mencapai **60.61%**. Seluruh luaran model ini diintegrasikan ke dalam antarmuka web dashboard beserta penjelasan visual SHAP untuk mendukung objektivitas pastoral majelis jemaat.
