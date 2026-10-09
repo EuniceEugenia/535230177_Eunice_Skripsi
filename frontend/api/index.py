@@ -194,7 +194,7 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
             "Trend_H2_H1_2025": safe_float(row.get("Trend_H2_H1_2025")),
             "Rasio_Hari_Raya": safe_float(row.get("Rasio_Hari_Raya")),
             "Detail_Hari_Raya": str(row.get("Detail_Hari_Raya", "")),
-            "Aktif_Komisi_2025": safe_float(row.get("Aktif_Komisi_2025")),
+            "Total_Hadir_Komisi_2025": safe_float(row.get("Total_Hadir_Komisi_2025")),
             "Jumlah_Anak_Aktif_2025": safe_float(row.get("Jumlah_Anak_Aktif_2025")),
             "Anak_Berhenti": safe_float(row.get("Anak_Berhenti")),
         },
@@ -243,7 +243,7 @@ def get_stats(user: str = Depends(require_auth)):
     df = DATA['df']
     total_anak = df['Jumlah_Anak_Aktif_2025'].sum()
     total_berhenti = df['Anak_Berhenti'].sum()
-    total_komisi = df['Aktif_Komisi_2025'].sum()
+    total_komisi = (df['Total_Hadir_Komisi_2025'] > 0).sum()
     
     anak_df = df[(df['Jumlah_Anak_Aktif_2025'] > 0) | (df['Anak_Berhenti'] > 0)]
     anak_details = []
@@ -255,7 +255,7 @@ def get_stats(user: str = Depends(require_auth)):
             "anak_berhenti": int(row['Anak_Berhenti'])
         })
         
-    komisi_df = df[df['Aktif_Komisi_2025'] > 0]
+    komisi_df = df[df['Total_Hadir_Komisi_2025'] > 0]
     komisi_details = []
     for _, row in komisi_df.iterrows():
         komisi_details.append({
