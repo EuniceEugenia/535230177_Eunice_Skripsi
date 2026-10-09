@@ -4,7 +4,7 @@
         "Best parameter verified": "PASS",
         "OOF verified": "PASS",
         "Threshold verified": "PASS",
-        "Max F1 verified": "PASS",
+        "Max F1 verified": "FAIL",
         "Test-set access": 0,
         "Reproducibility": "PASS"
     },

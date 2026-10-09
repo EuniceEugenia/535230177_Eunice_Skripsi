@@ -2,7 +2,7 @@
     "TEST SET": "187 observations (151 Aman, 36 Berisiko)",
     "TRAINING SET": "748 observations (602 Aman, 146 Berisiko)",
     "FEATURES COUNT": 11,
-    "RF THRESHOLD": 0.4,
+    "RF THRESHOLD": 0.45,
     "XGB THRESHOLD": 0.55,
     "TEST SET USED FOR hyperparameter tuning": "NO",
     "TEST SET USED FOR threshold selection": "NO",

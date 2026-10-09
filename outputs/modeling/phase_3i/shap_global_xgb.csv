@@ -2,7 +2,7 @@ Feature,Mean_Abs_SHAP
 numerical__Total_Hadir_2025,0.5489572
 numerical__Active_Months_2025,0.43028015
 numerical__Trend_H2_H1_2025,0.15915546
-numerical__Aktif_Komisi_2025,0.08752754
+numerical__Total_Hadir_Komisi_2025,0.08752754
 numerical__Total_Hadir_2024,0.07703887
 numerical__Variability_2025,0.07369949
 numerical__Rasio_Hari_Raya,0.043856747

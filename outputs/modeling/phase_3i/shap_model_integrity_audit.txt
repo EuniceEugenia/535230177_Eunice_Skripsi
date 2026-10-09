@@ -29,7 +29,7 @@ Untuk model XGBoost, SHAP mengukur kontribusi fitur terhadap raw margin (log-odd
 
 ### G. Global SHAP percentage verification
 RF:
-Total_Hadir_2025 relative impact = 20.82%
+Total_Hadir_2025 relative impact = 20.96%
 XGB:
 Total_Hadir_2025 relative impact = 37.22%
 
