@@ -25,7 +25,7 @@ df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
 df = generate_enhanced_features(df)
 FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
             "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
-            "Aktif_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"]
+            "Total_Hadir_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"]
 TARGET = "Risiko_Turun"
 X = df[FEATURES].copy()
 y = df[TARGET].copy()

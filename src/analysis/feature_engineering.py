@@ -68,6 +68,12 @@ def clean_address(text):
     text = re.sub(r'\b(gg|gang)\b', 'gang', text)
     text = re.sub(r'\b(blk|blok)\b', 'blok', text)
     text = re.sub(r'\b(no|nomor)\b', 'no', text)
+    text = re.sub(r'\bbnr\b', 'bogor nirwana residence', text)
+    text = re.sub(r'\bbsi\b', 'baranangsiang indah', text)
+    text = re.sub(r'\bbtn\b', 'perumahan btn', text)
+    text = re.sub(r'\bkp\b', 'kampung', text)
+    text = re.sub(r'\bperum\b', 'perumahan', text)
+    text = re.sub(r'\bkomp\b', 'komplek', text)
     return text
 
 def load_anak(year, base_path='dataset/standardized/'):
@@ -171,8 +177,7 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
     usindah_25 = get_komisi_attendance(df_usindah, 2025)
     komisi_25 = pw_25.add(usindah_25, fill_value=0)
     
-    df_enh = df_enh.merge(komisi_25.rename('Hadir_Komisi_2025'), on='Nomor', how='left').fillna({'Hadir_Komisi_2025': 0})
-    df_enh['Aktif_Komisi_2025'] = (df_enh['Hadir_Komisi_2025'] > 0).astype(int)
+    df_enh = df_enh.merge(komisi_25.rename('Total_Hadir_Komisi_2025'), on='Nomor', how='left').fillna({'Total_Hadir_Komisi_2025': 0})
     
     # ---------------------------
     # ANAK DATA INTEGRATION (Household-Level Fuzzy Matching)
@@ -199,6 +204,6 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
     df_enh['Anak_Berhenti'] = ((df_enh['Jumlah_Anak_Aktif_2024'] > 0) & (df_enh['Jumlah_Anak_Aktif_2025'] == 0)).astype(int)
     
     # Drop temp columns
-    df_enh.drop(columns=['Alamat_Clean', 'Jumlah_Anak_Aktif_2024', 'Hadir_Komisi_2025'], inplace=True)
+    df_enh.drop(columns=['Alamat_Clean', 'Jumlah_Anak_Aktif_2024'], inplace=True)
     
     return df_enh
