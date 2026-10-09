@@ -303,7 +303,7 @@ const ModelInfo = () => {
           <FeatureExplanation title="6. Variability 2025" description="Tingkat ketidakkonsistenan kehadiran bulanan. Makin tinggi angkanya, makin tidak menentu pola kehadirannya." />
           <FeatureExplanation title="7. Trend H2 vs H1 2025" description="Perbandingan kehadiran paruh kedua (Jul-Des) terhadap paruh pertama (Jan-Jun) tahun 2025. Angka negatif menunjukkan tren yang makin menurun." />
           <FeatureExplanation title="8. Rasio Hari Raya" description="Seberapa sering jemaat hadir khusus pada perayaan besar gereja (seperti Natal & Paskah) dari total keseluruhan hari raya." />
-          <FeatureExplanation title="9. Aktif Komisi 2025" description="Apakah jemaat terdata aktif mengikuti kegiatan komisi seperti Persekutuan Wanita (PW) atau Usia Indah (Lansia)." />
+          <FeatureExplanation title="9. Total Hadir Komisi 2025" description="Total kehadiran jemaat dalam kegiatan komisi seperti Persekutuan Wanita (PW) atau Usia Indah (Lansia) di tahun 2025." />
           <FeatureExplanation title="10. Jumlah Anak/Remaja Aktif 2025" description="Berapa banyak anak (Sekolah Minggu/Remaja) yang tercatat bernaung di bawah orang tua/jemaat ini." />
           <FeatureExplanation title="11. Anak Berhenti" description="Apakah ada anak dari jemaat ini yang rutin datang di tahun lalu, tetapi tiba-tiba berhenti hadir sepenuhnya di tahun ini." />
         </div>

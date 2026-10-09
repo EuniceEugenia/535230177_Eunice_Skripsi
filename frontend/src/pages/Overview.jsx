@@ -286,7 +286,7 @@ const Overview = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <KpiCard 
-          title={<KpiTitleWithInfo title="Jemaat Aktif Komisi" tooltip="Jumlah jemaat dewasa yang juga tercatat aktif beribadah dalam komisi (PW atau Usindah)." />}
+          title={<KpiTitleWithInfo title="Jemaat Pernah Ikut Komisi" tooltip="Jumlah jemaat dewasa yang tercatat pernah hadir beribadah dalam komisi (PW atau Usindah) setidaknya 1 kali." />}
           value={statsData.jemaat_aktif_komisi.toLocaleString()} 
           icon={<Users size={20} />} 
           badgeText="PW & Usindah"
@@ -555,7 +555,7 @@ const KomisiDetailModal = ({ isOpen, onClose, komisiDetails, navigate }) => {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl flex flex-col max-h-[85vh] overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-gray-50 to-white">
           <div>
-            <h3 className="text-xl font-bold text-gray-900">Daftar Jemaat Aktif Komisi</h3>
+            <h3 className="text-xl font-bold text-gray-900">Daftar Jemaat Pernah Ikut Komisi</h3>
             <p className="text-sm text-gray-500 mt-1">Jemaat yang terdata aktif di Persekutuan Wanita (PW) atau Usia Indah (Lansia) selama tahun 2025.</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-colors">
@@ -590,7 +590,7 @@ const KomisiDetailModal = ({ isOpen, onClose, komisiDetails, navigate }) => {
                     <td className="px-5 py-3 text-center">{jemaat.wilayah}</td>
                     <td className="px-5 py-3 text-center">
                       <span className="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-md inline-block min-w-[120px]">
-                        Aktif Komisi
+                        Hadir Komisi
                       </span>
                     </td>
                   </tr>

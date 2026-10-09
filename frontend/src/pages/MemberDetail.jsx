@@ -158,9 +158,9 @@ const MemberDetail = () => {
                 onClick={() => setHolidayModalOpen(true)}
               />
               <FeatureCard 
-                title="Aktif Komisi" 
-                value={member.features.Aktif_Komisi_2025 === 1 ? 'Ya' : 'Tidak'} 
-                tooltip="Apakah jemaat aktif dalam kegiatan Komisi (PW/Usindah) pada tahun 2025."
+                title="Kehadiran Komisi" 
+                value={`${member.features.Total_Hadir_Komisi_2025} kali`} 
+                tooltip="Berapa kali jemaat hadir dalam kegiatan Komisi (PW/Usindah) pada tahun 2025."
               />
               <FeatureCard 
                 title="Anak/Remaja" 
