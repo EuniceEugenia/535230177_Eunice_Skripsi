@@ -226,17 +226,16 @@ const Overview = () => {
 
   return (
     <div className="max-w-6xl mx-auto font-sans">
-      <div className="flex justify-between items-end mb-8">
+      {/* Header & Model Selector Row */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Dashboard Overview</h1>
-          <p className="text-gray-500 text-sm mb-3">System metrics and predictive analysis for congregational attendance patterns.</p>
-          <div className="inline-flex items-center gap-2 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-lg text-[11px] text-gray-500 font-medium">
-            <Database size={12} className="text-gray-400" />
-            <span>Dataset diekstrak dari aplikasi pihak ketiga (Gerejasoft). Model dilatih menggunakan riwayat kehadiran 2024 (mulai efektif 10 Nov - 31 Des) dan 2025 (1 Jan - 31 Des). Model diuji pada periode berjalan 2026 (1 Jan - 19 Jul).</span>
-          </div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-1">Dashboard Overview</h1>
+          <p className="text-gray-500 text-sm">System metrics and predictive analysis for congregational attendance patterns.</p>
         </div>
-        <div className="flex flex-col items-end space-y-2">
-          <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Fokus Model Analisis</div>
+
+        {/* Fokus Model Analisis */}
+        <div className="flex flex-col md:items-end gap-1.5 shrink-0">
+          <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Fokus Model Analisis</span>
           <div className="flex items-center bg-gray-100/80 p-1.5 rounded-xl border border-gray-200/60 shadow-inner">
             <button 
               className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${modelChoice === 'Random Forest' ? 'bg-white shadow-sm text-primary ring-1 ring-gray-200/50' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'}`}
@@ -250,6 +249,22 @@ const Overview = () => {
             >
               XGBoost
             </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Dataset & Periode Tanggal Info Banner */}
+      <div className="flex items-start gap-2.5 bg-gray-50 border border-gray-200/80 px-4 py-2.5 rounded-xl text-xs text-gray-600 mb-8 shadow-xs">
+        <Database size={14} className="text-primary shrink-0 mt-[2px]" />
+        <div className="leading-relaxed space-y-0.5">
+          <div>
+            <strong className="font-semibold text-gray-700">Informasi Dataset:</strong> Diekstrak dari aplikasi pihak ketiga (Gerejasoft).
+          </div>
+          <div>
+            Model dilatih menggunakan riwayat kehadiran 2024 (mulai efektif 10 Nov - 31 Des) dan 2025 (1 Jan - 31 Des).
+          </div>
+          <div>
+            Model diuji pada periode berjalan 2026 (1 Jan - 19 Jul).
           </div>
         </div>
       </div>
