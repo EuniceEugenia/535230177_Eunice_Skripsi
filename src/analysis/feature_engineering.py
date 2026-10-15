@@ -207,3 +207,22 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
     df_enh.drop(columns=['Alamat_Clean', 'Jumlah_Anak_Aktif_2024'], inplace=True)
     
     return df_enh
+
+# -------------------------------------------------------------
+# STANDARDIZED PIPELINE CONSTANTS (DRY Principle)
+# -------------------------------------------------------------
+FEATURES = [
+    "Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
+    "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
+    "Total_Hadir_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"
+]
+CATEGORICAL_FEATURES = ["Gender", "Wilayah"]
+NUMERICAL_FEATURES = [
+    "Total_Hadir_2024", "Total_Hadir_2025", "Active_Months_2025",
+    "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
+    "Total_Hadir_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"
+]
+TARGET = "Risiko_Turun"
+ID_COL = "Nomor"
+EXCLUDED = ["Total_Hadir_2026"]
+

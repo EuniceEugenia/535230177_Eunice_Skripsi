@@ -8,9 +8,16 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder
 import sys
-import os
 sys.path.append(os.path.dirname(__file__))
-from feature_engineering import generate_enhanced_features
+from feature_engineering import (
+    generate_enhanced_features,
+    FEATURES,
+    CATEGORICAL_FEATURES,
+    NUMERICAL_FEATURES,
+    TARGET,
+    ID_COL,
+    EXCLUDED
+)
 
 # Create output directories
 out_dir = 'outputs/preprocessing/phase_3d'
@@ -22,13 +29,8 @@ os.makedirs(model_dir, exist_ok=True)
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
 df = generate_enhanced_features(df)
 
-# B. Feature-role confirmation
-FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
-            "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
-            "Total_Hadir_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"]
-TARGET = "Risiko_Turun"
-ID_COL = "Nomor"
-EXCLUDED = ["Total_Hadir_2026"]
+# B. Feature-role confirmation (using centralized constants)
+
 
 X = df[FEATURES].copy()
 y = df[TARGET].copy()
@@ -49,11 +51,9 @@ raw_test_shape = X_test.shape
 missing_wilayah_train = X_train['Wilayah'].isna().sum()
 missing_wilayah_test = X_test['Wilayah'].isna().sum()
 
-# G. Preprocessor architecture
-categorical_features = ["Gender", "Wilayah"]
-numerical_features = ["Total_Hadir_2024", "Total_Hadir_2025",
-                      "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
-                      "Total_Hadir_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"]
+# G. Preprocessor architecture (using centralized categorical and numerical features)
+categorical_features = CATEGORICAL_FEATURES
+numerical_features = NUMERICAL_FEATURES
 
 categorical_pipeline = Pipeline(steps=[
     ('imputer', SimpleImputer(strategy='constant', fill_value='Unknown')),
