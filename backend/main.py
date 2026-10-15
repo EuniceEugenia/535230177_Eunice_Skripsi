@@ -64,6 +64,12 @@ def load_data():
 
     df['RF_Risk_Label'] = df['RF_Prob'].apply(lambda x: "Berisiko" if x >= rf_thresh else "Aman")
     df['XGB_Risk_Label'] = df['XGB_Prob'].apply(lambda x: "Berisiko" if x >= xgb_thresh else "Aman")
+    
+    # Authoritative assignment for inactive members (Total_Hadir_2025 == 0)
+    inactive_mask = df['Total_Hadir_2025'] == 0
+    df.loc[inactive_mask, 'RF_Risk_Label'] = 'Tidak Aktif'
+    df.loc[inactive_mask, 'XGB_Risk_Label'] = 'Tidak Aktif'
+    
     df['Nomor_str'] = df['Nomor'].astype(str)
     
     DATA['df'] = df
@@ -141,12 +147,7 @@ def get_members(
     sort_by: str = "RF_Prob",
     user: str = Depends(require_auth)
 ):
-    df = DATA['df'].copy()
-    
-    # Override for Inactive members
-    inactive_mask = df['Total_Hadir_2025'] == 0
-    df.loc[inactive_mask, 'RF_Risk_Label'] = 'Tidak Aktif'
-    df.loc[inactive_mask, 'XGB_Risk_Label'] = 'Tidak Aktif'
+    df = DATA['df']
     
     if wilayah:
         df = df[df['Wilayah'] == wilayah]
@@ -201,12 +202,12 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
         "predictions": {
             "random_forest": {
                 "probability": safe_float(row["RF_Prob"]),
-                "class": "Tidak Aktif" if row["Total_Hadir_2025"] == 0 else row["RF_Risk_Label"],
+                "class": row["RF_Risk_Label"],
                 "threshold": DATA['metrics']['models']['random_forest']['threshold']
             },
             "xgboost": {
                 "probability": safe_float(row["XGB_Prob"]),
-                "class": "Tidak Aktif" if row["Total_Hadir_2025"] == 0 else row["XGB_Risk_Label"],
+                "class": row["XGB_Risk_Label"],
                 "threshold": DATA['metrics']['models']['xgboost']['threshold']
             }
         }
@@ -276,8 +277,3 @@ def get_stats(user: str = Depends(require_auth)):
 @app.get("/api/models")
 def get_models(user: str = Depends(require_auth)):
     return DATA.get('metrics', {}).get('models', {})
-# reload backend
-
-# Trigger reload
-
-# trigger reload 2
