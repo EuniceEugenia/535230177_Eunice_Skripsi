@@ -29,3 +29,18 @@ trigger: always_on
 - **Lint & Clean Code**: Sebelum melakukan commit atau menyelesaikan tugas, pastikan kode telah diperiksa dan dijalankan *linting* (Python/PEP 8 dan JS/ESLint jika relevan) agar selalu mematuhi standar *clean code* dan *best practice*.
 - **Zero Error Guarantee**: Pastikan tidak ada syntax error, runtime error, broken endpoints, atau broken imports sebelum melakukan commit.
 - **Kebersihan Repositori**: Hapus file-file sementara (temporary scratch scripts, file dump eksperimen ad-hoc yang tidak lagi relevan) yang tidak akan digunakan ke depannya. Jaga agar struktur repositori tetap bersih, rapi, dan sesuai dengan standar skripsi.
+
+## 4. Prinsip Desain Perangkat Lunak (KISS, DRY, YAGNI)
+- **KISS (Keep It Simple, Stupid)**:
+  - Utamakan solusi paling sederhana, mudah dipahami, dan langsung menyelesaikan masalah tanpa lapisan abstraksi (*layer of abstraction*) yang tidak diperlukan.
+  - Hindari mutasi objek/state yang rumit jika komputasi bisa diselesaikan sekali pada saat startup (*load time*).
+  - Gunakan struktur kode yang linear dan mudah di-trace baik pada backend FastAPI maupun komponen React.
+- **DRY (Don't Repeat Yourself)**:
+  - **Pipeline ML**: Sentralisasi konstanta fitur (`FEATURES`, `TARGET`), mapping wilayah, dan helper parsing tanggal di modul inti (`feature_engineering.py`) agar tidak diduplikasi berulang kali di seluruh skrip analisis (`05`–`13`).
+  - **Frontend UI**: Komponen visual yang digunakan di lebih dari satu halaman (misal: *tooltips*, *badges*, *select inputs*, *cards*) WAJIB diekstrak ke dalam folder `frontend/src/components/` dan tidak boleh di-copy-paste antar halaman.
+  - **Backend**: Logika penentuan status (seperti klasifikasi jemaat "Tidak Aktif") wajib dihitung di satu tempat terpusat dan tidak ditulis ulang di berbagai handler endpoint.
+- **YAGNI (You Aren't Gonna Need It)**:
+  - Dilarang membuat fitur, parameter API, atau utility function spekulatif yang tidak memiliki konsumen nyata saat ini (*zero speculative code*).
+  - Segera hapus *dead code* (fungsi/variabel yang tidak pernah dipanggil), sisa baris debugging/reload trigger, serta dependensi atau endpoint yang sudah usang (*obsolete*).
+  - Hindari penambahan infrastruktur berat (misal: database SQL/ORM kompleks, sistem autentikasi OAuth tingkat lanjut, framework state management kompleks) yang tidak disyaratkan oleh batasan skripsi.
+
