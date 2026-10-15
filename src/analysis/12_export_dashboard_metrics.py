@@ -13,7 +13,7 @@ from sklearn.model_selection import train_test_split
 
 import sys
 sys.path.append(os.path.dirname(__file__))
-from feature_engineering import generate_enhanced_features
+from feature_engineering import generate_enhanced_features, FEATURES, TARGET
 
 # Directories
 model_dir = 'outputs/models'
@@ -26,10 +26,6 @@ os.makedirs(frontend_out_dir, exist_ok=True)
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
 df = generate_enhanced_features(df)
 
-FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
-            "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
-            "Total_Hadir_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"]
-TARGET = "Risiko_Turun"
 
 X = df[FEATURES].copy()
 y = df[TARGET].copy()
@@ -93,12 +89,13 @@ metrics_path = os.path.join(out_dir, "model_metrics.json")
 with open(metrics_path, 'w') as f:
     json.dump(metrics_data, f, indent=4)
 
-# 4. SYNC TO FRONTEND FOLDER
+# 4. SYNC TO FRONTEND FOLDER (Data files only: .csv, .json, .pkl)
 print("Syncing outputs/dashboard to frontend/outputs/dashboard...")
+DATA_EXTENSIONS = ('.csv', '.json', '.pkl')
 for item in os.listdir(out_dir):
     src = os.path.join(out_dir, item)
     dst = os.path.join(frontend_out_dir, item)
-    if os.path.isfile(src):
+    if os.path.isfile(src) and item.endswith(DATA_EXTENSIONS):
         shutil.copy2(src, dst)
         print(f"Copied {item}")
 
