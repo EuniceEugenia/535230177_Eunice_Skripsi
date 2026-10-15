@@ -4,6 +4,7 @@ import { Grid, TrendingUp, AlertTriangle, Info, ChevronDown, ChevronUp } from 'l
 import CustomSelect from '../components/CustomSelect';
 import GradientCard from '../components/GradientCard';
 import TooltipIcon from '../components/TooltipIcon';
+import { ModelInfoSkeleton } from '../components/skeleton';
 import Plot from 'react-plotly.js';
 
 const generateROCData = (auc) => {
@@ -238,7 +239,7 @@ const ModelInfo = () => {
     fetchModels();
   }, []);
 
-  if (loading) return <div className="text-gray-500">Loading models...</div>;
+  if (loading) return <ModelInfoSkeleton />;
   if (!models) return <div className="text-red-500">Failed to load models.</div>;
 
   return (

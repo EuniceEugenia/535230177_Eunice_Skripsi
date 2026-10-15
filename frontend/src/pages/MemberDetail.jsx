@@ -5,6 +5,7 @@ import { getMembers, getMemberDetail, getMemberShap } from '../services/api';
 import RiskBadge from '../components/RiskBadge';
 import Plot from 'react-plotly.js';
 import CustomSelect from '../components/CustomSelect';
+import { MemberDetailSkeleton } from '../components/skeleton';
 import { Info } from 'lucide-react';
 
 const HOLIDAYS_2025 = {
@@ -105,7 +106,7 @@ const MemberDetail = () => {
         </div>
       </div>
 
-      {loading && <div className="text-gray-500">Loading member detail...</div>}
+      {loading && <MemberDetailSkeleton />}
       {error && <div className="text-red-500">{error}</div>}
 
       {!loading && !error && member && (
