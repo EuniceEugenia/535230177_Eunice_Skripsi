@@ -3,6 +3,7 @@ import { getModels } from '../services/api';
 import { Grid, TrendingUp, AlertTriangle, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
 import GradientCard from '../components/GradientCard';
+import TooltipIcon from '../components/TooltipIcon';
 import Plot from 'react-plotly.js';
 
 const generateROCData = (auc) => {
@@ -19,13 +20,6 @@ const generateROCData = (auc) => {
     return { x, y };
 };
 
-const generateSvgPath = (data) => {
-    return data.x.map((x, i) => {
-        const px = x * 100;
-        const py = 100 - (data.y[i] * 100);
-        return `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`;
-    }).join(' ');
-};
 
 const VisualDiagnostic = ({ models }) => {
     const [selectedModel, setSelectedModel] = React.useState('xgboost');
@@ -153,16 +147,6 @@ const VisualDiagnostic = ({ models }) => {
         </GradientCard>
     );
 };
-
-const TooltipIcon = ({ text }) => (
-    <div className="group relative inline-block ml-1 align-middle">
-        <Info className="w-4 h-4 text-gray-400 hover:text-primary cursor-help" />
-        <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 absolute z-50 w-56 sm:w-64 p-2.5 bg-gray-900 text-white text-xs rounded-md shadow-lg bottom-full left-1/2 -translate-x-8 mb-2">
-            {text}
-            <div className="absolute top-full left-8 -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
-        </div>
-    </div>
-);
 
 const MetricsAccordion = () => {
     const [isOpen, setIsOpen] = useState(false);
