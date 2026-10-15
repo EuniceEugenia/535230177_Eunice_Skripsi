@@ -1,15 +1,17 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Sidebar from './components/Sidebar';
-import Overview from './pages/Overview';
-import PriorityJemaat from './pages/PriorityJemaat';
-import MemberDetail from './pages/MemberDetail';
-import ModelInfo from './pages/ModelInfo';
-import Login from './pages/Login';
+import { PageSkeleton } from './components/skeleton';
 
 import { Menu } from 'lucide-react';
+
+const Overview = lazy(() => import('./pages/Overview'));
+const PriorityJemaat = lazy(() => import('./pages/PriorityJemaat'));
+const MemberDetail = lazy(() => import('./pages/MemberDetail'));
+const ModelInfo = lazy(() => import('./pages/ModelInfo'));
+const Login = lazy(() => import('./pages/Login'));
 
 const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
@@ -29,7 +31,9 @@ const DashboardLayout = () => {
         </header>
         <main id="main-scroll-container" className="flex-1 overflow-auto p-8 flex flex-col">
           <div className="flex-1">
-            <Outlet />
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
           </div>
           <p className="mt-8 px-1 text-xs leading-relaxed text-gray-400 text-center">
             <span className="font-semibold text-gray-500">Catatan:</span> Probabilitas dan hasil pada dashboard ini merupakan prediksi model yang 
@@ -44,23 +48,24 @@ const DashboardLayout = () => {
 };
 
 function App() {
-  console.log("App rendering");
   return (
     <AuthProvider>
       <Router>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          
-          <Route element={<ProtectedRoute />}>
-            <Route element={<DashboardLayout />}>
-              <Route path="/" element={<Overview />} />
-              <Route path="/overview" element={<Overview />} />
-              <Route path="/priority" element={<PriorityJemaat />} />
-              <Route path="/member" element={<MemberDetail />} />
-              <Route path="/models" element={<ModelInfo />} />
+        <Suspense fallback={<PageSkeleton />}>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            
+            <Route element={<ProtectedRoute />}>
+              <Route element={<DashboardLayout />}>
+                <Route path="/" element={<Overview />} />
+                <Route path="/overview" element={<Overview />} />
+                <Route path="/priority" element={<PriorityJemaat />} />
+                <Route path="/member" element={<MemberDetail />} />
+                <Route path="/models" element={<ModelInfo />} />
+              </Route>
             </Route>
-          </Route>
-        </Routes>
+          </Routes>
+        </Suspense>
       </Router>
     </AuthProvider>
   );
