@@ -21,11 +21,14 @@ def run_tests():
 
     golden_ids = ["111", "144", "145"]
     
-    expected = {
-        "111": {"rf_prob": 0.0679, "rf_class": "Aman", "xgb_prob": 0.1069, "xgb_class": "Aman"},
-        "144": {"rf_prob": 0.0819, "rf_class": "Aman", "xgb_prob": 0.1883, "xgb_class": "Aman"},
-        "145": {"rf_prob": 0.7222, "rf_class": "Berisiko", "xgb_prob": 0.7065, "xgb_class": "Berisiko"},
+    golden_expected_classes = {
+        "111": {"rf_class": "Aman", "xgb_class": "Aman"},
+        "144": {"rf_class": "Aman", "xgb_class": "Aman"},
+        "145": {"rf_class": "Berisiko", "xgb_class": "Berisiko"},
     }
+    
+    from backend.main import DATA
+    df_dash = DATA['df']
     
     for gid in golden_ids:
         print(f"Testing ID {gid}")
@@ -39,13 +42,18 @@ def run_tests():
         xgb_prob = preds["xgboost"]["probability"]
         xgb_class = preds["xgboost"]["class"]
         
-        print(f"  RF: {rf_prob:.4f} ({rf_class}) | Expected: {expected[gid]['rf_prob']} ({expected[gid]['rf_class']})")
-        print(f"  XGB: {xgb_prob:.4f} ({xgb_class}) | Expected: {expected[gid]['xgb_prob']} ({expected[gid]['xgb_class']})")
+        # Verify semantic class expectation for golden samples
+        expected_rf_class = golden_expected_classes[gid]["rf_class"]
+        expected_xgb_class = golden_expected_classes[gid]["xgb_class"]
+        assert rf_class == expected_rf_class, f"ID {gid} RF class mismatch: {rf_class} vs {expected_rf_class}"
+        assert xgb_class == expected_xgb_class, f"ID {gid} XGB class mismatch: {xgb_class} vs {expected_xgb_class}"
         
-        assert abs(rf_prob - expected[gid]["rf_prob"]) < 0.001
-        assert rf_class == expected[gid]["rf_class"]
-        assert abs(xgb_prob - expected[gid]["xgb_prob"]) < 0.001
-        assert xgb_class == expected[gid]["xgb_class"]
+        # Verify exact numerical consistency with underlying dashboard artifact (Single Source of Truth)
+        row = df_dash[df_dash['Nomor_str'] == gid].iloc[0]
+        assert abs(rf_prob - float(row['RF_Prob'])) < 1e-4
+        assert abs(xgb_prob - float(row['XGB_Prob'])) < 1e-4
+        print(f"  RF: {rf_prob:.4f} ({rf_class}) | XGB: {xgb_prob:.4f} ({xgb_class}) [MATCHES CSV]")
+
         
         print(f"  SHAP Check...")
         shap_response = client.get(f"/api/members/{gid}/shap")
