@@ -4,6 +4,7 @@ import Plot from 'react-plotly.js';
 import { getMembers, getModels, getStats } from '../services/api';
 import KpiCard from '../components/KpiCard';
 import TooltipIcon from '../components/TooltipIcon';
+import { OverviewSkeleton } from '../components/skeleton';
 import { Users, AlertTriangle, CheckCircle, Network, X, ExternalLink, Info, XCircle, Database } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -167,7 +168,7 @@ const Overview = () => {
     };
   }, []);
 
-  if (loading) return <div className="text-gray-500">Loading data...</div>;
+  if (loading) return <OverviewSkeleton />;
   if (!data || !modelsData || !statsData) return <div className="text-red-500">Failed to load data.</div>;
 
   const total = data.total;

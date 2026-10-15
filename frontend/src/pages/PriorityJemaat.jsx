@@ -4,6 +4,7 @@ import { getMembers } from '../services/api';
 import RiskBadge from '../components/RiskBadge';
 import { ArrowRight } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
+import { PriorityJemaatSkeleton } from '../components/skeleton';
 
 const PriorityJemaat = () => {
   const [data, setData] = useState(null);
@@ -78,7 +79,7 @@ const PriorityJemaat = () => {
     };
   }, []);
 
-  if (loading) return <div className="text-gray-500">Loading data...</div>;
+  if (loading) return <PriorityJemaatSkeleton />;
   if (!data) return <div className="text-red-500">Failed to load data.</div>;
 
   // Calculate global sorted data to assign absolute rank
