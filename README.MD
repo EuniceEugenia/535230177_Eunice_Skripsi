@@ -36,10 +36,12 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 │   └── 📂 processed/
 │       └── dataset_jemaat_final.csv     # Dataset final (935 baris × 8 kolom)
 │
+├── 📂 figures/                          # Gambar evaluasi & explainability resmi Bab 4 (300 DPI)
 ├── 📂 src/
 │   └── 📂 analysis/
 │       ├── 01_generate_dataset.py                # Konstruksi label & dataset dari raw
 │       ├── feature_engineering.py                # Pipeline ekstraksi fitur lanjut (Komisi & Anak)
+│       ├── shap_utils.py                         # Modul utilitas TreeExplainer & format SHAP
 │       ├── 02_audit_missing_wilayah.py           # Audit missingness & distribusi
 │       ├── 03_feature_lock_leakage_audit.py      # Mencegah feature leakage
 │       ├── 04_audit_train_test_contamination.py  # Audit contamination
@@ -51,17 +53,19 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 │       ├── 10_shap_final.py                      # Explainable AI (SHAP)
 │       ├── 11_audit_shap_model_integrity.py      # Audit integritas dari explainability
 │       ├── 12_export_dashboard_metrics.py        # Ekspor model dan metrics untuk frontend
-│       └── 13_audit_scaling_and_robustness.py    # Audit scale-invariance & multi-seed robustness
+│       ├── 13_audit_scaling_and_robustness.py    # Audit scale-invariance & multi-seed robustness
+│       └── 14_generate_figures.py                # Visualisasi grafik resolusi tinggi (300 DPI)
 │
 ├── 📂 outputs/
 │   ├── 📂 models/                       # Model terlatih (.pkl) & preprocessor
-│   ├── 📂 metrics/                      # Hasil evaluasi 
+│   ├── 📂 modeling/                     # Hasil evaluasi, metrik, & confusion matrix
+│   ├── 📂 audit/                        # Laporan audit integritas data & pipeline
 │   └── 📂 dashboard/                    # Hasil komputasi SHAP untuk visualisasi
 │
 ├── 📂 backend/                          # Backend API menggunakan FastAPI
 ├── 📂 frontend/                         # Frontend WebApp menggunakan React (Vite)
 ├── requirements.txt                     # Daftar dependensi Python
-└── README.md                            # Dokumentasi proyek ini
+└── README.md                            # Dokumentasi perancangan ini
 ```
 
 ---
@@ -147,7 +151,21 @@ Kedua model dituning secara ekstensif menggunakan `GridSearchCV` di pipeline `07
 | Accuracy           | `(TP+TN) / Total`         | ⭐ Pelengkap  |
 | ROC-AUC            | Luas kurva ROC              | ⭐⭐ Sekunder |
 
-> **Mengapa Recall diprioritaskan?** False Negative (jemaat berisiko yang tidak terdeteksi) berdampak lebih besar — gereja kehilangan kesempatan intervensi pastoral tepat waktu.
+> **Mengapa Recall diprioritaskan?** False Negative (jemaat berisiko yang tidak terdeteksi) berdampak lebih fatal — gereja kehilangan kesempatan intervensi pastoral secara proaktif.
+
+### Hasil Evaluasi Data Uji (Test Set, N = 187)
+
+Evaluasi dilakukan secara adil (*head-to-head*) pada data uji tak terlihat (20% holdout, 151 Aman vs 36 Berisiko):
+
+| Metrik Evaluasi | Random Forest (Tuned) | XGBoost (Tuned) |
+| :--- | :---: | :---: |
+| **Ambang Keputusan (Threshold)** | **0.45** | **0.55** |
+| **Recall (Kelas 1 - Berisiko)** | **83.33%** (30/36) | **86.11%** (31/36) |
+| **F1-Score (Kelas 1 - Berisiko)** | **0.6061** | **0.6019** |
+| Precision (Kelas 1 - Berisiko) | 47.62% (30/63) | 46.27% (31/67) |
+| Accuracy | 79.14% | 78.07% |
+| Specificity (Kelas 0 - Aman) | 78.15% (118/151) | 76.16% (115/151) |
+| ROC-AUC | 0.8756 | 0.8717 |
 
 ---
 
@@ -215,6 +233,32 @@ python src/analysis/10_shap_final.py
 python src/analysis/11_audit_shap_model_integrity.py
 python src/analysis/12_export_dashboard_metrics.py
 python src/analysis/13_audit_scaling_and_robustness.py
+python src/analysis/14_generate_figures.py
+```
+
+### 3. Menjalankan Backend API (FastAPI)
+
+```bash
+uvicorn backend.main:app --reload --port 8000
+```
+Backend akan aktif di `http://localhost:8000`. Dokumentasi interaktif Swagger API tersedia di `http://localhost:8000/docs`.
+
+### 4. Menjalankan Frontend WebApp (React / Vite)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Dashboard akan aktif di `http://localhost:5173`.
+Kredensial login demonstrasi lokal:
+- **Email**: `admin@gkb-dashboard.local`
+- **Password**: `GkbDashboard@2026!`
+
+### 5. Menjalankan Automated Test Suite
+
+```bash
+pytest backend
 ```
 
 ---

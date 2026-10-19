@@ -59,3 +59,4 @@ debug_output.txt
 
 node_modules/
 dist/
+frontend/dist/

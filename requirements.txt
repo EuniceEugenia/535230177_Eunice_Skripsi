@@ -35,3 +35,8 @@ uvicorn
 python-dotenv
 bcrypt
 thefuzz>=0.20.0
+
+# Testing
+pytest>=8.0.0
+httpx>=0.25.0
+
