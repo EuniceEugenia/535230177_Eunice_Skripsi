@@ -1,20 +1,16 @@
 {
     "RF": {
-        "CV configuration": "PASS",
-        "Best parameter verified": "PASS",
-        "OOF verified": "PASS",
-        "Threshold verified": "PASS",
-        "Max F1 verified": "FAIL",
-        "Test-set access": 0,
-        "Reproducibility": "PASS"
-    },
-    "XGBoost": {
-        "CV configuration": "PASS",
         "Best parameter verified": "PASS",
         "OOF verified": "PASS",
         "Threshold verified": "PASS",
         "Max F1 verified": "PASS",
-        "Test-set access": 0,
-        "Reproducibility": "PASS"
+        "Test-set access count": 0
+    },
+    "XGBoost": {
+        "Best parameter verified": "PASS",
+        "OOF verified": "PASS",
+        "Threshold verified": "PASS",
+        "Max F1 verified": "PASS",
+        "Test-set access count": 0
     }
 }

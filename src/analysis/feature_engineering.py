@@ -226,3 +226,14 @@ TARGET = "Risiko_Turun"
 ID_COL = "Nomor"
 EXCLUDED = ["Total_Hadir_2026"]
 
+def load_thresholds(threshold_path=None):
+    """Load optimal decision thresholds from single source of truth."""
+    import json
+    if threshold_path is None:
+        base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        threshold_path = os.path.join(base_dir, 'outputs', 'models', 'final_thresholds.json')
+    if not os.path.exists(threshold_path):
+        threshold_path = os.path.join('outputs', 'models', 'final_thresholds.json')
+    with open(threshold_path, 'r') as f:
+        return json.load(f)
+

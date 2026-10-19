@@ -139,8 +139,8 @@ def plot_cm(cm, title, filename):
     plt.savefig(f'{out_dir}/{filename}', dpi=300)
     plt.close()
 
-plot_cm(cm_rf, 'Confusion Matrix - Random Forest (Cutoff 0.40)', 'rf_confusion_matrix_test.png')
-plot_cm(cm_xgb, 'Confusion Matrix - XGBoost (Cutoff 0.55)', 'xgb_confusion_matrix_test.png')
+plot_cm(cm_rf, f'Confusion Matrix - Random Forest (Cutoff {THRESH_RF})', 'rf_confusion_matrix_test.png')
+plot_cm(cm_xgb, f'Confusion Matrix - XGBoost (Cutoff {THRESH_XGB})', 'xgb_confusion_matrix_test.png')
 
 # ROC Curve
 fpr_rf, tpr_rf, _ = roc_curve(y_test, prob_rf)

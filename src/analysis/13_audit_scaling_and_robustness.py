@@ -2,11 +2,12 @@ import pandas as pd
 import numpy as np
 import os
 import joblib
-from sklearn.model_selection import StratifiedKFold, train_test_split
+import json
+from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, confusion_matrix
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
 import sys
 
 # Setup directories
@@ -18,7 +19,7 @@ os.makedirs(audit_dir, exist_ok=True)
 
 # 1. Load Data & Enhanced Features
 sys.path.append(os.path.dirname(__file__))
-from feature_engineering import generate_enhanced_features
+from feature_engineering import generate_enhanced_features, load_thresholds
 
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
 df = generate_enhanced_features(df)
@@ -35,6 +36,22 @@ X["Gender"] = X["Gender"].fillna('Unknown').astype(str)
 
 preprocessor = joblib.load(f'{model_dir}/preprocessor.pkl')
 X_proc_raw = preprocessor.transform(X)
+feature_names = preprocessor.get_feature_names_out()
+
+# Load Tuned Hyperparameters & Thresholds (Single Source of Truth)
+with open(f'{out_dir}/rf_best_params.json', 'r') as f:
+    rf_best_params = json.load(f)
+
+with open(f'{out_dir}/xgb_best_params.json', 'r') as f:
+    xgb_best_params = json.load(f)
+
+thresholds = load_thresholds()
+thresh_rf = thresholds['RF']
+thresh_xgb = thresholds['XGB']
+
+# Determine numerical feature column start index dynamically
+num_cols = [i for i, col in enumerate(feature_names) if col.startswith('numerical__')]
+num_start = min(num_cols) if num_cols else 16
 
 # ==========================================================
 # EXPERIMENT 1: SCALING METHOD AUDIT (Scale-Invariance Proof)
@@ -42,11 +59,11 @@ X_proc_raw = preprocessor.transform(X)
 print("=== RUNNING SCALING AUDIT ===")
 scaler_mm = MinMaxScaler()
 X_proc_mm = X_proc_raw.copy()
-X_proc_mm[:, 16:] = scaler_mm.fit_transform(X_proc_raw[:, 16:])
+X_proc_mm[:, num_start:] = scaler_mm.fit_transform(X_proc_raw[:, num_start:])
 
 scaler_std = StandardScaler()
 X_proc_std = X_proc_raw.copy()
-X_proc_std[:, 16:] = scaler_std.fit_transform(X_proc_raw[:, 16:])
+X_proc_std[:, num_start:] = scaler_std.fit_transform(X_proc_raw[:, num_start:])
 
 cv_standard = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
@@ -59,10 +76,10 @@ def evaluate_scaling(X_data, name):
         y_tr, y_val = y.iloc[tr_idx], y.iloc[val_idx]
         spw = (y_tr == 0).sum() / (y_tr == 1).sum()
         
-        # RF model
-        rf = RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42)
+        # RF model with tuned hyperparameters
+        rf = RandomForestClassifier(**rf_best_params, class_weight='balanced', random_state=42)
         rf.fit(X_tr, y_tr)
-        p_rf = (rf.predict_proba(X_val)[:, 1] >= 0.40).astype(int)
+        p_rf = (rf.predict_proba(X_val)[:, 1] >= thresh_rf).astype(int)
         prob_rf = rf.predict_proba(X_val)[:, 1]
         
         rf_acc.append(accuracy_score(y_val, p_rf))
@@ -71,10 +88,10 @@ def evaluate_scaling(X_data, name):
         rf_f1.append(f1_score(y_val, p_rf, zero_division=0))
         rf_auc.append(roc_auc_score(y_val, prob_rf))
         
-        # XGB model
-        xgb = XGBClassifier(n_estimators=100, max_depth=3, learning_rate=0.1, scale_pos_weight=spw, random_state=42, eval_metric='logloss')
+        # XGB model with tuned hyperparameters
+        xgb = XGBClassifier(**xgb_best_params, scale_pos_weight=spw, random_state=42, eval_metric='logloss')
         xgb.fit(X_tr, y_tr)
-        p_xgb = (xgb.predict_proba(X_val)[:, 1] >= 0.55).astype(int)
+        p_xgb = (xgb.predict_proba(X_val)[:, 1] >= thresh_xgb).astype(int)
         prob_xgb = xgb.predict_proba(X_val)[:, 1]
         
         xgb_acc.append(accuracy_score(y_val, p_xgb))
@@ -99,6 +116,7 @@ print("Scaling Audit saved to:", f'{audit_dir}/scaling_comparison_audit.csv')
 
 # ==========================================================
 # EXPERIMENT 2: MULTI-SEED ROBUSTNESS ANALYSIS (Stability Proof)
+# Note: Cross-validation on full dataset (N=935) to assess stability across random seeds
 # ==========================================================
 print("\n=== RUNNING MULTI-SEED ROBUSTNESS AUDIT ===")
 seeds = [42, 10, 2024, 7, 99]
@@ -115,10 +133,10 @@ for seed in seeds:
         y_tr, y_val = y.iloc[tr_idx], y.iloc[val_idx]
         spw = (y_tr == 0).sum() / (y_tr == 1).sum()
         
-        # RF
-        rf = RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42)
+        # RF with tuned parameters
+        rf = RandomForestClassifier(**rf_best_params, class_weight='balanced', random_state=42)
         rf.fit(X_tr, y_tr)
-        p_rf = (rf.predict_proba(X_val)[:, 1] >= 0.40).astype(int)
+        p_rf = (rf.predict_proba(X_val)[:, 1] >= thresh_rf).astype(int)
         prob_rf = rf.predict_proba(X_val)[:, 1]
         
         rf_accs.append(accuracy_score(y_val, p_rf))
@@ -126,10 +144,10 @@ for seed in seeds:
         rf_f1s.append(f1_score(y_val, p_rf, zero_division=0))
         rf_aucs.append(roc_auc_score(y_val, prob_rf))
         
-        # XGB
-        xgb = XGBClassifier(n_estimators=100, max_depth=3, learning_rate=0.1, scale_pos_weight=spw, random_state=42, eval_metric='logloss')
+        # XGB with tuned parameters
+        xgb = XGBClassifier(**xgb_best_params, scale_pos_weight=spw, random_state=42, eval_metric='logloss')
         xgb.fit(X_tr, y_tr)
-        p_xgb = (xgb.predict_proba(X_val)[:, 1] >= 0.55).astype(int)
+        p_xgb = (xgb.predict_proba(X_val)[:, 1] >= thresh_xgb).astype(int)
         prob_xgb = xgb.predict_proba(X_val)[:, 1]
         
         xgb_accs.append(accuracy_score(y_val, p_xgb))
@@ -165,56 +183,3 @@ df_summary = pd.DataFrame(summary_rows)
 df_summary.to_csv(f'{out_dir}/multi_seed_summary.csv', index=False)
 print("\n=== MULTI-SEED SUMMARY ===")
 print(df_summary.to_string(index=False))
-
-# ==========================================================
-# EXPERIMENT 3: BEFORE VS AFTER TRAINING PROGRESSION TABLE
-# ==========================================================
-# Baseline values from phase_3e on Test Set
-# Final values from phase_final on Test Set
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
-X_test_proc = preprocessor.transform(X_test)
-
-best_rf = joblib.load(f'{model_dir}/rf_final.pkl')
-best_xgb = joblib.load(f'{model_dir}/xgb_final.pkl')
-
-prob_rf_test = best_rf.predict_proba(X_test_proc)[:, 1]
-prob_xgb_test = best_xgb.predict_proba(X_test_proc)[:, 1]
-
-pred_rf_final = (prob_rf_test >= 0.40).astype(int)
-pred_xgb_final = (prob_xgb_test >= 0.55).astype(int)
-
-progression = [
-    {
-        'Stage': '1. Baseline (Default Param, Cutoff 0.50)',
-        'Model': 'Random Forest',
-        'Accuracy': 0.8075, 'Precision': 0.5000, 'Recall': 0.2778, 'F1-Score': 0.3571, 'ROC-AUC': 0.8346
-    },
-    {
-        'Stage': '1. Baseline (Default Param, Cutoff 0.50)',
-        'Model': 'XGBoost',
-        'Accuracy': 0.8075, 'Precision': 0.5000, 'Recall': 0.5278, 'F1-Score': 0.5135, 'ROC-AUC': 0.8024
-    },
-    {
-        'Stage': '2. Final (Tuned Hyperparams & Optimized Threshold)',
-        'Model': 'Random Forest (Cutoff 0.40)',
-        'Accuracy': round(accuracy_score(y_test, pred_rf_final), 4),
-        'Precision': round(precision_score(y_test, pred_rf_final), 4),
-        'Recall': round(recall_score(y_test, pred_rf_final), 4),
-        'F1-Score': round(f1_score(y_test, pred_rf_final), 4),
-        'ROC-AUC': round(roc_auc_score(y_test, prob_rf_test), 4)
-    },
-    {
-        'Stage': '2. Final (Tuned Hyperparams & Optimized Threshold)',
-        'Model': 'XGBoost (Cutoff 0.55)',
-        'Accuracy': round(accuracy_score(y_test, pred_xgb_final), 4),
-        'Precision': round(precision_score(y_test, pred_xgb_final), 4),
-        'Recall': round(recall_score(y_test, pred_xgb_final), 4),
-        'F1-Score': round(f1_score(y_test, pred_xgb_final), 4),
-        'ROC-AUC': round(roc_auc_score(y_test, prob_xgb_test), 4)
-    }
-]
-
-df_progression = pd.DataFrame(progression)
-df_progression.to_csv(f'{out_dir}/training_progression_before_after.csv', index=False)
-print("\n=== BEFORE VS AFTER PROGRESSION TABLE ===")
-print(df_progression.to_string(index=False))

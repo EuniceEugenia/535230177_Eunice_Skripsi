@@ -1,8 +1,16 @@
 Column,Final Role,Model Input?,Status,Reason
-Nomor,Identifier / Primary Key,NO,LOCKED,ID bukan karakteristik perilaku jemaat
-Gender,Candidate Feature,YES,LOCKED,Demographic attribute available before prediction
-Wilayah,Candidate Feature,YES,LOCKED,Demographic attribute. Missing akan di-handle sebagai Unknown
-Total_Hadir_2024,Historical Feature,YES,LOCKED,Informasi historis sebelum periode target
-Total_Hadir_2025,Historical Feature,YES,LOCKED,Informasi historis/baseline sebelum target outcome
-Total_Hadir_2026,Target-derived/Future information,NO,LOCKED OUT,Membentuk target (Future outcome data)
-Risiko_Turun,Target / Label,NO,LOCKED,Outcome variable
+Nomor,Identifier / Primary Key,NO,LOCKED,"ID anonim jemaat, bukan prediktor perilaku"
+Alamat,Household Record Linkage Key,NO,LOCKED,Digunakan untuk fuzzy matching anak ke orang tua; tidak di-input ke model
+Gender,Demographic Feature,YES,LOCKED,Atribut demografis jemaat
+Wilayah,Demographic Feature,YES,LOCKED,Wilayah pelayanan (Missing diimputasi sebagai Unknown)
+Total_Hadir_2024,Longitudinal Feature,YES,LOCKED,Kehadiran Minggu masa efektif 10 Nov - 31 Des 2024 (maks 8)
+Total_Hadir_2025,Longitudinal Feature,YES,LOCKED,Kehadiran Minggu sepanjang tahun 2025 (maks 52)
+Active_Months_2025,Consistency Feature,YES,LOCKED,Jumlah bulan jemaat hadir minimal 1 kali di 2025
+Variability_2025,Consistency Feature,YES,LOCKED,Standar deviasi kehadiran bulanan sepanjang 2025
+Trend_H2_H1_2025,Momentum Feature,YES,LOCKED,Selisih kehadiran Semester 2 (Jul-Des) minus Semester 1 (Jan-Jun)
+Rasio_Hari_Raya,Event Attendance Feature,YES,LOCKED,Proporsi kehadiran pada 9 momen Hari Raya 2025
+Total_Hadir_Komisi_2025,Commission Feature,YES,LOCKED,Total kehadiran komisi PW dan Usindah 2025
+Jumlah_Anak_Aktif_2025,Family Feature,YES,LOCKED,Jumlah anak/remaja tertaut via fuzzy matching alamat (>90%) aktif 2025
+Anak_Berhenti,Family Feature,YES,LOCKED,Indikator biner anak tertaut di 2024 namun tidak hadir di 2025
+Total_Hadir_2026,Future Outcome,NO,LOCKED OUT,Hanya digunakan untuk pembentukan label target; dilarang masuk matriks fitur
+Risiko_Turun,Target Label,NO,LOCKED,"Variabel target biner (0=Aman, 1=Berisiko)"

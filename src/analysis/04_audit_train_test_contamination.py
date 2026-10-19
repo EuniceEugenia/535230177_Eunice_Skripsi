@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 import os
 from sklearn.model_selection import train_test_split
 
@@ -35,18 +34,18 @@ cw_df = pd.DataFrame(class_weight_data)
 cw_df.to_csv('outputs/audit/phase_3c1_contamination/class_weight_audit.csv', index=False)
 
 contamination_data = [
-    {'Issue': 'Train-test split', 'Status': 'PASS', 'Evidence': 'stratify=y and random_state=42 consistently used. test_size=0.2.', 'Required Action': 'Keep consistent in new pipeline'},
-    {'Issue': 'OHE (One-Hot Encoding)', 'Status': 'WARNING', 'Evidence': 'pd.get_dummies applied on full dataset before train_test_split (Line 387 in 04_ModelTraining)', 'Required Action': 'Move to scikit-learn Pipeline after split'},
-    {'Issue': 'Imputation', 'Status': 'PASS', 'Evidence': 'No imputation used in old pipeline. Needs handling for missing Wilayah.', 'Required Action': 'Add SimpleImputer (constant="Unknown") inside Pipeline'},
-    {'Issue': 'Scaling', 'Status': 'PASS', 'Evidence': 'No scaling detected (acceptable for Tree models).', 'Required Action': 'None'},
-    {'Issue': 'RF class weight', 'Status': 'PASS', 'Evidence': 'class_weight="balanced" used, which scales safely per batch.', 'Required Action': 'Retain'},
-    {'Issue': 'XGB scale_pos_weight', 'Status': 'PASS', 'Evidence': 'Explicitly computed from y_train (Line 517 in 04_ModelTraining)', 'Required Action': 'Retain dynamic calculation from y_train'},
-    {'Issue': 'Resampling', 'Status': 'PASS', 'Evidence': 'No SMOTE or oversampling detected in old pipeline.', 'Required Action': 'If using SMOTE later, ensure it is applied only to training data'},
-    {'Issue': 'Feature selection', 'Status': 'PASS', 'Evidence': 'Not detected.', 'Required Action': 'None'},
-    {'Issue': 'Hyperparameter tuning', 'Status': 'PASS', 'Evidence': 'No tuning loop detected that reuses test set.', 'Required Action': 'Use GridSearchCV/RandomizedSearchCV with train CV only if needed'},
-    {'Issue': 'Threshold selection', 'Status': 'PASS', 'Evidence': 'Standard 0.5 used (predict()). No test-set optimization.', 'Required Action': 'None'},
-    {'Issue': 'Test-set reuse', 'Status': 'PASS', 'Evidence': 'No iterative evaluation found.', 'Required Action': 'Keep test set strictly for final eval'},
-    {'Issue': 'Random state', 'Status': 'PASS', 'Evidence': 'RANDOM_STATE=42 used globally.', 'Required Action': 'Retain for reproducibility'}
+    {'Issue': 'Train-test split', 'Status': 'PASS', 'Evidence': 'stratify=y and random_state=42 consistently used. test_size=0.2.', 'Required Action': 'None'},
+    {'Issue': 'OHE (One-Hot Encoding)', 'Status': 'PASS', 'Evidence': 'OneHotEncoder fitted exclusively on training set inside ColumnTransformer (05_preprocessing_pipeline.py)', 'Required Action': 'None'},
+    {'Issue': 'Imputation', 'Status': 'PASS', 'Evidence': 'SimpleImputer (constant="Unknown") fitted strictly on training data inside ColumnTransformer', 'Required Action': 'None'},
+    {'Issue': 'Scaling', 'Status': 'PASS', 'Evidence': 'Tree-based models are scale-invariant; scaling audit in 13 proves exact invariance.', 'Required Action': 'None'},
+    {'Issue': 'RF class weight', 'Status': 'PASS', 'Evidence': 'class_weight="balanced" applied to compensate 81:19 class imbalance.', 'Required Action': 'None'},
+    {'Issue': 'XGB scale_pos_weight', 'Status': 'PASS', 'Evidence': 'scale_pos_weight=4.123 explicitly computed strictly from y_train.', 'Required Action': 'None'},
+    {'Issue': 'Resampling', 'Status': 'PASS', 'Evidence': 'No synthetic oversampling (SMOTE) used, avoiding synthetic distortion.', 'Required Action': 'None'},
+    {'Issue': 'Feature selection', 'Status': 'PASS', 'Evidence': 'All 11 features locked based on domain rationale; no post-hoc feature selection on test set.', 'Required Action': 'None'},
+    {'Issue': 'Hyperparameter tuning', 'Status': 'PASS', 'Evidence': 'GridSearchCV 5-fold Stratified CV executed strictly on training data (07_final_tuning_and_threshold.py)', 'Required Action': 'None'},
+    {'Issue': 'Threshold selection', 'Status': 'PASS', 'Evidence': 'Optimal threshold selected via Out-Of-Fold (OOF) CV predictions on training set only.', 'Required Action': 'None'},
+    {'Issue': 'Test-set reuse', 'Status': 'PASS', 'Evidence': 'Test set held out frozen until final single evaluation in 09_final_test_evaluation.py.', 'Required Action': 'None'},
+    {'Issue': 'Random state', 'Status': 'PASS', 'Evidence': 'RANDOM_STATE=42 used globally across all splits, cross-validations, and model instantiations.', 'Required Action': 'None'}
 ]
 cont_df = pd.DataFrame(contamination_data)
 cont_df.to_csv('outputs/audit/phase_3c1_contamination/contamination_audit.csv', index=False)

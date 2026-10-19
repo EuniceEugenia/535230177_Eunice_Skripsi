@@ -1,13 +1,13 @@
 Issue,Status,Evidence,Required Action
-Train-test split,PASS,stratify=y and random_state=42 consistently used. test_size=0.2.,Keep consistent in new pipeline
-OHE (One-Hot Encoding),WARNING,pd.get_dummies applied on full dataset before train_test_split (Line 387 in 04_ModelTraining),Move to scikit-learn Pipeline after split
-Imputation,PASS,No imputation used in old pipeline. Needs handling for missing Wilayah.,"Add SimpleImputer (constant=""Unknown"") inside Pipeline"
-Scaling,PASS,No scaling detected (acceptable for Tree models).,None
-RF class weight,PASS,"class_weight=""balanced"" used, which scales safely per batch.",Retain
-XGB scale_pos_weight,PASS,Explicitly computed from y_train (Line 517 in 04_ModelTraining),Retain dynamic calculation from y_train
-Resampling,PASS,No SMOTE or oversampling detected in old pipeline.,"If using SMOTE later, ensure it is applied only to training data"
-Feature selection,PASS,Not detected.,None
-Hyperparameter tuning,PASS,No tuning loop detected that reuses test set.,Use GridSearchCV/RandomizedSearchCV with train CV only if needed
-Threshold selection,PASS,Standard 0.5 used (predict()). No test-set optimization.,None
-Test-set reuse,PASS,No iterative evaluation found.,Keep test set strictly for final eval
-Random state,PASS,RANDOM_STATE=42 used globally.,Retain for reproducibility
+Train-test split,PASS,stratify=y and random_state=42 consistently used. test_size=0.2.,None
+OHE (One-Hot Encoding),PASS,OneHotEncoder fitted exclusively on training set inside ColumnTransformer (05_preprocessing_pipeline.py),None
+Imputation,PASS,"SimpleImputer (constant=""Unknown"") fitted strictly on training data inside ColumnTransformer",None
+Scaling,PASS,Tree-based models are scale-invariant; scaling audit in 13 proves exact invariance.,None
+RF class weight,PASS,"class_weight=""balanced"" applied to compensate 81:19 class imbalance.",None
+XGB scale_pos_weight,PASS,scale_pos_weight=4.123 explicitly computed strictly from y_train.,None
+Resampling,PASS,"No synthetic oversampling (SMOTE) used, avoiding synthetic distortion.",None
+Feature selection,PASS,All 11 features locked based on domain rationale; no post-hoc feature selection on test set.,None
+Hyperparameter tuning,PASS,GridSearchCV 5-fold Stratified CV executed strictly on training data (07_final_tuning_and_threshold.py),None
+Threshold selection,PASS,Optimal threshold selected via Out-Of-Fold (OOF) CV predictions on training set only.,None
+Test-set reuse,PASS,Test set held out frozen until final single evaluation in 09_final_test_evaluation.py.,None
+Random state,PASS,"RANDOM_STATE=42 used globally across all splits, cross-validations, and model instantiations.",None

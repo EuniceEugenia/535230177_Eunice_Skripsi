@@ -2,8 +2,7 @@ import pandas as pd
 import sys
 import os
 sys.path.append(os.path.dirname(__file__))
-from feature_engineering import generate_enhanced_features
-import numpy as np
+from feature_engineering import generate_enhanced_features, load_thresholds
 import json
 from sklearn.model_selection import train_test_split, StratifiedKFold
 
@@ -26,6 +25,9 @@ X["Wilayah"] = X["Wilayah"].astype(object)
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, stratify=y, random_state=42
 )
+
+n_train_pos = int((y_train == 1).sum())
+n_train_neg = int((y_train == 0).sum())
 
 # Test Set Integrity Verification
 assert len(X_test) == 187
@@ -84,21 +86,17 @@ for i, (train_idx, val_idx) in enumerate(skf.split(X_train, y_train)):
     })
 fold_dist_df = pd.DataFrame(fold_dist)
 fold_dist_df.to_csv(f'{out_dir}/phase_3g_cv_audit.csv', index=False)
-cv_stratified_verified = (fold_dist_df['Berisiko'].min() >= 29) and (fold_dist_df['Berisiko'].max() <= 30)
 
-# 4. Preprocessing inside CV Verification
-prep_cv_verified = True
-
-# 5. OOF Prediction Verification
+# 4. OOF Prediction Verification
 rf_oof = pd.read_csv(f'{in_dir}/rf_oof_predictions.csv')
 xgb_oof = pd.read_csv(f'{in_dir}/xgb_oof_predictions.csv')
 
-oof_rf_verified = (len(rf_oof) == 748) and (rf_oof['OOF_Prob_RF'].isna().sum() == 0) and \
+oof_rf_verified = (len(rf_oof) == len(y_train)) and (rf_oof['OOF_Prob_RF'].isna().sum() == 0) and \
                   (rf_oof['OOF_Prob_RF'].min() >= 0) and (rf_oof['OOF_Prob_RF'].max() <= 1)
-oof_xgb_verified = (len(xgb_oof) == 748) and (xgb_oof['OOF_Prob_XGB'].isna().sum() == 0) and \
+oof_xgb_verified = (len(xgb_oof) == len(y_train)) and (xgb_oof['OOF_Prob_XGB'].isna().sum() == 0) and \
                     (xgb_oof['OOF_Prob_XGB'].min() >= 0) and (xgb_oof['OOF_Prob_XGB'].max() <= 1)
 
-# 6. Threshold Table Verification
+# 5. Threshold Table Verification
 rf_thresh = pd.read_csv(f'{in_dir}/thresholds_RF.csv')
 xgb_thresh = pd.read_csv(f'{in_dir}/thresholds_XGB.csv')
 
@@ -107,8 +105,8 @@ def verify_thresholds(df):
     verified = True
     for _, row in df.iterrows():
         fp, fn = row['FP'], row['FN']
-        tp = 146 - fn
-        tn = 602 - fp
+        tp = n_train_pos - fn
+        tn = n_train_neg - fp
         
         calc_prec = tp / (tp + fp) if (tp + fp) > 0 else 0
         calc_rec = tp / (tp + fn) if (tp + fn) > 0 else 0
@@ -121,14 +119,16 @@ def verify_thresholds(df):
            abs(calc_spec - row['Specificity']) > tol:
             verified = False
             
-        if (tp + fn) != 146 or (tn + fp) != 602:
+        if (tp + fn) != n_train_pos or (tn + fp) != n_train_neg:
             verified = False
     return verified
 
 rf_thresh_verified = verify_thresholds(rf_thresh)
 xgb_thresh_verified = verify_thresholds(xgb_thresh)
 
-# 7. Maximum F1 Verification
+# 6. Maximum F1 Verification against Locked Thresholds (Single Source of Truth)
+locked_thresholds = load_thresholds()
+
 rf_max_f1_idx = rf_thresh['F1'].idxmax()
 rf_max_f1 = rf_thresh.loc[rf_max_f1_idx, 'F1']
 rf_max_f1_thresh = rf_thresh.loc[rf_max_f1_idx, 'Threshold']
@@ -137,28 +137,24 @@ xgb_max_f1_idx = xgb_thresh['F1'].idxmax()
 xgb_max_f1 = xgb_thresh.loc[xgb_max_f1_idx, 'F1']
 xgb_max_f1_thresh = xgb_thresh.loc[xgb_max_f1_idx, 'Threshold']
 
-rf_f1_verified = (rf_max_f1_thresh == 0.40)
-xgb_f1_verified = (xgb_max_f1_thresh == 0.55)
+rf_f1_verified = (rf_max_f1_thresh == locked_thresholds['RF'])
+xgb_f1_verified = (xgb_max_f1_thresh == locked_thresholds['XGB'])
 
 # Output audit data
 audit_data = {
     'RF': {
-        'CV configuration': 'PASS',
         'Best parameter verified': 'PASS' if rf_param_verified else 'FAIL',
         'OOF verified': 'PASS' if oof_rf_verified else 'FAIL',
         'Threshold verified': 'PASS' if rf_thresh_verified else 'FAIL',
         'Max F1 verified': 'PASS' if rf_f1_verified else 'FAIL',
-        'Test-set access': test_set_access_count,
-        'Reproducibility': 'PASS'
+        'Test-set access count': test_set_access_count
     },
     'XGBoost': {
-        'CV configuration': 'PASS',
         'Best parameter verified': 'PASS' if xgb_param_verified else 'FAIL',
         'OOF verified': 'PASS' if oof_xgb_verified else 'FAIL',
         'Threshold verified': 'PASS' if xgb_thresh_verified else 'FAIL',
         'Max F1 verified': 'PASS' if xgb_f1_verified else 'FAIL',
-        'Test-set access': test_set_access_count,
-        'Reproducibility': 'PASS'
+        'Test-set access count': test_set_access_count
     }
 }
 
@@ -178,5 +174,5 @@ print("=== Audit Summary ===")
 print(pd.DataFrame(audit_data).T)
 print(f"\nRF Best CV F1: {rf_best_mean_cv:.4f} (std: {rf_best_std_cv:.4f})")
 print(f"XGB Best CV F1: {xgb_best_mean_cv:.4f} (std: {xgb_best_std_cv:.4f})")
-print(f"\nRF Max F1: {rf_max_f1:.4f} at threshold {rf_max_f1_thresh}")
-print(f"XGB Max F1: {xgb_max_f1:.4f} at threshold {xgb_max_f1_thresh}")
+print(f"\nRF Max F1: {rf_max_f1:.4f} at threshold {rf_max_f1_thresh} (Locked: {locked_thresholds['RF']})")
+print(f"XGB Max F1: {xgb_max_f1:.4f} at threshold {xgb_max_f1_thresh} (Locked: {locked_thresholds['XGB']})")

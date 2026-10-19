@@ -1,7 +1,7 @@
 Leakage Type,Verdict,Evidence
-Target leakage,PASS,Total_Hadir_2026 excludes from features
-Temporal leakage,PASS,"Features only use 2024 and 2025 data, outcome in 2026"
-Identifier leakage,PASS,Nomor is explicitly dropped in ModelTraining
-Preprocessing leakage,WARNING,pd.get_dummies applied before train_test_split in 04_ModelTraining.ipynb line 387
-Train-test contamination,WARNING - NOT YET VERIFIED,Need to ensure scaling/imputation strictly fits on train set during modeling phase
-Derived-feature leakage,PASS,No unapproved derived features found in src/analysis
+Target leakage,PASS,Risiko_Turun and Total_Hadir_2026 strictly excluded from model feature list FEATURES
+Temporal leakage,PASS,Fitur prediktor hanya menggunakan data 2024 dan 2025; periode target berlangsung di 2026
+Identifier leakage,PASS,Nomor dan Alamat dikeluarkan dari matriks masukan model
+Preprocessing leakage,PASS,OneHotEncoder dan SimpleImputer difit hanya pada X_train di dalam ColumnTransformer (05_preprocessing_pipeline.py)
+Train-test contamination,PASS,Pemisahan train-test (80:20 stratify=y) dilakukan sebelum preprocessing; X_test dibekukan hingga tahap 09
+Derived-feature leakage,PASS,Seluruh fitur turunan di feature_engineering.py diekstrak murni dari data historis <= 2025
