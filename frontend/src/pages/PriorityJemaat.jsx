@@ -347,7 +347,7 @@ const PriorityJemaat = () => {
               })}
               {currentData.length === 0 && (
                 <tr>
-                  <td colSpan="4" className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan={activeTab === 'target' ? 5 : 4} className="px-6 py-8 text-center text-gray-500">
                     Tidak ada data jemaat yang sesuai filter.
                   </td>
                 </tr>

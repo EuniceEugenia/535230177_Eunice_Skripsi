@@ -1,12 +1,18 @@
 import React from 'react';
 
-const KpiCard = ({ title, value, icon, badgeText, badgeColor, trendText, trendColor, onClick }) => {
+const KpiCard = ({ title, value, icon, badgeText, badgeColor, onClick }) => {
+  const getBadgeStyle = () => {
+    if (badgeColor === 'red') return 'bg-red-50 text-red-600';
+    if (badgeColor === 'green') return 'bg-green-50 text-green-700';
+    return 'bg-gray-100 text-gray-700';
+  };
+
   return (
     <div 
       className={`bg-card border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between relative ${onClick ? 'cursor-pointer hover:border-primary hover:shadow-md transition-all' : ''}`}
       onClick={onClick}
     >
-      {/* Decorative corner background (optional subtle color) */}
+      {/* Decorative corner background */}
       <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
         <div className={`absolute -top-6 -right-6 w-24 h-24 rounded-full opacity-10 ${badgeColor === 'red' ? 'bg-red-500' : badgeColor === 'green' ? 'bg-green-500' : 'bg-primary'}`}></div>
       </div>
@@ -24,17 +30,11 @@ const KpiCard = ({ title, value, icon, badgeText, badgeColor, trendText, trendCo
         <div className="text-4xl leading-none font-bold font-sans text-gray-900 tracking-tight">{value}</div>
         
         {badgeText && (
-          <div className={`px-4 py-1.5 rounded-lg text-base font-bold ${badgeColor === 'red' ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>
+          <div className={`px-4 py-1.5 rounded-lg text-base font-bold ${getBadgeStyle()}`}>
             {badgeText}
           </div>
         )}
       </div>
-
-      {trendText && (
-        <div className={`text-sm mt-3 font-medium relative z-10 ${trendColor === 'green' ? 'text-green-600' : 'text-gray-500'}`}>
-          {trendText}
-        </div>
-      )}
     </div>
   );
 };

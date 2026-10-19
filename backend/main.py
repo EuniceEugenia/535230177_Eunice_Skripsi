@@ -1,9 +1,9 @@
-from fastapi import FastAPI, HTTPException, Query, Depends, Request, Response
+from fastapi import FastAPI, HTTPException, Depends, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import pandas as pd
 import joblib
-import numpy as np
+from contextlib import asynccontextmanager
 import os
 import math
 import bcrypt
@@ -12,25 +12,6 @@ import json
 from dotenv import load_dotenv
 
 load_dotenv()
-
-app = FastAPI(title="GKB Attendance Risk Dashboard API")
-
-allowed_origins = [
-    "http://localhost:5173", 
-    "http://127.0.0.1:5173"
-]
-
-frontend_url = os.getenv("FRONTEND_URL")
-if frontend_url:
-    allowed_origins.append(frontend_url)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=allowed_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # Configuration
 DASHBOARD_DATA_PATH = os.path.join("outputs", "dashboard", "dashboard_data.csv")
@@ -47,7 +28,6 @@ ACTIVE_SESSIONS = {}
 # Global in-memory cache
 DATA = {}
 
-@app.on_event("startup")
 def load_data():
     if not os.path.exists(DASHBOARD_DATA_PATH):
         raise RuntimeError("Dashboard data not found. Run pipeline first.")
@@ -77,7 +57,31 @@ def load_data():
     DATA['shap_rf'] = joblib.load(SHAP_RF_PATH)
     DATA['shap_xgb'] = joblib.load(SHAP_XGB_PATH)
     DATA['feature_names'] = joblib.load(FEATURE_NAMES_PATH)
-    
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    load_data()
+    yield
+
+app = FastAPI(title="GKB Attendance Risk Dashboard API", lifespan=lifespan)
+
+allowed_origins = [
+    "http://localhost:5173", 
+    "http://127.0.0.1:5173"
+]
+
+frontend_url = os.getenv("FRONTEND_URL")
+if frontend_url:
+    allowed_origins.append(frontend_url)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 def safe_float(val):
     if pd.isna(val) or math.isnan(val):
         return None

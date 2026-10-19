@@ -5,7 +5,7 @@ import { getMembers, getModels, getStats } from '../services/api';
 import KpiCard from '../components/KpiCard';
 import TooltipIcon from '../components/TooltipIcon';
 import { OverviewSkeleton } from '../components/skeleton';
-import { Users, AlertTriangle, CheckCircle, Network, X, ExternalLink, Info, XCircle, Database } from 'lucide-react';
+import { Users, AlertTriangle, CheckCircle, Network, X, Info, XCircle, Database } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const KpiTitleWithInfo = ({ title, tooltip }) => (

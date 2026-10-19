@@ -27,8 +27,12 @@ const VisualDiagnostic = ({ models }) => {
     
     const cmData = selectedModel === 'xgboost' ? models.xgboost.cm : models.random_forest.cm;
     
-    const xgbROC = generateROCData(models.xgboost.roc_auc);
-    const rfROC = generateROCData(models.random_forest.roc_auc);
+    const xgbROC = models.xgboost?.roc_curve?.fpr && models.xgboost?.roc_curve?.tpr
+        ? { x: models.xgboost.roc_curve.fpr, y: models.xgboost.roc_curve.tpr }
+        : generateROCData(models.xgboost.roc_auc);
+    const rfROC = models.random_forest?.roc_curve?.fpr && models.random_forest?.roc_curve?.tpr
+        ? { x: models.random_forest.roc_curve.fpr, y: models.random_forest.roc_curve.tpr }
+        : generateROCData(models.random_forest.roc_auc);
 
     return (
         <GradientCard title="Visual Diagnostic Analysis" className="mb-10">
@@ -246,7 +250,7 @@ const ModelInfo = () => {
     <div className="max-w-6xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Informasi Kandidat Model</h1>
-        <p className="text-gray-500">Penelitian ini menggunakan dua kandidat model (algoritma kecerdasan buatan) yang dievaluasi secara setara. Sistem akan memilih hasil berdasarkan batas optimal yang sudah teruji.</p>
+        <p className="text-gray-500">Perancangan ini menggunakan dua kandidat model (algoritma kecerdasan buatan) yang dievaluasi secara setara. Sistem akan memilih hasil berdasarkan batas optimal yang sudah teruji.</p>
       </div>
 
       <MetricsAccordion />
