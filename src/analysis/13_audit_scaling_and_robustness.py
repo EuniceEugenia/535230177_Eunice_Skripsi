@@ -19,7 +19,7 @@ os.makedirs(audit_dir, exist_ok=True)
 
 # 1. Load Data & Enhanced Features
 sys.path.append(os.path.dirname(__file__))
-from feature_engineering import generate_enhanced_features, load_thresholds
+from feature_engineering import generate_enhanced_features, load_thresholds  # noqa: E402
 
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
 df = generate_enhanced_features(df)
@@ -133,8 +133,8 @@ for seed in seeds:
         y_tr, y_val = y.iloc[tr_idx], y.iloc[val_idx]
         spw = (y_tr == 0).sum() / (y_tr == 1).sum()
         
-        # RF with tuned parameters
-        rf = RandomForestClassifier(**rf_best_params, class_weight='balanced', random_state=42)
+        # RF with tuned parameters (varying seed for both split and model bootstrap)
+        rf = RandomForestClassifier(**rf_best_params, class_weight='balanced', random_state=seed)
         rf.fit(X_tr, y_tr)
         p_rf = (rf.predict_proba(X_val)[:, 1] >= thresh_rf).astype(int)
         prob_rf = rf.predict_proba(X_val)[:, 1]
@@ -144,8 +144,8 @@ for seed in seeds:
         rf_f1s.append(f1_score(y_val, p_rf, zero_division=0))
         rf_aucs.append(roc_auc_score(y_val, prob_rf))
         
-        # XGB with tuned parameters
-        xgb = XGBClassifier(**xgb_best_params, scale_pos_weight=spw, random_state=42, eval_metric='logloss')
+        # XGB with tuned parameters (varying seed for both split and model subsampling)
+        xgb = XGBClassifier(**xgb_best_params, scale_pos_weight=spw, random_state=seed, eval_metric='logloss')
         xgb.fit(X_tr, y_tr)
         p_xgb = (xgb.predict_proba(X_val)[:, 1] >= thresh_xgb).astype(int)
         prob_xgb = xgb.predict_proba(X_val)[:, 1]
