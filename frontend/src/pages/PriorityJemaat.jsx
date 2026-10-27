@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { getMembers } from '../services/api';
+import { getMembers, getModels } from '../services/api';
 import RiskBadge from '../components/RiskBadge';
 import { ArrowRight } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
 import { PriorityJemaatSkeleton } from '../components/skeleton';
+import ExportButtons from '../components/ExportButtons';
+import { exportPriorityCSV, exportPriorityXLSX } from '../utils/exportHelpers';
 
 const PriorityJemaat = () => {
   const [data, setData] = useState(null);
+  const [modelMetrics, setModelMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [expandedRow, setExpandedRow] = useState(null);
   
@@ -48,8 +51,14 @@ const PriorityJemaat = () => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const result = await getMembers();
-        setData(result);
+        const [membersResult, modelsResult] = await Promise.all([
+          getMembers(),
+          getModels().catch(() => null)
+        ]);
+        setData(membersResult);
+        if (modelsResult) {
+          setModelMetrics(modelsResult);
+        }
 
         // Restore scroll position after data is loaded
         setTimeout(() => {
@@ -224,6 +233,26 @@ const PriorityJemaat = () => {
     { value: 'XGBoost', label: 'XGBoost' }
   ];
 
+  const handleExportCSV = () => {
+    exportPriorityCSV({
+      activeTab,
+      modelChoice,
+      filtered,
+      rankMap
+    });
+  };
+
+  const handleExportXLSX = () => {
+    exportPriorityXLSX({
+      activeTab,
+      modelChoice,
+      filtered,
+      rankMap,
+      filters: { wilayah, riskClass, search },
+      modelMetrics
+    });
+  };
+
   return (
     <div className="max-w-6xl mx-auto">
       <div className="bg-gradient-to-r from-primary to-secondary px-8 py-6 rounded-xl shadow-sm mb-6">
@@ -289,6 +318,22 @@ const PriorityJemaat = () => {
         </div>
       </div>
 
+      {/* Toolbar Status Hasil Filter & Tombol Ekspor */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3 px-1">
+        <div className="text-sm text-gray-600 font-medium">
+          Menampilkan <span className="text-gray-900 font-bold">{filtered.length}</span> jemaat sesuai filter aktif
+        </div>
+        <ExportButtons
+          onExportCSV={handleExportCSV}
+          onExportXLSX={handleExportXLSX}
+          disabled={filtered.length === 0}
+          showCSV={true}
+          showXLSX={true}
+          csvTitle="Ekspor seluruh hasil filter saat ini ke CSV"
+          xlsxTitle="Ekspor seluruh hasil filter saat ini ke Excel (XLSX) beserta sheet informasi metadata"
+        />
+      </div>
+
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -332,7 +377,7 @@ const PriorityJemaat = () => {
                               Buka profil detail untuk melihat faktor penentu klasifikasi dan historis kehadiran jemaat <strong>{m.nomor}</strong>.
                             </div>
                             <button 
-                              onClick={() => navigate(`/member?id=${m.nomor}`)}
+                              onClick={() => navigate(`/member?id=${m.nomor}&modelChoice=${encodeURIComponent(modelChoice)}`)}
                               className="inline-flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-primary to-secondary text-white hover:opacity-90 rounded-lg font-semibold shadow-sm transition-opacity text-sm"
                             >
                               <span>Lihat Detail Jemaat</span>

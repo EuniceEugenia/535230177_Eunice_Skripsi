@@ -43,6 +43,10 @@ const MemberDetail = () => {
         if (sortedMembers.length > 0) {
           const queryParams = new URLSearchParams(location.search);
           const initialId = queryParams.get('id');
+          const initialModel = queryParams.get('modelChoice');
+          if (initialModel && (initialModel === 'Random Forest' || initialModel === 'XGBoost')) {
+            setModelChoice(initialModel);
+          }
           if (initialId && result.members.find(m => m.nomor === initialId)) {
             setSelectedNomor(initialId);
           } else {
