@@ -195,6 +195,7 @@ Sistem ini dibangun menggunakan arsitektur pemisahan *backend* (pengolahan AI) d
 - **`TailwindCSS`**: *Framework* CSS berbasis *utility-first* untuk proses desain UI yang responsif dan konsisten dengan sangat cepat.
 - **`Recharts` & `Plotly.js`**: *Library* diagram/grafik untuk merender komponen visual seperti komposisi kelas prediksi, metrik SHAP waterfall, maupun grafik plot lainnya.
 - **`lucide-react`**: Kumpulan set ikon vektor profesional.
+- **`xlsx` (SheetJS)**: Library pengolah spreadsheet di sisi klien untuk menghasilkan berkas Excel (`.xlsx`) multi-sheet (*Data Jemaat* dan *Informasi Ekspor*).
 
 ### 4. Deployment & Hosting
 - **`Vercel`**: *Platform cloud hosting* mutakhir untuk men-deploy frontend web berbasis *React/Vite* secara otomatis (CI/CD) dari repositori Git, menawarkan CDN global yang efisien.
