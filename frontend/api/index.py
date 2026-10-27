@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import pandas as pd
 import joblib
+import numpy as np
 import os
 import math
 import bcrypt
@@ -50,6 +51,14 @@ def get_auth_token():
 # Global in-memory cache
 DATA = {}
 
+def clean_feature_name(name: str) -> str:
+    cleaned = name
+    if cleaned.startswith("numerical__"):
+        cleaned = cleaned[len("numerical__"):]
+    elif cleaned.startswith("categorical__"):
+        cleaned = cleaned[len("categorical__"):]
+    return cleaned.replace("_", " ")
+
 @app.on_event("startup")
 def load_data():
     if not os.path.exists(DASHBOARD_DATA_PATH):
@@ -75,6 +84,43 @@ def load_data():
     DATA['shap_rf'] = joblib.load(SHAP_RF_PATH)
     DATA['shap_xgb'] = joblib.load(SHAP_XGB_PATH)
     DATA['feature_names'] = joblib.load(FEATURE_NAMES_PATH)
+
+    # Compute Global Mean Absolute SHAP once at load time
+    rf_raw = DATA['shap_rf']
+    if len(rf_raw.shape) == 3:
+        rf_matrix = rf_raw[:, :, 1]
+    else:
+        rf_matrix = rf_raw
+    xgb_matrix = DATA['shap_xgb']
+
+    rf_mean = np.abs(rf_matrix).mean(axis=0)
+    xgb_mean = np.abs(xgb_matrix).mean(axis=0)
+    features = list(DATA['feature_names'])
+
+    rf_items = [
+        {
+            "feature": feat,
+            "name": clean_feature_name(feat),
+            "mean_abs_shap": round(float(val), 6)
+        }
+        for feat, val in zip(features, rf_mean)
+    ]
+    rf_items.sort(key=lambda x: x["mean_abs_shap"], reverse=True)
+
+    xgb_items = [
+        {
+            "feature": feat,
+            "name": clean_feature_name(feat),
+            "mean_abs_shap": round(float(val), 6)
+        }
+        for feat, val in zip(features, xgb_mean)
+    ]
+    xgb_items.sort(key=lambda x: x["mean_abs_shap"], reverse=True)
+
+    DATA['shap_global'] = {
+        "random_forest": rf_items,
+        "xgboost": xgb_items
+    }
     
 def safe_float(val):
     if pd.isna(val) or math.isnan(val):
@@ -275,6 +321,10 @@ def get_stats(user: str = Depends(require_auth)):
 @app.get("/api/models")
 def get_models(user: str = Depends(require_auth)):
     return DATA.get('metrics', {}).get('models', {})
+
+@app.get("/api/shap/global")
+def get_global_shap(user: str = Depends(require_auth)):
+    return DATA.get('shap_global', {"random_forest": [], "xgboost": []})
 # reload backend
 
 # Trigger reload

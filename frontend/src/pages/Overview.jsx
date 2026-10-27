@@ -4,6 +4,7 @@ import Plot from 'react-plotly.js';
 import { getMembers, getModels, getStats } from '../services/api';
 import KpiCard from '../components/KpiCard';
 import TooltipIcon from '../components/TooltipIcon';
+import ZoomableImageCard from '../components/ZoomableImageCard';
 import { OverviewSkeleton } from '../components/skeleton';
 import { Users, AlertTriangle, CheckCircle, Network, X, Info, XCircle, Database } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -113,7 +114,6 @@ const Overview = () => {
   const [statsData, setStatsData] = useState(null);
   const [modelChoice, setModelChoice] = useState('Random Forest');
   const [loading, setLoading] = useState(true);
-  const [fullscreenImage, setFullscreenImage] = useState(null);
   const [isAnakModalOpen, setIsAnakModalOpen] = useState(false);
   const [isKomisiModalOpen, setIsKomisiModalOpen] = useState(false);
 
@@ -453,34 +453,16 @@ const Overview = () => {
         </div>
         <div className="p-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
-             <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm flex flex-col bg-gray-50/50">
-                <div className="bg-gradient-to-r from-[#F59E0B] to-[#F5D230] border-b border-transparent px-5 py-3 flex justify-between items-center">
-                  <h3 className="font-bold text-white drop-shadow-md">Peta Wilayah</h3>
-                  <span className="text-xs text-white bg-white/20 font-semibold px-2.5 py-1 rounded-md shadow-sm backdrop-blur-sm border border-white/30">
-                    <span className="drop-shadow-md">Klik untuk perbesar</span>
-                  </span>
-                </div>
-                <div 
-                  className="p-4 flex-1 flex items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors"
-                  onClick={() => setFullscreenImage("/images/peta_wilayah.jpeg")}
-                >
-                  <img src="/images/peta_wilayah.jpeg" alt="Peta Wilayah" className="w-full h-auto max-h-[350px] object-contain rounded-lg shadow-sm" />
-                </div>
-             </div>
-             <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm flex flex-col bg-gray-50/50">
-                <div className="bg-gradient-to-r from-[#F59E0B] to-[#F5D230] border-b border-transparent px-5 py-3 flex justify-between items-center">
-                  <h3 className="font-bold text-white drop-shadow-md">Pembagian Sektor</h3>
-                  <span className="text-xs text-white bg-white/20 font-semibold px-2.5 py-1 rounded-md shadow-sm backdrop-blur-sm border border-white/30">
-                    <span className="drop-shadow-md">Klik untuk perbesar</span>
-                  </span>
-                </div>
-                <div 
-                  className="p-4 flex-1 flex items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors"
-                  onClick={() => setFullscreenImage("/images/pembagian_sektor.jpeg")}
-                >
-                  <img src="/images/pembagian_sektor.jpeg" alt="Pembagian Sektor" className="w-full h-auto max-h-[350px] object-contain rounded-lg shadow-sm" />
-                </div>
-             </div>
+            <ZoomableImageCard 
+              title="Peta Wilayah" 
+              src="/images/peta_wilayah.jpeg" 
+              alt="Peta Wilayah" 
+            />
+            <ZoomableImageCard 
+              title="Pembagian Sektor" 
+              src="/images/pembagian_sektor.jpeg" 
+              alt="Pembagian Sektor" 
+            />
           </div>
           
           <div className="mb-4">
@@ -490,29 +472,6 @@ const Overview = () => {
           </div>
         </div>
       </div>
-      {/* Fullscreen Image Modal */}
-      {fullscreenImage && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 sm:p-8"
-          onClick={() => setFullscreenImage(null)}
-        >
-          <div className="relative max-w-6xl w-full h-full flex flex-col items-center justify-center">
-            <button 
-              className="absolute top-4 right-4 sm:-top-2 sm:-right-2 text-white bg-black/60 hover:bg-black p-2 rounded-full transition-colors z-10"
-              onClick={() => setFullscreenImage(null)}
-              title="Tutup (Esc)"
-            >
-              <X size={24} />
-            </button>
-            <img 
-              src={fullscreenImage} 
-              alt="Fullscreen View" 
-              className="max-w-full max-h-full object-contain rounded-lg shadow-2xl cursor-default"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </div>
-        </div>
-      )}
 
       {/* Anak Detail Modal */}
       <AnakDetailModal 

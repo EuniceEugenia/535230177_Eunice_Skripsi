@@ -45,6 +45,11 @@ export const getModels = async () => {
     return response.data;
 };
 
+export const getGlobalShap = async () => {
+    const response = await api.get('/shap/global');
+    return response.data;
+};
+
 export const getStats = async () => {
     const response = await api.get('/stats');
     return response.data;

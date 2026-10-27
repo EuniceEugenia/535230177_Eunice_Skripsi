@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { getModels } from '../services/api';
+import { getModels, getGlobalShap } from '../services/api';
 import { Grid, TrendingUp, AlertTriangle, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
 import GradientCard from '../components/GradientCard';
 import TooltipIcon from '../components/TooltipIcon';
+import GlobalShapChart from '../components/GlobalShapChart';
 import { ModelInfoSkeleton } from '../components/skeleton';
 import Plot from 'react-plotly.js';
 
@@ -227,20 +228,25 @@ const MetricsAccordion = () => {
 
 const ModelInfo = () => {
   const [models, setModels] = useState(null);
+  const [shapGlobal, setShapGlobal] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchModels = async () => {
+    const fetchData = async () => {
       try {
-        const data = await getModels();
-        setModels(data);
+        const [modelsData, shapData] = await Promise.all([
+          getModels(),
+          getGlobalShap()
+        ]);
+        setModels(modelsData);
+        setShapGlobal(shapData);
       } catch (err) {
         console.error(err);
       } finally {
         setLoading(false);
       }
     };
-    fetchModels();
+    fetchData();
   }, []);
 
   if (loading) return <ModelInfoSkeleton />;
@@ -261,6 +267,8 @@ const ModelInfo = () => {
       </div>
 
       <VisualDiagnostic models={models} />
+
+      <GlobalShapChart data={shapGlobal} />
 
       <GradientCard title="Fitur Terkunci (Locked Predictors)">
         <div className="bg-amber-50 border-l-4 border-amber-400 p-4 mb-6 rounded-r-md">
