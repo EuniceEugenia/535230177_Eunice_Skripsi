@@ -215,7 +215,9 @@ def get_members(
     for _, row in df.iterrows():
         results.append({
             "nomor": row["Nomor_str"],
+            "gender": "Tidak Diketahui" if pd.isna(row.get("Gender")) else str(row.get("Gender")),
             "wilayah": row["Wilayah"],
+            "alamat": "Tidak Diketahui" if pd.isna(row.get("Alamat")) else str(row.get("Alamat")),
             "rf_probability": safe_float(row["RF_Prob"]),
             "rf_class": row["RF_Risk_Label"],
             "xgb_probability": safe_float(row["XGB_Prob"]),
