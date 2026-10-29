@@ -93,13 +93,15 @@ export const exportPriorityCSV = ({ activeTab, modelChoice, filtered, rankMap })
       const prob = modelChoice === 'Random Forest' ? m.rf_probability : m.xgb_probability;
       const riskClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
       const probStr = prob != null ? `${(prob * 100).toFixed(2)}%` : 'N/A';
+      const genderStr = (m.gender && String(m.gender).trim()) ? String(m.gender).trim() : 'Tidak Diketahui';
+      const alamatStr = (m.alamat && String(m.alamat).trim()) ? String(m.alamat).trim() : 'Tidak Diketahui';
 
       return [
         urutan,
         m.nomor,
-        m.gender || 'Tidak Diketahui',
+        genderStr,
         m.wilayah,
-        m.alamat || 'Tidak Diketahui',
+        alamatStr,
         probStr,
         riskClass
       ];
@@ -118,15 +120,19 @@ export const exportPriorityCSV = ({ activeTab, modelChoice, filtered, rankMap })
       'Keterangan'
     ];
 
-    rows = filtered.map(m => [
-      rankMap.get(m.nomor) || '',
-      m.nomor,
-      m.gender || 'Tidak Diketahui',
-      m.wilayah,
-      m.alamat || 'Tidak Diketahui',
-      'Tidak Aktif',
-      'Kehadiran Ibadah Umum 2025 = 0 kali'
-    ]);
+    rows = filtered.map(m => {
+      const genderStr = (m.gender && String(m.gender).trim()) ? String(m.gender).trim() : 'Tidak Diketahui';
+      const alamatStr = (m.alamat && String(m.alamat).trim()) ? String(m.alamat).trim() : 'Tidak Diketahui';
+      return [
+        rankMap.get(m.nomor) || '',
+        m.nomor,
+        genderStr,
+        m.wilayah,
+        alamatStr,
+        'Tidak Aktif',
+        'Kehadiran Ibadah Umum 2025 = 0 kali'
+      ];
+    });
   }
 
   // Baris header yang telah disanitasi
@@ -169,27 +175,33 @@ export const exportPriorityXLSX = async ({
       const prob = modelChoice === 'Random Forest' ? m.rf_probability : m.xgb_probability;
       const riskClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
       const probStr = prob != null ? `${(prob * 100).toFixed(2)}%` : 'N/A';
+      const genderStr = (m.gender && String(m.gender).trim()) ? String(m.gender).trim() : 'Tidak Diketahui';
+      const alamatStr = (m.alamat && String(m.alamat).trim()) ? String(m.alamat).trim() : 'Tidak Diketahui';
 
       return {
         'Urutan': urutan,
         'Nomor': m.nomor,
-        'Gender': m.gender || 'Tidak Diketahui',
+        'Gender': genderStr,
         'Wilayah': m.wilayah,
-        'Alamat': m.alamat || 'Tidak Diketahui',
+        'Alamat': alamatStr,
         'Probability Berisiko': probStr,
         'Prediksi Risiko': riskClass
       };
     });
   } else {
-    dataForSheet = filtered.map(m => ({
-      'Urutan': rankMap.get(m.nomor) || '',
-      'Nomor': m.nomor,
-      'Gender': m.gender || 'Tidak Diketahui',
-      'Wilayah': m.wilayah,
-      'Alamat': m.alamat || 'Tidak Diketahui',
-      'Status': 'Tidak Aktif',
-      'Keterangan': 'Kehadiran Ibadah Umum 2025 = 0 kali'
-    }));
+    dataForSheet = filtered.map(m => {
+      const genderStr = (m.gender && String(m.gender).trim()) ? String(m.gender).trim() : 'Tidak Diketahui';
+      const alamatStr = (m.alamat && String(m.alamat).trim()) ? String(m.alamat).trim() : 'Tidak Diketahui';
+      return {
+        'Urutan': rankMap.get(m.nomor) || '',
+        'Nomor': m.nomor,
+        'Gender': genderStr,
+        'Wilayah': m.wilayah,
+        'Alamat': alamatStr,
+        'Status': 'Tidak Aktif',
+        'Keterangan': 'Kehadiran Ibadah Umum 2025 = 0 kali'
+      };
+    });
   }
 
   const wsData = XLSX.utils.json_to_sheet(dataForSheet);

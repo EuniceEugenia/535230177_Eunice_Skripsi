@@ -64,6 +64,27 @@ def run_tests():
         assert len(shap_data["xgboost_shap"]) == len(shap_data["features"])
         print(f"  [PASS]")
 
+    print("Testing /api/members directory payload...")
+    members_res = client.get("/api/members")
+    assert members_res.status_code == 200
+    assert "no-store" in members_res.headers.get("Cache-Control", "")
+    members_data = members_res.json()["members"]
+    assert len(members_data) == 935, f"Expected 935 members, got {len(members_data)}"
+
+    # Check gender & alamat integrity for every member
+    for m in members_data:
+        assert m["gender"] in ("Pria", "Wanita"), f"Invalid gender for {m['nomor']}: {m['gender']}"
+        assert m["alamat"] != "Tidak Diketahui" and len(m["alamat"].strip()) > 0, f"Missing alamat for {m['nomor']}"
+
+    # Verify golden samples against underlying dataset
+    for gid in golden_ids:
+        api_m = next((m for m in members_data if m["nomor"] == gid), None)
+        assert api_m is not None, f"Member {gid} not found in /api/members"
+        row = df_dash[df_dash['Nomor_str'] == gid].iloc[0]
+        assert api_m["gender"] == row["Gender"], f"Gender mismatch for {gid}: {api_m['gender']} vs {row['Gender']}"
+        assert api_m["alamat"] == row["Alamat"], f"Alamat mismatch for {gid}: {api_m['alamat']} vs {row['Alamat']}"
+    print("  [PASS] /api/members payload integrity verified (Gender & Alamat populated for all 935 members).")
+
     print("\nALL GOLDEN TESTS PASSED.")
 
 def test_golden():

@@ -25,8 +25,15 @@ export const getHealth = async () => {
     return response.data;
 };
 
-export const getMembers = async (params) => {
-    const response = await api.get('/members', { params });
+export const getMembers = async (params = {}) => {
+    const response = await api.get('/members', {
+        params: { ...params, _t: Date.now() },
+        headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+        }
+    });
     return response.data;
 };
 

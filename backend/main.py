@@ -191,12 +191,17 @@ def health():
 
 @app.get("/api/members")
 def get_members(
+    response: Response,
     wilayah: str = None,
     risk_class: str = None,
     search: str = None,
     sort_by: str = "RF_Prob",
     user: str = Depends(require_auth)
 ):
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    
     df = DATA['df']
     
     if wilayah:
@@ -213,11 +218,13 @@ def get_members(
     
     results = []
     for _, row in df.iterrows():
+        g_val = row.get("Gender")
+        a_val = row.get("Alamat")
         results.append({
             "nomor": row["Nomor_str"],
-            "gender": "Tidak Diketahui" if pd.isna(row.get("Gender")) else str(row.get("Gender")),
+            "gender": str(g_val).strip() if (not pd.isna(g_val) and str(g_val).strip() != "") else "Tidak Diketahui",
             "wilayah": row["Wilayah"],
-            "alamat": "Tidak Diketahui" if pd.isna(row.get("Alamat")) else str(row.get("Alamat")),
+            "alamat": str(a_val).strip() if (not pd.isna(a_val) and str(a_val).strip() != "") else "Tidak Diketahui",
             "rf_probability": safe_float(row["RF_Prob"]),
             "rf_class": row["RF_Risk_Label"],
             "xgb_probability": safe_float(row["XGB_Prob"]),
