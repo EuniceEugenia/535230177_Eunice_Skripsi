@@ -260,23 +260,23 @@ const PriorityJemaat = () => {
         <p className="text-purple-200 text-lg">Daftar jemaat diurutkan berdasarkan probabilitas risiko dari tinggi ke rendah.</p>
       </div>
 
-      <div className="flex space-x-2 border-b border-gray-200 mb-6">
+      <div className="flex space-x-2 border-b border-gray-200 mb-6 overflow-x-auto no-scrollbar">
         <button
           onClick={() => handleTabChange('target')}
-          className={`py-4 px-8 text-base font-semibold border-b-2 transition-colors ${activeTab === 'target' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+          className={`py-3 sm:py-4 px-4 sm:px-8 text-sm sm:text-base font-semibold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'target' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
         >
           🔥 Target Follow-Up (Berisiko & Aman)
         </button>
         <button
           onClick={() => handleTabChange('arsip')}
-          className={`py-4 px-8 text-base font-semibold border-b-2 transition-colors ${activeTab === 'arsip' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+          className={`py-3 sm:py-4 px-4 sm:px-8 text-sm sm:text-base font-semibold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'arsip' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
         >
           🗃️ Arsip Jemaat (Tidak Aktif)
         </button>
       </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-6 flex flex-wrap gap-4 items-end">
-        <div className="flex-1 md:max-w-[480px] min-w-[200px]">
+      <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-200 mb-6 flex flex-wrap gap-4 items-end">
+        <div className="flex-1 md:max-w-[480px] min-w-[200px] w-full">
           <label className="block text-sm font-medium text-gray-700 mb-1">Search Nomor</label>
           <CustomSelect 
             options={baseMembers.map(m => m.nomor).sort((a, b) => parseInt(a) - parseInt(b)).map(nomor => ({ value: nomor, label: nomor }))}
@@ -287,7 +287,7 @@ const PriorityJemaat = () => {
             placeholder="Ketik Nomor Jemaat..."
           />
         </div>
-        <div className="w-48 z-40">
+        <div className="w-full sm:w-48 z-30">
           <label className="block text-sm font-medium text-gray-700 mb-1">Filter Wilayah</label>
           <CustomSelect
             options={wilayahOptions}
@@ -297,7 +297,7 @@ const PriorityJemaat = () => {
           />
         </div>
         {activeTab === 'target' && (
-          <div className="w-48 z-30">
+          <div className="w-full sm:w-48 z-20">
             <label className="block text-sm font-medium text-gray-700 mb-1">Filter Risiko</label>
             <CustomSelect
               options={riskOptions}
@@ -307,7 +307,7 @@ const PriorityJemaat = () => {
             />
           </div>
         )}
-        <div className="w-48 z-20">
+        <div className="w-full sm:w-48 z-10">
           <label className="block text-sm font-medium text-gray-700 mb-1">Berdasarkan Model</label>
           <CustomSelect
             options={modelOptions}

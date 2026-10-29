@@ -14,7 +14,24 @@ const ModelInfo = lazy(() => import('./pages/ModelInfo'));
 const Login = lazy(() => import('./pages/Login'));
 
 const DashboardLayout = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth >= 1024;
+    }
+    return true;
+  });
+
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1024) {
+        setIsSidebarOpen(false);
+      } else {
+        setIsSidebarOpen(true);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   return (
     <div className="flex h-screen w-full bg-bg overflow-hidden">
@@ -25,11 +42,12 @@ const DashboardLayout = () => {
            <button 
              onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
              className="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
+             aria-label="Toggle navigation menu"
            >
              <Menu size={24} />
            </button>
         </header>
-        <main id="main-scroll-container" className="flex-1 overflow-auto p-8 flex flex-col">
+        <main id="main-scroll-container" className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8 flex flex-col">
           <div className="flex-1">
             <Suspense fallback={<PageSkeleton />}>
               <Outlet />

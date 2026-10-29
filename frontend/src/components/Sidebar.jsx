@@ -15,19 +15,25 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     { path: '/models', label: 'Model Information', icon: <Info size={20} /> },
   ];
 
+  const handleNavClick = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setIsOpen(false);
+    }
+  };
+
   return (
     <>
       {/* Mobile overlay */}
       {isOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-20 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
       
       {/* Sidebar */}
       <div 
-        className={`bg-gradient-to-b from-primary to-secondary flex flex-col h-full transition-all duration-300 ease-in-out overflow-hidden z-30 fixed lg:relative ${
+        className={`bg-gradient-to-b from-primary to-secondary flex flex-col h-full transition-all duration-300 ease-in-out overflow-hidden z-50 fixed lg:relative ${
           isOpen ? 'w-64 translate-x-0' : 'w-0 -translate-x-full lg:translate-x-0 lg:w-0'
         }`}
       >
@@ -51,6 +57,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             <NavLink
               key={item.path}
               to={item.path}
+              onClick={handleNavClick}
               className={({ isActive }) =>
                 `flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                   isActive
@@ -67,7 +74,10 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         
         <div className="p-4 border-t border-white/10 w-64">
           <button
-            onClick={logout}
+            onClick={() => {
+              handleNavClick();
+              logout();
+            }}
             className="flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors text-white/90 hover:bg-black/20 hover:text-white w-full font-medium"
           >
             <LogOut size={20} />
