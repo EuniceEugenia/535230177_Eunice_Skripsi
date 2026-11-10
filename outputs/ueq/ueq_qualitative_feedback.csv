@@ -1,0 +1,15 @@
+Respondent_ID,Role,Improvement_Feedback,Additional_Feature_Suggestion
+R01,Bagian Tata Usaha (TU),-,-
+R02,Majelis Jemaat (MJ),"Baik, dashboard cukup membantu pelayanan. Mungkin perlu diperhatikan lagi aja kemudahan. Misal bagian overview yang bersiko, aman, dan tidak aktif, kalo bisa diklik langsung akan lebih mudah.","ada nomor wa yg bisa diklik juga bagus. Jadi yang rawan ga hadir atau lama ga hadir bisa kita langsung hubungi. Sekaligus ada nama ketua2 wilayah dan nomornya, sehingga bisa kita FU langsung ke ketua wilayah."
+R03,Majelis Jemaat (MJ),-,-
+R04,Penguji/Evaluator eksternal,"Halaman seperti /priority menampilkan error 404 saat di-refresh atau dibuka langsung lewat URL, jadi sebaiknya diperbaiki supaya bisa di-bookmark. Kolom tabel di Prioritas Jemaat sebaiknya bisa diurutkan (sorting). Bahasa antarmuka masih campur Inggris dan Indonesia, dan nama fitur di grafik SHAP masih berupa nama teknis (mis. numerical__Active_Months_2025). Grafik SHAP cukup padat dan tulisannya kecil, jadi mungkin bisa ditampilkan fitur teratas saja dengan opsi 'lihat semua'.","Mungkin bisa ditambahkan catatan tindak lanjut per jemaat (sudah dihubungi/dikunjungi, oleh siapa, kapan), tren kehadiran per wilayah dari waktu ke waktu, dan pengingat untuk jemaat berisiko yang belum ditindaklanjuti."
+R05,Majelis Jemaat (MJ),-,Fitur yang bisa cari data berdasarkan nomor anggota jemaat
+R06,Rohaniwan,"Bahasa sama istilahnya masih teknis sekali buat rohaniwan yang gak biasa sama istilah analisis data, bagian kaya: SHAP, ROC, precision, recall, F1-Score, dsb. Itu bakal membingungkan dan secara ga langsung bisa berpotensi menciptakan kesan ""jauh"" dari kebutuhan pelayanan sehari-hari.","Jika ada data keluarga, mungkin itu akan sangat membantu. Karena kalau pendekatannya hanya 1 jemaat saja, akan terasa berat untuk para rohaniwan/tim pelawatan untuk menjangkau mereka. Tetapi jika dilihat dalam kacamata keluarga, rohaniwan bisa menjangkau 2, 3, 4, 5 atau berbagai jemaat sekaligus.
+
+Jadi, sejauh ini, tampaknya aplikasi ini baru menyentuh data, tetapi belum sampai ke sesuatu hal praktis yang bisa dilakukan. Melihat tidak hanya 1 nomor anggota, tetapi mengumpulkan beberapa nomor anggota dalam keluarga yang memiliki kategori yang sama (beresiko, aman, tidak aktif, dsb.)."
+R07,Majelis Jemaat (MJ),"agak bingung maksudnya random forest sama XGBoost, tapi akhirnya stay di random forest buat cek2..
+awalnya bingung sama istilah2, jadi harus pelajarin dlu semoga infonya baru kebayang. wlwpn masih ada beberapa yang masih kurang paham. hehe..
+tapi menarik, bisa cek kehadiran jemaat, lebih mudah liat orang itu sering dateng apa gak nya.. dan jadi lebih cepet liat mana jemaat yang mulai jarang dateng, bahkan sering gak dateng.",-
+R08,Majelis Jemaat (MJ),Model Information perlu dijelaskan apa fungsinya dan bagaimana menggunakan informasi dari situ.,Belum ada saran.
+R09,Majelis Jemaat (MJ),"bisa dipelajari sendiri, namun akan lebih baik jika ditraining dalam penggunaannya",-
+R10,Majelis Jemaat (MJ),-,-

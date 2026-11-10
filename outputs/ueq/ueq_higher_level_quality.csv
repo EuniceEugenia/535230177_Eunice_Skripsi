@@ -1,0 +1,4 @@
+Quality_Dimension,Scales_Included,N_Full,Mean,Std,CI_95_HalfWidth_t,CI_95_Lower,CI_95_Upper,N_Consistent,Mean_Consistent_Only,Std_Consistent_Only
+Attractiveness,Attractiveness,10,1.4667,0.8671,0.6203,0.8464,2.0869,9,1.6111,0.7817
+Pragmatic Quality,"Perspicuity, Efficiency, Dependability",10,1.3167,0.6836,0.489,0.8277,1.8057,9,1.4352,0.6064
+Hedonic Quality,"Stimulation, Novelty",10,1.625,0.8292,0.5931,1.0319,2.2181,9,1.7778,0.7147

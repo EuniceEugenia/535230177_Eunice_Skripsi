@@ -1,0 +1,7 @@
+Scale,Item_Count,N_Full,Mean,Std,Variance,CI_95_HalfWidth_t,CI_95_Lower,CI_95_Upper,Cronbachs_Alpha,Benchmark_Category,N_Consistent,Mean_Consistent_Only,Std_Consistent_Only,Benchmark_Consistent_Only
+Attractiveness,6,10,1.4667,0.8671,0.7519,0.6203,0.8464,2.0869,0.8936,Above Average,9,1.6111,0.7817,Good
+Perspicuity,4,10,0.65,1.0685,1.1417,0.7644,-0.1144,1.4144,0.8727,Below Average,9,0.6944,1.1235,Below Average
+Efficiency,4,10,1.85,0.8676,0.7528,0.6207,1.2293,2.4707,0.9127,Excellent,9,2.0278,0.7009,Excellent
+Dependability,4,10,1.45,0.6952,0.4833,0.4973,0.9527,1.9473,0.433,Above Average,9,1.5833,0.5863,Good
+Stimulation,4,10,1.55,0.8644,0.7472,0.6184,0.9316,2.1684,0.6543,Excellent,9,1.6944,0.7784,Excellent
+Novelty,4,10,1.7,0.896,0.8028,0.6409,1.0591,2.3409,0.8651,Excellent,9,1.8611,0.7817,Excellent

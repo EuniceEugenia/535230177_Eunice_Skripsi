@@ -1,0 +1,27 @@
+Item_No,Scale,Left_ID,Right_ID,Left_EN,Right_EN,Polarity,Raw_Mean,Transformed_Mean,Transformed_Std,Transformed_Min,Transformed_Max
+1,Attractiveness,Menyusahkan,Menyenangkan,Annoying,Enjoyable,Neg->Pos,5.3,1.3,0.8233,0.0,2.0
+2,Perspicuity,Tak dapat dipahami,Dapat dipahami,Not understandable,Understandable,Neg->Pos,4.9,0.9,1.1005,-1.0,3.0
+3,Novelty,Kreatif,Monoton,Creative,Dull,Pos->Neg (Reversed),2.1,1.9,1.1972,0.0,3.0
+4,Perspicuity,Mudah dipelajari,Sulit dipelajari,Easy to learn,Difficult to learn,Pos->Neg (Reversed),3.3,0.7,1.7029,-2.0,3.0
+5,Stimulation,Bermanfaat,Kurang bermanfaat,Valuable,Inferior,Pos->Neg (Reversed),1.6,2.4,0.9661,0.0,3.0
+6,Stimulation,Membosankan,Mengasyikkan,Boring,Exciting,Neg->Pos,4.4,0.4,1.5776,-3.0,2.0
+7,Stimulation,Tidak menarik,Menarik,Not interesting,Interesting,Neg->Pos,5.6,1.6,1.075,-1.0,3.0
+8,Dependability,Tidak dapat diprediksi,Dapat diprediksi,Unpredictable,Predictable,Neg->Pos,4.8,0.8,0.9189,0.0,2.0
+9,Efficiency,Cepat,Lambat,Fast,Slow,Pos->Neg (Reversed),2.3,1.7,1.0593,0.0,3.0
+10,Novelty,Berdaya cipta,Konvensional,Inventive,Conventional,Pos->Neg (Reversed),2.5,1.5,0.8498,0.0,3.0
+11,Dependability,Menghalangi,Mendukung,Obstructive,Supportive,Neg->Pos,6.2,2.2,0.7888,1.0,3.0
+12,Attractiveness,Baik,Buruk,Good,Bad,Pos->Neg (Reversed),1.8,2.2,0.7888,1.0,3.0
+13,Perspicuity,Rumit,Sederhana,Complicated,Easy,Neg->Pos,3.9,-0.1,0.9944,-1.0,2.0
+14,Attractiveness,Tidak disukai,Menggembirakan,Unlikable,Pleasing,Neg->Pos,5.4,1.4,1.1738,0.0,3.0
+15,Novelty,Lazim,Terdepan,Usual,Leading edge,Neg->Pos,5.2,1.2,1.1353,-1.0,3.0
+16,Attractiveness,Tidak menyenangkan,Menyenangkan,Unpleasant,Pleasant,Neg->Pos,5.3,1.3,1.0593,0.0,3.0
+17,Dependability,Aman,Tidak aman,Secure,Not secure,Pos->Neg (Reversed),3.1,0.9,1.5951,-3.0,2.0
+18,Stimulation,Memotivasi,Tidak memotivasi,Motivating,Demotivating,Pos->Neg (Reversed),2.2,1.8,1.2293,0.0,3.0
+19,Dependability,Memenuhi ekspektasi,Tidak memenuhi ekspektasi,Meets expectations,Does not meet expectations,Pos->Neg (Reversed),2.1,1.9,1.1005,0.0,3.0
+20,Efficiency,Tidak efisien,Efisien,Inefficient,Efficient,Neg->Pos,6.0,2.0,0.9428,0.0,3.0
+21,Perspicuity,Jelas,Membingungkan,Clear,Confusing,Pos->Neg (Reversed),2.9,1.1,1.1005,-1.0,3.0
+22,Efficiency,Tidak praktis,Praktis,Impractical,Practical,Neg->Pos,5.5,1.5,1.0801,0.0,3.0
+23,Efficiency,Terorganisasi,Berantakan,Organized,Cluttered,Pos->Neg (Reversed),1.8,2.2,0.7888,1.0,3.0
+24,Attractiveness,Atraktif,Tidak atraktif,Attractive,Unattractive,Pos->Neg (Reversed),2.6,1.4,1.3499,-1.0,3.0
+25,Attractiveness,Ramah pengguna,Tidak ramah pengguna,Friendly,Unfriendly,Pos->Neg (Reversed),2.8,1.2,1.1353,-1.0,3.0
+26,Novelty,Konservatif,Inovatif,Conservative,Innovative,Neg->Pos,6.2,2.2,1.0328,0.0,3.0

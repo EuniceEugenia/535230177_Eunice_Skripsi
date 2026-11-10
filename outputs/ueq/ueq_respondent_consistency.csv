@@ -1,0 +1,11 @@
+Respondent_ID,Role,Dashboard_Usage_Freq,Prior_Demo_Exposure,Inconsistent_Scales_Count,Flagged_Scales,Raw_Unique_Values,Max_Same_Raw_Count,Consistency_Status,Include_Consistent_Subset
+R01,Bagian Tata Usaha (TU),5,Belum Pernah,0,-,3,20,Perhatian (Dominan Jawaban Identik),False
+R02,Majelis Jemaat (MJ),4,Belum Pernah,0,-,5,8,Konsisten,True
+R03,Majelis Jemaat (MJ),4,Belum Pernah,1,Dependability,6,8,Konsisten,True
+R04,Penguji/Evaluator eksternal,4,Belum Pernah,0,-,5,7,Konsisten,True
+R05,Majelis Jemaat (MJ),3,Belum Pernah,0,-,4,9,Konsisten,True
+R06,Rohaniwan,4,Belum Pernah,0,-,7,7,Konsisten,True
+R07,Majelis Jemaat (MJ),2,Belum Pernah,0,-,6,10,Konsisten,True
+R08,Majelis Jemaat (MJ),2,Belum Pernah,0,-,7,6,Konsisten,True
+R09,Majelis Jemaat (MJ),5,Belum Pernah,0,-,4,9,Konsisten,True
+R10,Majelis Jemaat (MJ),3,Belum Pernah,1,Stimulation,5,9,Konsisten,True

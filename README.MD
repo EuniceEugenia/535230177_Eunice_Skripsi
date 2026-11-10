@@ -54,13 +54,17 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 │       ├── 11_audit_shap_model_integrity.py      # Audit integritas dari explainability
 │       ├── 12_export_dashboard_metrics.py        # Ekspor model dan metrics untuk frontend
 │       ├── 13_audit_scaling_and_robustness.py    # Audit scale-invariance & multi-seed robustness
-│       └── 14_generate_figures.py                # Visualisasi grafik resolusi tinggi (300 DPI)
+│       ├── 14_generate_figures.py                # Visualisasi grafik resolusi tinggi (300 DPI)
+│       └── 15_ueq_analysis.py                    # Analisis evaluasi pengguna (UEQ) & grafik benchmark
 │
 ├── 📂 outputs/
 │   ├── 📂 models/                       # Model terlatih (.pkl) & preprocessor
 │   ├── 📂 modeling/                     # Hasil evaluasi, metrik, & confusion matrix
 │   ├── 📂 audit/                        # Laporan audit integritas data & pipeline
-│   └── 📂 dashboard/                    # Hasil komputasi SHAP untuk visualisasi
+│   ├── 📂 dashboard/                    # Hasil komputasi SHAP untuk visualisasi
+│   └── 📂 ueq/                          # Hasil analisis kuesioner UEQ teranonimisasi
+│
+├── 📂 report/                           # Dokumen analisis teknis & evaluasi skripsi
 │
 ├── 📂 backend/                          # Backend API menggunakan FastAPI
 ├── 📂 frontend/                         # Frontend WebApp menggunakan React (Vite)
@@ -175,6 +179,23 @@ Analisis SHAP menggunakan **TreeExplainer** diterapkan pada **kedua model** untu
 
 ---
 
+## 👥 Evaluasi Pengalaman Pengguna (UEQ)
+
+Pengujian dengan calon pengguna akhir ($N = 10$ responden: 7 Majelis Jemaat, 1 Bagian Tata Usaha, 1 Rohaniwan, dan 1 Penguji/Evaluator Eksternal) menggunakan instrumen **User Experience Questionnaire (UEQ)** 26 butir (skala simetris `-3` s.d. `+3`) menghasilkan ringkasan berikut (rincian lengkap pada [Analisis_Evaluasi_UEQ.md](report/Analisis_Evaluasi_UEQ.md)):
+
+| Skala UEQ | Rata-rata (*Mean*) | Simpangan Baku (*SD*) | Kategori Benchmark (*Schrepp et al., 2017*) |
+| :--- | :---: | :---: | :---: |
+| **Attractiveness** (Daya Tarik) | +1.47 | 0.87 | Above Average |
+| **Perspicuity** (Kejelasan) | +0.65 | 1.07 | Below Average |
+| **Efficiency** (Efisiensi) | +1.85 | 0.87 | Excellent |
+| **Dependability** (Ketepatan) | +1.45 | 0.70 | Above Average |
+| **Stimulation** (Stimulasi) | +1.55 | 0.86 | Excellent |
+| **Novelty** (Kebaruan) | +1.70 | 0.90 | Excellent |
+
+> **Ringkasan Kualitas Tingkat Tinggi**: *Attractiveness* (+1.47), *Pragmatic Quality* (+1.32), dan *Hedonic Quality* (+1.63).
+
+---
+
 ## 🛠️ Teknologi & Library Utama
 
 Sistem ini dibangun menggunakan arsitektur pemisahan *backend* (pengolahan AI) dan *frontend* (antarmuka pengguna), dengan ragam dependensi sebagai berikut:
@@ -235,6 +256,7 @@ python src/analysis/11_audit_shap_model_integrity.py
 python src/analysis/12_export_dashboard_metrics.py
 python src/analysis/13_audit_scaling_and_robustness.py
 python src/analysis/14_generate_figures.py
+python src/analysis/15_ueq_analysis.py
 ```
 
 ### 3. Menjalankan Backend API (FastAPI)
