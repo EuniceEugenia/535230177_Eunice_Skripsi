@@ -37,6 +37,12 @@ def clean_feature_name(name: str) -> str:
         cleaned = cleaned[len("categorical__"):]
     return cleaned.replace("_", " ")
 
+def clean_text_field(val, default: str = "Tidak Diketahui") -> str:
+    if pd.isna(val):
+        return default
+    cleaned = str(val).strip()
+    return cleaned if cleaned else default
+
 def load_data():
     if not os.path.exists(DASHBOARD_DATA_PATH):
         raise RuntimeError("Dashboard data not found. Run pipeline first.")
@@ -218,13 +224,11 @@ def get_members(
     
     results = []
     for _, row in df.iterrows():
-        g_val = row.get("Gender")
-        a_val = row.get("Alamat")
         results.append({
             "nomor": row["Nomor_str"],
-            "gender": str(g_val).strip() if (not pd.isna(g_val) and str(g_val).strip() != "") else "Tidak Diketahui",
+            "gender": clean_text_field(row.get("Gender")),
             "wilayah": row["Wilayah"],
-            "alamat": str(a_val).strip() if (not pd.isna(a_val) and str(a_val).strip() != "") else "Tidak Diketahui",
+            "alamat": clean_text_field(row.get("Alamat")),
             "rf_probability": safe_float(row["RF_Prob"]),
             "rf_class": row["RF_Risk_Label"],
             "xgb_probability": safe_float(row["XGB_Prob"]),
@@ -243,9 +247,9 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
     
     return {
         "nomor": row["Nomor_str"],
-        "gender": row["Gender"],
+        "gender": clean_text_field(row.get("Gender")),
         "wilayah": row["Wilayah"],
-        "alamat": "Tidak Diketahui" if pd.isna(row.get("Alamat")) else str(row.get("Alamat")),
+        "alamat": clean_text_field(row.get("Alamat")),
         "features": {
             "Total_Hadir_2024": safe_float(row["Total_Hadir_2024"]),
             "Total_Hadir_2025": safe_float(row["Total_Hadir_2025"]),
@@ -320,7 +324,7 @@ def get_stats(user: str = Depends(require_auth)):
     for _, row in komisi_df.iterrows():
         komisi_details.append({
             "nomor_jemaat": row['Nomor_str'],
-            "gender": row['Gender'],
+            "gender": clean_text_field(row.get("Gender")),
             "wilayah": row['Wilayah']
         })
         

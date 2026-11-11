@@ -59,6 +59,12 @@ def clean_feature_name(name: str) -> str:
         cleaned = cleaned[len("categorical__"):]
     return cleaned.replace("_", " ")
 
+def clean_text_field(val, default: str = "Tidak Diketahui") -> str:
+    if pd.isna(val):
+        return default
+    cleaned = str(val).strip()
+    return cleaned if cleaned else default
+
 @app.on_event("startup")
 def load_data():
     if not os.path.exists(DASHBOARD_DATA_PATH):
@@ -77,6 +83,12 @@ def load_data():
 
     df['RF_Risk_Label'] = df['RF_Prob'].apply(lambda x: "Berisiko" if x >= rf_thresh else "Aman")
     df['XGB_Risk_Label'] = df['XGB_Prob'].apply(lambda x: "Berisiko" if x >= xgb_thresh else "Aman")
+
+    # Authoritative assignment for inactive members (Total_Hadir_2025 == 0)
+    inactive_mask = df['Total_Hadir_2025'] == 0
+    df.loc[inactive_mask, 'RF_Risk_Label'] = 'Tidak Aktif'
+    df.loc[inactive_mask, 'XGB_Risk_Label'] = 'Tidak Aktif'
+
     df['Nomor_str'] = df['Nomor'].astype(str)
     
     DATA['df'] = df
@@ -180,18 +192,18 @@ def health():
 
 @app.get("/api/members")
 def get_members(
+    response: Response,
     wilayah: str = None,
     risk_class: str = None,
     search: str = None,
     sort_by: str = "RF_Prob",
     user: str = Depends(require_auth)
 ):
-    df = DATA['df'].copy()
-    
-    # Override for Inactive members
-    inactive_mask = df['Total_Hadir_2025'] == 0
-    df.loc[inactive_mask, 'RF_Risk_Label'] = 'Tidak Aktif'
-    df.loc[inactive_mask, 'XGB_Risk_Label'] = 'Tidak Aktif'
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+
+    df = DATA['df']
     
     if wilayah:
         df = df[df['Wilayah'] == wilayah]
@@ -209,7 +221,9 @@ def get_members(
     for _, row in df.iterrows():
         results.append({
             "nomor": row["Nomor_str"],
+            "gender": clean_text_field(row.get("Gender")),
             "wilayah": row["Wilayah"],
+            "alamat": clean_text_field(row.get("Alamat")),
             "rf_probability": safe_float(row["RF_Prob"]),
             "rf_class": row["RF_Risk_Label"],
             "xgb_probability": safe_float(row["XGB_Prob"]),
@@ -228,9 +242,9 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
     
     return {
         "nomor": row["Nomor_str"],
-        "gender": row["Gender"],
+        "gender": clean_text_field(row.get("Gender")),
         "wilayah": row["Wilayah"],
-        "alamat": "Tidak Diketahui" if pd.isna(row.get("Alamat")) else str(row.get("Alamat")),
+        "alamat": clean_text_field(row.get("Alamat")),
         "features": {
             "Total_Hadir_2024": safe_float(row["Total_Hadir_2024"]),
             "Total_Hadir_2025": safe_float(row["Total_Hadir_2025"]),
@@ -246,12 +260,12 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
         "predictions": {
             "random_forest": {
                 "probability": safe_float(row["RF_Prob"]),
-                "class": "Tidak Aktif" if row["Total_Hadir_2025"] == 0 else row["RF_Risk_Label"],
+                "class": row["RF_Risk_Label"],
                 "threshold": DATA['metrics']['models']['random_forest']['threshold']
             },
             "xgboost": {
                 "probability": safe_float(row["XGB_Prob"]),
-                "class": "Tidak Aktif" if row["Total_Hadir_2025"] == 0 else row["XGB_Risk_Label"],
+                "class": row["XGB_Risk_Label"],
                 "threshold": DATA['metrics']['models']['xgboost']['threshold']
             }
         }
@@ -305,7 +319,7 @@ def get_stats(user: str = Depends(require_auth)):
     for _, row in komisi_df.iterrows():
         komisi_details.append({
             "nomor_jemaat": row['Nomor_str'],
-            "gender": row['Gender'],
+            "gender": clean_text_field(row.get("Gender")),
             "wilayah": row['Wilayah']
         })
         
@@ -325,8 +339,3 @@ def get_models(user: str = Depends(require_auth)):
 @app.get("/api/shap/global")
 def get_global_shap(user: str = Depends(require_auth)):
     return DATA.get('shap_global', {"random_forest": [], "xgboost": []})
-# reload backend
-
-# Trigger reload
-
-# trigger reload

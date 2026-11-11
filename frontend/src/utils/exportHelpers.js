@@ -65,6 +65,15 @@ export const downloadBlob = (blob, filename) => {
 };
 
 /**
+ * Normalisasi nilai teks profil jemaat (mis. gender/alamat) dengan fallback aman.
+ */
+export const formatMemberField = (val, fallback = 'Tidak Diketahui') => {
+  if (val === null || val === undefined) return fallback;
+  const trimmed = String(val).trim();
+  return trimmed ? trimmed : fallback;
+};
+
+/**
  * Ekspor data Priority Jemaat ke format CSV
  */
 export const exportPriorityCSV = ({ activeTab, modelChoice, filtered, rankMap }) => {
@@ -93,15 +102,13 @@ export const exportPriorityCSV = ({ activeTab, modelChoice, filtered, rankMap })
       const prob = modelChoice === 'Random Forest' ? m.rf_probability : m.xgb_probability;
       const riskClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
       const probStr = prob != null ? `${(prob * 100).toFixed(2)}%` : 'N/A';
-      const genderStr = (m.gender && String(m.gender).trim()) ? String(m.gender).trim() : 'Tidak Diketahui';
-      const alamatStr = (m.alamat && String(m.alamat).trim()) ? String(m.alamat).trim() : 'Tidak Diketahui';
 
       return [
         urutan,
         m.nomor,
-        genderStr,
+        formatMemberField(m.gender),
         m.wilayah,
-        alamatStr,
+        formatMemberField(m.alamat),
         probStr,
         riskClass
       ];
@@ -120,19 +127,15 @@ export const exportPriorityCSV = ({ activeTab, modelChoice, filtered, rankMap })
       'Keterangan'
     ];
 
-    rows = filtered.map(m => {
-      const genderStr = (m.gender && String(m.gender).trim()) ? String(m.gender).trim() : 'Tidak Diketahui';
-      const alamatStr = (m.alamat && String(m.alamat).trim()) ? String(m.alamat).trim() : 'Tidak Diketahui';
-      return [
-        rankMap.get(m.nomor) || '',
-        m.nomor,
-        genderStr,
-        m.wilayah,
-        alamatStr,
-        'Tidak Aktif',
-        'Kehadiran Ibadah Umum 2025 = 0 kali'
-      ];
-    });
+    rows = filtered.map(m => [
+      rankMap.get(m.nomor) || '',
+      m.nomor,
+      formatMemberField(m.gender),
+      m.wilayah,
+      formatMemberField(m.alamat),
+      'Tidak Aktif',
+      'Kehadiran Ibadah Umum 2025 = 0 kali'
+    ]);
   }
 
   // Baris header yang telah disanitasi
@@ -175,33 +178,27 @@ export const exportPriorityXLSX = async ({
       const prob = modelChoice === 'Random Forest' ? m.rf_probability : m.xgb_probability;
       const riskClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
       const probStr = prob != null ? `${(prob * 100).toFixed(2)}%` : 'N/A';
-      const genderStr = (m.gender && String(m.gender).trim()) ? String(m.gender).trim() : 'Tidak Diketahui';
-      const alamatStr = (m.alamat && String(m.alamat).trim()) ? String(m.alamat).trim() : 'Tidak Diketahui';
 
       return {
         'Urutan': urutan,
         'Nomor': m.nomor,
-        'Gender': genderStr,
+        'Gender': formatMemberField(m.gender),
         'Wilayah': m.wilayah,
-        'Alamat': alamatStr,
+        'Alamat': formatMemberField(m.alamat),
         'Probability Berisiko': probStr,
         'Prediksi Risiko': riskClass
       };
     });
   } else {
-    dataForSheet = filtered.map(m => {
-      const genderStr = (m.gender && String(m.gender).trim()) ? String(m.gender).trim() : 'Tidak Diketahui';
-      const alamatStr = (m.alamat && String(m.alamat).trim()) ? String(m.alamat).trim() : 'Tidak Diketahui';
-      return {
-        'Urutan': rankMap.get(m.nomor) || '',
-        'Nomor': m.nomor,
-        'Gender': genderStr,
-        'Wilayah': m.wilayah,
-        'Alamat': alamatStr,
-        'Status': 'Tidak Aktif',
-        'Keterangan': 'Kehadiran Ibadah Umum 2025 = 0 kali'
-      };
-    });
+    dataForSheet = filtered.map(m => ({
+      'Urutan': rankMap.get(m.nomor) || '',
+      'Nomor': m.nomor,
+      'Gender': formatMemberField(m.gender),
+      'Wilayah': m.wilayah,
+      'Alamat': formatMemberField(m.alamat),
+      'Status': 'Tidak Aktif',
+      'Keterangan': 'Kehadiran Ibadah Umum 2025 = 0 kali'
+    }));
   }
 
   const wsData = XLSX.utils.json_to_sheet(dataForSheet);
