@@ -216,7 +216,7 @@ const About = () => {
               <span>Frontend & Visualisasi</span>
             </div>
             <p className="text-xs text-gray-600 leading-relaxed">
-              React 18, Vite, Tailwind CSS, Plotly.js, SheetJS (XLSX export), Lucide Icons, dan Vercel CDN deployment.
+              React 18, Vite, Tailwind CSS, Plotly.js, Lucide Icons, dan Vercel CDN deployment.
             </p>
           </div>
         </div>

@@ -10,10 +10,8 @@ import {
 } from 'lucide-react';
 import CustomSelect from '../components/CustomSelect';
 import { PriorityJemaatSkeleton } from '../components/skeleton';
-import ExportButtons from '../components/ExportButtons';
 import StatusFilterTabs from '../components/StatusFilterTabs';
 import SortableTh from '../components/SortableTh';
-import { exportPriorityCSV, exportPriorityXLSX } from '../utils/exportHelpers';
 import { compareWilayah, getSortedWilayahOptions } from '../utils/sortHelpers';
 import { UI_LABELS } from '../constants/labels';
 
@@ -484,28 +482,6 @@ const PriorityJemaat = () => {
     );
   };
 
-  const handleExportCSV = () => {
-    exportPriorityCSV({
-      statusFilter: currentStatus,
-      modelChoice: 'Random Forest',
-      filtered,
-      rankMap,
-      visitsMap
-    });
-  };
-
-  const handleExportXLSX = () => {
-    exportPriorityXLSX({
-      statusFilter: currentStatus,
-      modelChoice: 'Random Forest',
-      filtered,
-      rankMap,
-      filters: { wilayah, search, kunjungan: kunjunganFilter },
-      modelMetrics,
-      visitsMap
-    });
-  };
-
   return (
     <div className="max-w-6xl mx-auto">
       {/* Header Banner */}
@@ -677,20 +653,9 @@ const PriorityJemaat = () => {
         </div>
       </div>
 
-      {/* Toolbar Status Hasil Filter & Tombol Ekspor */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3 px-1">
-        <div className="text-sm text-gray-600 font-medium">
-          Menampilkan <span className="text-gray-900 font-bold">{filtered.length}</span> jemaat sesuai filter aktif
-        </div>
-        <ExportButtons
-          onExportCSV={handleExportCSV}
-          onExportXLSX={handleExportXLSX}
-          disabled={filtered.length === 0}
-          showCSV={true}
-          showXLSX={true}
-          csvTitle="Ekspor seluruh hasil filter saat ini ke CSV"
-          xlsxTitle="Ekspor seluruh hasil filter saat ini ke Excel (XLSX) beserta sheet informasi metadata"
-        />
+      {/* Status Hasil Filter */}
+      <div className="mb-3 px-1 text-sm text-gray-600 font-medium">
+        Menampilkan <span className="text-gray-900 font-bold">{filtered.length}</span> jemaat sesuai filter aktif
       </div>
 
       {/* Main Table */}
