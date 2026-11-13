@@ -4,6 +4,29 @@ import CustomSelect from './CustomSelect';
 import GradientCard from './GradientCard';
 import TooltipIcon from './TooltipIcon';
 import ZoomableImageCard from './ZoomableImageCard';
+import { FEATURE_LABELS_ID } from '../constants/labels';
+
+const getCleanFeatureLabel = (featureKey, fallbackName) => {
+  let cleanKey = featureKey;
+  if (cleanKey.startsWith('numerical__')) cleanKey = cleanKey.slice('numerical__'.length);
+  if (cleanKey.startsWith('categorical__')) cleanKey = cleanKey.slice('categorical__'.length);
+
+  if (FEATURE_LABELS_ID[cleanKey]) return FEATURE_LABELS_ID[cleanKey];
+  if (cleanKey.startsWith('Gender_')) return `Jenis Kelamin: ${cleanKey.split('_')[1]}`;
+  if (cleanKey.startsWith('Wilayah_')) {
+    const w = cleanKey.split('_')[1];
+    return `Wilayah: ${w === 'LK' ? 'Luar Kota' : (w === 'Unknown' ? 'Tidak Diketahui' : w)}`;
+  }
+  return fallbackName || cleanKey.replace(/_/g, ' ');
+};
+
+const getFeatureCategoryLabel = (featureKey) => {
+  if (featureKey.startsWith('categorical__')) return 'Variabel Kategori / Demografi';
+  if (featureKey.includes('Komisi')) return 'Kegiatan Komisi';
+  if (featureKey.includes('Anak')) return 'Keluarga & Sekolah Minggu';
+  if (featureKey.includes('Hari_Raya')) return 'Presensi Hari Raya';
+  return 'Frekuensi Presensi Minggu';
+};
 
 const GlobalShapChart = ({ data }) => {
   const [selectedModel, setSelectedModel] = useState('random_forest');
@@ -121,13 +144,13 @@ const GlobalShapChart = ({ data }) => {
                     </span>
                   </div>
 
-                    {/* Feature Label */}
+                  {/* Feature Label */}
                   <div className="w-48 sm:w-64 pr-2">
-                    <p className="text-sm font-semibold text-gray-800 capitalize truncate" title={item.name}>
-                      {item.name}
+                    <p className="text-sm font-semibold text-gray-800 truncate" title={getCleanFeatureLabel(item.feature, item.name)}>
+                      {getCleanFeatureLabel(item.feature, item.name)}
                     </p>
-                    <p className="text-[10px] text-gray-400 font-mono truncate" title={item.feature}>
-                      {item.feature}
+                    <p className="text-[10px] text-gray-400 truncate" title={getFeatureCategoryLabel(item.feature)}>
+                      {getFeatureCategoryLabel(item.feature)}
                     </p>
                   </div>
 

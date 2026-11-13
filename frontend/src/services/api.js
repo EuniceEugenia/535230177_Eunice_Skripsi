@@ -37,8 +37,12 @@ export const getMembers = async (params = {}) => {
     return response.data;
 };
 
-export const getMemberDetail = async (nomor) => {
-    const response = await api.get(`/members/${nomor}`);
+export const getMemberDetail = async (nomor, sheetUrl = null) => {
+    const params = { _t: Date.now() };
+    if (sheetUrl) {
+        params.sheet_url = sheetUrl;
+    }
+    const response = await api.get(`/members/${nomor}`, { params });
     return response.data;
 };
 
@@ -59,6 +63,22 @@ export const getGlobalShap = async () => {
 
 export const getStats = async () => {
     const response = await api.get('/stats');
+    return response.data;
+};
+
+export const getKunjungan = async (sheetUrl = null) => {
+    const params = { _t: Date.now() };
+    if (sheetUrl) {
+        params.sheet_url = sheetUrl;
+    }
+    const response = await api.get('/kunjungan', {
+        params,
+        headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+        }
+    });
     return response.data;
 };
 

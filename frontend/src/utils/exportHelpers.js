@@ -76,47 +76,22 @@ export const formatMemberField = (val, fallback = 'Tidak Diketahui') => {
 /**
  * Ekspor data Priority Jemaat ke format CSV
  */
-export const exportPriorityCSV = ({ activeTab, modelChoice, filtered, rankMap }) => {
+export const exportPriorityCSV = ({
+  statusFilter,
+  activeTab,
+  modelChoice = 'Random Forest',
+  filtered,
+  rankMap
+}) => {
   const { filenameTimestamp } = getWIBTimestamp();
+  const effectiveStatus = statusFilter || (activeTab === 'arsip' ? 'tidak-aktif' : 'semua');
 
   let filename = '';
   let headers = [];
   let rows = [];
 
-  if (activeTab === 'target') {
-    const modelSlug = modelChoice === 'Random Forest' ? 'RandomForest' : 'XGBoost';
-    filename = `GKB_PriorityJemaat_TargetFollowUp_${modelSlug}_${filenameTimestamp}.csv`;
-
-    headers = [
-      'Urutan',
-      'Nomor',
-      'Gender',
-      'Wilayah',
-      'Alamat',
-      'Probability Berisiko',
-      'Prediksi Risiko'
-    ];
-
-    rows = filtered.map(m => {
-      const urutan = rankMap.get(m.nomor) || '';
-      const prob = modelChoice === 'Random Forest' ? m.rf_probability : m.xgb_probability;
-      const riskClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
-      const probStr = prob != null ? `${(prob * 100).toFixed(2)}%` : 'N/A';
-
-      return [
-        urutan,
-        m.nomor,
-        formatMemberField(m.gender),
-        m.wilayah,
-        formatMemberField(m.alamat),
-        probStr,
-        riskClass
-      ];
-    });
-  } else {
-    // Tab Arsip Jemaat (Tidak Aktif)
-    filename = `GKB_PriorityJemaat_ArsipTidakAktif_${filenameTimestamp}.csv`;
-
+  if (effectiveStatus === 'tidak-aktif') {
+    filename = `GKB_PriorityJemaat_TidakAktif_${filenameTimestamp}.csv`;
     headers = [
       'Urutan',
       'Nomor',
@@ -136,6 +111,36 @@ export const exportPriorityCSV = ({ activeTab, modelChoice, filtered, rankMap })
       'Tidak Aktif',
       'Kehadiran Ibadah Umum 2025 = 0 kali'
     ]);
+  } else {
+    const statusSlug = effectiveStatus === 'berisiko' ? 'Berisiko' : (effectiveStatus === 'aman' ? 'Aman' : 'Semua');
+    filename = `GKB_PriorityJemaat_${statusSlug}_${filenameTimestamp}.csv`;
+
+    headers = [
+      'Urutan',
+      'Nomor',
+      'Gender',
+      'Wilayah',
+      'Alamat',
+      'Probability Berisiko',
+      'Prediksi Risiko'
+    ];
+
+    rows = filtered.map(m => {
+      const urutan = rankMap.get(m.nomor) || '';
+      const prob = m.rf_probability != null ? m.rf_probability : m.probability;
+      const riskClass = m.rf_class || m.risk_class;
+      const probStr = (riskClass === 'Tidak Aktif' || prob == null) ? 'N/A' : `${(prob * 100).toFixed(2)}%`;
+
+      return [
+        urutan,
+        m.nomor,
+        formatMemberField(m.gender),
+        m.wilayah,
+        formatMemberField(m.alamat),
+        probStr,
+        riskClass
+      ];
+    });
   }
 
   // Baris header yang telah disanitasi
@@ -155,8 +160,9 @@ export const exportPriorityCSV = ({ activeTab, modelChoice, filtered, rankMap })
  * Ekspor data Priority Jemaat ke format XLSX (Excel) dengan multi-sheet (Data + Metadata)
  */
 export const exportPriorityXLSX = async ({
+  statusFilter,
   activeTab,
-  modelChoice,
+  modelChoice = 'Random Forest',
   filtered,
   rankMap,
   filters = {},
@@ -164,20 +170,31 @@ export const exportPriorityXLSX = async ({
 }) => {
   const XLSX = await import('xlsx/xlsx.mjs');
   const { filenameTimestamp, displayTimestamp } = getWIBTimestamp();
+  const effectiveStatus = statusFilter || (activeTab === 'arsip' ? 'tidak-aktif' : 'semua');
 
-  const modelSlug = modelChoice === 'Random Forest' ? 'RandomForest' : 'XGBoost';
-  const filename = activeTab === 'target'
-    ? `GKB_PriorityJemaat_TargetFollowUp_${modelSlug}_${filenameTimestamp}.xlsx`
-    : `GKB_PriorityJemaat_ArsipTidakAktif_${filenameTimestamp}.xlsx`;
-
-  // 1. Data Sheet
+  let filename = '';
   let dataForSheet = [];
-  if (activeTab === 'target') {
+
+  if (effectiveStatus === 'tidak-aktif') {
+    filename = `GKB_PriorityJemaat_TidakAktif_${filenameTimestamp}.xlsx`;
+    dataForSheet = filtered.map(m => ({
+      'Urutan': rankMap.get(m.nomor) || '',
+      'Nomor': m.nomor,
+      'Gender': formatMemberField(m.gender),
+      'Wilayah': m.wilayah,
+      'Alamat': formatMemberField(m.alamat),
+      'Status': 'Tidak Aktif',
+      'Keterangan': 'Kehadiran Ibadah Umum 2025 = 0 kali'
+    }));
+  } else {
+    const statusSlug = effectiveStatus === 'berisiko' ? 'Berisiko' : (effectiveStatus === 'aman' ? 'Aman' : 'Semua');
+    filename = `GKB_PriorityJemaat_${statusSlug}_${filenameTimestamp}.xlsx`;
+
     dataForSheet = filtered.map(m => {
       const urutan = rankMap.get(m.nomor) || '';
-      const prob = modelChoice === 'Random Forest' ? m.rf_probability : m.xgb_probability;
-      const riskClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
-      const probStr = prob != null ? `${(prob * 100).toFixed(2)}%` : 'N/A';
+      const prob = m.rf_probability != null ? m.rf_probability : m.probability;
+      const riskClass = m.rf_class || m.risk_class;
+      const probStr = (riskClass === 'Tidak Aktif' || prob == null) ? 'N/A' : `${(prob * 100).toFixed(2)}%`;
 
       return {
         'Urutan': urutan,
@@ -189,32 +206,12 @@ export const exportPriorityXLSX = async ({
         'Prediksi Risiko': riskClass
       };
     });
-  } else {
-    dataForSheet = filtered.map(m => ({
-      'Urutan': rankMap.get(m.nomor) || '',
-      'Nomor': m.nomor,
-      'Gender': formatMemberField(m.gender),
-      'Wilayah': m.wilayah,
-      'Alamat': formatMemberField(m.alamat),
-      'Status': 'Tidak Aktif',
-      'Keterangan': 'Kehadiran Ibadah Umum 2025 = 0 kali'
-    }));
   }
 
   const wsData = XLSX.utils.json_to_sheet(dataForSheet);
 
   // Lebar kolom pada sheet data
-  if (activeTab === 'target') {
-    wsData['!cols'] = [
-      { wch: 8 },  // Urutan
-      { wch: 10 }, // Nomor
-      { wch: 10 }, // Gender
-      { wch: 12 }, // Wilayah
-      { wch: 38 }, // Alamat
-      { wch: 22 }, // Probability Berisiko
-      { wch: 18 }  // Prediksi Risiko
-    ];
-  } else {
+  if (effectiveStatus === 'tidak-aktif') {
     wsData['!cols'] = [
       { wch: 8 },  // Urutan
       { wch: 10 }, // Nomor
@@ -224,26 +221,41 @@ export const exportPriorityXLSX = async ({
       { wch: 15 }, // Status
       { wch: 40 }  // Keterangan
     ];
+  } else {
+    wsData['!cols'] = [
+      { wch: 8 },  // Urutan
+      { wch: 10 }, // Nomor
+      { wch: 10 }, // Gender
+      { wch: 12 }, // Wilayah
+      { wch: 38 }, // Alamat
+      { wch: 22 }, // Probability Berisiko
+      { wch: 18 }  // Prediksi Risiko
+    ];
   }
 
   // 2. Metadata Sheet
   let thresholdVal = 'N/A';
-  if (activeTab === 'target' && modelMetrics) {
-    if (modelChoice === 'Random Forest' && modelMetrics.random_forest) {
+  if (effectiveStatus !== 'tidak-aktif' && modelMetrics) {
+    if (modelMetrics.random_forest) {
       thresholdVal = String(modelMetrics.random_forest.threshold);
-    } else if (modelChoice === 'XGBoost' && modelMetrics.xgboost) {
+    } else if (modelMetrics.xgboost) {
       thresholdVal = String(modelMetrics.xgboost.threshold);
     }
   }
 
+  const categoryLabel = effectiveStatus === 'berisiko'
+    ? 'Jemaat Berisiko'
+    : (effectiveStatus === 'aman'
+      ? 'Jemaat Aman'
+      : (effectiveStatus === 'tidak-aktif' ? 'Arsip Jemaat (Tidak Aktif)' : 'Semua Jemaat'));
+
   const metadataRows = [
-    { 'Parameter': 'Nama Sistem', 'Nilai': 'GKB Attendance Risk Dashboard' },
-    { 'Parameter': 'Halaman', 'Nilai': 'Priority Jemaat' },
-    { 'Parameter': 'Kategori / Tab', 'Nilai': activeTab === 'target' ? 'Target Follow-Up (Berisiko & Aman)' : 'Arsip Jemaat (Tidak Aktif)' },
-    { 'Parameter': 'Model Prediksi', 'Nilai': activeTab === 'target' ? modelChoice : 'N/A (Aturan Komputasional: Kehadiran 2025 = 0)' },
+    { 'Parameter': 'Nama Sistem', 'Nilai': 'Dashboard Presensi Jemaat GKB' },
+    { 'Parameter': 'Halaman', 'Nilai': 'Prioritas Jemaat' },
+    { 'Parameter': 'Filter Status', 'Nilai': categoryLabel },
+    { 'Parameter': 'Model Prediksi', 'Nilai': effectiveStatus === 'tidak-aktif' ? 'N/A (Aturan Komputasional: Kehadiran 2025 = 0)' : modelChoice },
     { 'Parameter': 'Threshold Keputusan', 'Nilai': thresholdVal },
     { 'Parameter': 'Filter Wilayah', 'Nilai': filters.wilayah || 'Semua Wilayah' },
-    { 'Parameter': 'Filter Status Risiko', 'Nilai': activeTab === 'target' ? (filters.riskClass || 'Semua Status') : 'Tidak Aktif' },
     { 'Parameter': 'Filter Pencarian Nomor', 'Nilai': filters.search || 'Tidak Ada' },
     { 'Parameter': 'Total Baris Terekspor', 'Nilai': dataForSheet.length },
     { 'Parameter': 'Waktu Ekspor (WIB)', 'Nilai': displayTimestamp },

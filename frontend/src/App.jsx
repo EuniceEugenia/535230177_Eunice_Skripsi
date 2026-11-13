@@ -11,7 +11,9 @@ const Overview = lazy(() => import('./pages/Overview'));
 const PriorityJemaat = lazy(() => import('./pages/PriorityJemaat'));
 const MemberDetail = lazy(() => import('./pages/MemberDetail'));
 const ModelInfo = lazy(() => import('./pages/ModelInfo'));
+const About = lazy(() => import('./pages/About'));
 const Login = lazy(() => import('./pages/Login'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(() => {
@@ -80,6 +82,9 @@ function App() {
                 <Route path="/priority" element={<PriorityJemaat />} />
                 <Route path="/member" element={<MemberDetail />} />
                 <Route path="/models" element={<ModelInfo />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/tentang" element={<About />} />
+                <Route path="*" element={<NotFound />} />
               </Route>
             </Route>
           </Routes>

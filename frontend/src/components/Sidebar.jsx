@@ -1,18 +1,17 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, UserSquare, Info, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, UserSquare, BarChart3, GraduationCap, LogOut, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-
-import { X } from 'lucide-react';
 
 const Sidebar = ({ isOpen, setIsOpen }) => {
   const { logout } = useAuth();
   
   const navItems = [
-    { path: '/overview', label: 'Overview', icon: <LayoutDashboard size={20} /> },
-    { path: '/priority', label: 'Priority Jemaat', icon: <Users size={20} /> },
-    { path: '/member', label: 'Detail Jemaat & SHAP', icon: <UserSquare size={20} /> },
-    { path: '/models', label: 'Model Information', icon: <Info size={20} /> },
+    { path: '/overview', label: 'Ringkasan', icon: <LayoutDashboard size={20} /> },
+    { path: '/priority', label: 'Prioritas Jemaat', icon: <Users size={20} /> },
+    { path: '/member', label: 'Detail Jemaat', icon: <UserSquare size={20} /> },
+    { path: '/models', label: 'Informasi Model', icon: <BarChart3 size={20} /> },
+    { path: '/about', label: 'Tentang', icon: <GraduationCap size={20} /> },
   ];
 
   const handleNavClick = () => {
@@ -49,7 +48,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           <div className="bg-white p-2 rounded-xl mb-4">
             <img src="/logo.jpg" alt="GKB Logo" className="w-28 h-auto object-contain" />
           </div>
-          <h2 className="text-xl font-bold text-white text-center">GKB Dashboard</h2>
+          <h2 className="text-xl font-bold text-white text-center">Dasbor GKB</h2>
         </div>
         
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto w-64">

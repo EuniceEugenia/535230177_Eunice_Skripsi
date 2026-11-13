@@ -14,9 +14,9 @@ const KpiTitleWithInfo = ({ title, tooltip }) => (
     <span>{title}</span>
     <div className="group relative flex items-center justify-center p-1 -m-1">
       <Info size={16} className="text-gray-400 hover:text-primary transition-colors cursor-help" />
-      <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-72 p-3 bg-gray-900 text-white text-xs rounded-xl shadow-xl z-50 normal-case font-normal text-left leading-relaxed pointer-events-none">
+      <div className="absolute left-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-72 sm:w-80 p-3.5 bg-gray-900/95 backdrop-blur-md text-white text-xs rounded-xl shadow-2xl z-50 normal-case font-normal text-left leading-relaxed pointer-events-none border border-gray-700">
         {tooltip}
-        <div className="absolute left-1/2 -translate-x-1/2 top-full -mt-1 w-2 h-2 bg-gray-900 rotate-45"></div>
+        <div className="absolute left-3 bottom-full -mb-1 w-2 h-2 bg-gray-900 rotate-45 border-t border-l border-gray-700"></div>
       </div>
     </div>
   </div>
@@ -48,11 +48,27 @@ const WilayahTable = ({ wilayahStats }) => {
           {wilayahStats.map(([w, stats]) => (
             <React.Fragment key={w}>
               <tr className="hover:bg-gray-50/50 align-top">
-                <td className="px-6 py-4 font-bold text-gray-800 whitespace-nowrap">{w}</td>
-                <td className="px-6 py-4 text-center font-semibold text-gray-900">{stats.total}</td>
+                <td className="px-6 py-4 font-bold text-gray-800 whitespace-nowrap">
+                  {w === 'Unknown' ? 'Tidak Diketahui' : w}
+                </td>
+                <td className="px-6 py-4 text-center font-semibold text-gray-900">
+                  <Link
+                    to={`/priority?status=semua&wilayah=${encodeURIComponent(w)}`}
+                    className="hover:text-primary transition-colors font-bold underline-offset-2 hover:underline"
+                    title="Lihat semua jemaat di wilayah ini"
+                  >
+                    {stats.total}
+                  </Link>
+                </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <span className="font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">{stats.aman}</span>
+                    <Link
+                      to={`/priority?status=aman&wilayah=${encodeURIComponent(w)}`}
+                      className="font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-md transition-colors"
+                      title="Lihat daftar jemaat Aman di wilayah ini"
+                    >
+                      {stats.aman}
+                    </Link>
                     {stats.aman > 0 && (
                       <button onClick={() => toggleAman(w)} className="text-xs text-primary hover:text-secondary font-medium transition-colors">
                         {expandedAman[w] ? 'Tutup Detail' : 'Lihat ID'}
@@ -68,7 +84,13 @@ const WilayahTable = ({ wilayahStats }) => {
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <span className="font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md">{stats.berisiko}</span>
+                    <Link
+                      to={`/priority?status=berisiko&wilayah=${encodeURIComponent(w)}`}
+                      className="font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-md transition-colors"
+                      title="Lihat daftar jemaat Berisiko di wilayah ini"
+                    >
+                      {stats.berisiko}
+                    </Link>
                     {stats.berisiko > 0 && (
                       <button onClick={() => toggleBerisiko(w)} className="text-xs text-primary hover:text-secondary font-medium transition-colors">
                         {expandedBerisiko[w] ? 'Tutup Detail' : 'Lihat ID'}
@@ -84,7 +106,13 @@ const WilayahTable = ({ wilayahStats }) => {
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <span className="font-bold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-md">{stats.tidakAktif}</span>
+                    <Link
+                      to={`/priority?status=tidak-aktif&wilayah=${encodeURIComponent(w)}`}
+                      className="font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-md transition-colors"
+                      title="Lihat daftar jemaat Tidak Aktif di wilayah ini"
+                    >
+                      {stats.tidakAktif}
+                    </Link>
                     {stats.tidakAktif > 0 && (
                       <button onClick={() => toggleTidakAktif(w)} className="text-xs text-primary hover:text-secondary font-medium transition-colors">
                         {expandedTidakAktif[w] ? 'Tutup Detail' : 'Lihat ID'}
@@ -112,7 +140,7 @@ const Overview = () => {
   const [data, setData] = useState(null);
   const [modelsData, setModelsData] = useState(null);
   const [statsData, setStatsData] = useState(null);
-  const [modelChoice, setModelChoice] = useState('Random Forest');
+  const modelChoice = 'Random Forest';
   const [loading, setLoading] = useState(true);
   const [isAnakModalOpen, setIsAnakModalOpen] = useState(false);
   const [isKomisiModalOpen, setIsKomisiModalOpen] = useState(false);
@@ -219,30 +247,11 @@ const Overview = () => {
 
   return (
     <div className="max-w-6xl mx-auto font-sans">
-      {/* Header & Model Selector Row */}
+      {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-1">Dashboard Overview</h1>
-          <p className="text-gray-500 text-sm">System metrics and predictive analysis for congregational attendance patterns.</p>
-        </div>
-
-        {/* Fokus Model Analisis */}
-        <div className="flex flex-col md:items-end gap-1.5 shrink-0">
-          <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Fokus Model Analisis</span>
-          <div className="flex items-center bg-gray-100/80 p-1.5 rounded-xl border border-gray-200/60 shadow-inner">
-            <button 
-              className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${modelChoice === 'Random Forest' ? 'bg-white shadow-sm text-primary ring-1 ring-gray-200/50' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'}`}
-              onClick={() => setModelChoice('Random Forest')}
-            >
-              Random Forest
-            </button>
-            <button 
-              className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${modelChoice === 'XGBoost' ? 'bg-white shadow-sm text-primary ring-1 ring-gray-200/50' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'}`}
-              onClick={() => setModelChoice('XGBoost')}
-            >
-              XGBoost
-            </button>
-          </div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-1">Ringkasan Dasbor</h1>
+          <p className="text-gray-500 text-sm">Metrik sistem dan analisis prediktif pola presensi jemaat dewasa Gereja Kristus Bogor.</p>
         </div>
       </div>
 
@@ -257,35 +266,40 @@ const Overview = () => {
             Model dilatih menggunakan riwayat kehadiran 2024 (mulai efektif 10 Nov - 31 Des) dan 2025 (1 Jan - 31 Des).
           </div>
           <div>
-            Model diuji pada periode berjalan 2026 (1 Jan - 19 Jul).
+            Model dievaluasi pada periode berjalan 2026 (1 Jan - 19 Jul).
           </div>
         </div>
       </div>
 
+      {/* 4 Clickable KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <KpiCard 
-          title={<KpiTitleWithInfo title="Total Jemaat" tooltip="Total keseluruhan jemaat unik dewasa (Umum) yang terdaftar dan dievaluasi dalam dataset." />}
-          value={total.toLocaleString()} 
+          to="/priority?status=semua"
+          title={<KpiTitleWithInfo title="Total Jemaat" tooltip="Total keseluruhan jemaat unik dewasa (Umum) yang terdaftar dan dievaluasi dalam dataset. Klik untuk melihat seluruh daftar." />}
+          value={total.toLocaleString('id-ID')} 
           icon={<Users size={20} />} 
           badgeColor="default"
         />
         <KpiCard 
-          title={<KpiTitleWithInfo title="Berisiko" tooltip="Jemaat yang diprediksi oleh sistem memiliki probabilitas tinggi untuk mengurangi intensitas kehadiran mereka di masa depan." />}
-          value={berisikoCount.toLocaleString()} 
+          to="/priority?status=berisiko"
+          title={<KpiTitleWithInfo title="Berisiko" tooltip="Jemaat yang diprediksi oleh sistem memiliki probabilitas tinggi untuk mengurangi intensitas kehadiran mereka di masa depan. Klik untuk melihat daftar." />}
+          value={berisikoCount.toLocaleString('id-ID')} 
           icon={<AlertTriangle size={20} />} 
           badgeText={`${riskPercentage}%`}
           badgeColor="red"
         />
         <KpiCard 
-          title={<KpiTitleWithInfo title="Aman" tooltip="Jemaat yang diprediksi stabil dan akan tetap mempertahankan rutinitas kehadiran mereka di gereja." />}
-          value={amanCount.toLocaleString()} 
+          to="/priority?status=aman"
+          title={<KpiTitleWithInfo title="Aman" tooltip="Jemaat yang diprediksi stabil dan akan tetap mempertahankan rutinitas kehadiran mereka di gereja. Klik untuk melihat daftar." />}
+          value={amanCount.toLocaleString('id-ID')} 
           icon={<CheckCircle size={20} />} 
           badgeText={`${safePercentage}%`}
           badgeColor="green"
         />
         <KpiCard 
-          title={<KpiTitleWithInfo title="Tidak Aktif" tooltip="Jemaat yang sama sekali tidak pernah tercatat hadir (Kehadiran = 0) dalam Ibadah Umum sepanjang tahun 2025." />}
-          value={tidakAktifCount.toLocaleString()} 
+          to="/priority?status=tidak-aktif"
+          title={<KpiTitleWithInfo title="Tidak Aktif" tooltip="Jemaat yang sama sekali tidak pernah tercatat hadir (Kehadiran = 0) dalam Ibadah Umum sepanjang tahun 2025. Klik untuk melihat daftar." />}
+          value={tidakAktifCount.toLocaleString('id-ID')} 
           icon={<XCircle size={20} />} 
           badgeText={`${inactivePercentage}%`}
           badgeColor="default"
@@ -295,7 +309,7 @@ const Overview = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <KpiCard 
           title={<KpiTitleWithInfo title="Jemaat Pernah Ikut Komisi" tooltip="Jumlah jemaat dewasa yang tercatat pernah hadir beribadah dalam komisi (PW atau Usindah) setidaknya 1 kali." />}
-          value={statsData.jemaat_aktif_komisi.toLocaleString()} 
+          value={statsData.jemaat_aktif_komisi.toLocaleString('id-ID')} 
           icon={<Users size={20} />} 
           badgeText="PW & Usindah"
           badgeColor="default"
@@ -315,7 +329,7 @@ const Overview = () => {
               }
             />
           }  
-          value={statsData.anak_tertaut_2025.toLocaleString()} 
+          value={statsData.anak_tertaut_2025.toLocaleString('id-ID')} 
           icon={<Users size={20} />} 
           badgeText={`${statsData.anak_berhenti} Berhenti`}
           badgeColor="red"
@@ -326,8 +340,8 @@ const Overview = () => {
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
           <div className="bg-gradient-to-r from-primary to-secondary px-8 py-5">
-            <h2 className="text-xl font-bold text-white mb-1">Distribution of Risk Classifications</h2>
-            <p className="text-purple-200 text-sm">Proporsi jemaat berdasarkan probabilitas {modelChoice}</p>
+            <h2 className="text-xl font-bold text-white mb-1">Distribusi Klasifikasi Risiko</h2>
+            <p className="text-purple-200 text-sm">Proporsi jemaat berdasarkan model terpilih ({modelChoice})</p>
           </div>
           <div className="p-8 flex justify-center items-center h-[360px] w-full flex-1">
             <Plot
@@ -375,7 +389,7 @@ const Overview = () => {
                   {
                     font: { size: 30, color: '#111827', family: 'Inter, sans-serif' },
                     showarrow: false,
-                    text: `<b>${total.toLocaleString()}</b>`,
+                    text: `<b>${total.toLocaleString('id-ID')}</b>`,
                     x: 0.5,
                     y: 0.54,
                     xanchor: 'center',
@@ -384,7 +398,7 @@ const Overview = () => {
                   {
                     font: { size: 14, color: '#6B7280', family: 'Inter, sans-serif' },
                     showarrow: false,
-                    text: 'Total Records',
+                    text: 'Total Jemaat',
                     x: 0.5,
                     y: 0.44,
                     xanchor: 'center',
@@ -401,48 +415,51 @@ const Overview = () => {
 
         <div className="w-full lg:w-[420px] bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
           <div className="bg-gradient-to-r from-primary to-secondary px-8 py-5">
-            <h2 className="text-xl font-bold text-white">Model Summary</h2>
+            <h2 className="text-xl font-bold text-white">Ringkasan Model Terpilih</h2>
           </div>
           <div className="p-8 flex flex-col flex-1">
-            <div className="bg-purple-50/50 rounded-xl p-5 border border-purple-100 mb-8">
-              <p className="text-xs text-purple-600 font-bold uppercase tracking-wider mb-3">Selected Algorithm</p>
-              <div className="flex items-center space-x-4">
-                <div className="p-3 bg-white shadow-sm border border-purple-100 text-primary rounded-xl">
-                  <Network size={24} />
+            <div className="bg-purple-50/50 rounded-xl p-5 border border-purple-100 mb-6">
+              <p className="text-xs text-purple-600 font-bold uppercase tracking-wider mb-2">Algoritma Terpilih</p>
+              <div className="flex items-center space-x-3">
+                <div className="p-2.5 bg-white shadow-sm border border-purple-100 text-primary rounded-xl">
+                  <Network size={22} />
                 </div>
-                <span className="font-bold text-gray-900 text-lg">{modelChoice} Classifier</span>
+                <div>
+                  <span className="font-bold text-gray-900 text-base block">Random Forest Classifier</span>
+                  <span className="text-xs text-gray-500">Ambang Batas (Threshold): <strong>{currentModelMetrics.threshold}</strong></span>
+                </div>
               </div>
             </div>
 
-          <p className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-4">Evaluation Metrics</p>
-          <div className="space-y-4 mb-8 flex-1">
-            <div className="flex justify-between items-center text-[15px] border-b border-gray-100 pb-3">
-              <span className="text-gray-600 flex items-center">Accuracy <TooltipIcon text="Total tebakan benar dari keseluruhan total jemaat (%)." /></span>
-              <span className="font-bold text-gray-900">{(currentModelMetrics.accuracy * 100).toFixed(2)}%</span>
+            <p className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-3">Kemampuan Prediksi Model (Data Uji)</p>
+            <div className="space-y-3 mb-6 flex-1 text-sm">
+              <div className="flex justify-between items-center border-b border-gray-100 pb-2.5">
+                <span className="text-gray-600 flex items-center">Akurasi Total <TooltipIcon text="Total tebakan benar dari keseluruhan total jemaat (%)." /></span>
+                <span className="font-bold text-gray-900">{(currentModelMetrics.accuracy * 100).toFixed(2)}%</span>
+              </div>
+              <div className="flex justify-between items-center border-b border-gray-100 pb-2.5">
+                <span className="text-gray-600 flex items-center">Presisi Risiko <TooltipIcon text="Dari semua yang 'ditebak berisiko', berapa % yang aslinya memang berisiko." /></span>
+                <span className="font-bold text-gray-900">{(currentModelMetrics.precision * 100).toFixed(2)}%</span>
+              </div>
+              <div className="flex justify-between items-center border-b border-gray-100 pb-2.5">
+                <span className="text-gray-600 flex items-center">Daya Deteksi (Recall) <TooltipIcon text="Dari semua yang 'aslinya berisiko', berapa % yang berhasil tertangkap (ditebak) oleh model." /></span>
+                <span className="font-bold text-primary">{(currentModelMetrics.recall * 100).toFixed(2)}%</span>
+              </div>
+              <div className="flex justify-between items-center border-b border-gray-100 pb-2.5">
+                <span className="text-gray-600 flex items-center">Skor F1 (Keseimbangan) <TooltipIcon text="Keseimbangan nilai antara Precision dan Recall (%)." /></span>
+                <span className="font-bold text-primary">{(currentModelMetrics.f1_score * 100).toFixed(2)}%</span>
+              </div>
+              <div className="flex justify-between items-center pb-2.5">
+                <span className="text-gray-600 flex items-center">Kinerja Global (ROC AUC) <TooltipIcon text="Kinerja keseluruhan model membedakan aman vs berisiko. Mendekati 100% sangat baik." /></span>
+                <span className="font-bold text-gray-900">{(currentModelMetrics.roc_auc * 100).toFixed(2)}%</span>
+              </div>
             </div>
-            <div className="flex justify-between items-center text-[15px] border-b border-gray-100 pb-3">
-              <span className="text-gray-600 flex items-center">Precision <span className="text-xs text-gray-400 font-normal ml-1">(Berisiko)</span> <TooltipIcon text="Dari semua yang 'ditebak berisiko', berapa % yang aslinya memang berisiko." /></span>
-              <span className="font-bold text-gray-900">{(currentModelMetrics.precision * 100).toFixed(2)}%</span>
-            </div>
-            <div className="flex justify-between items-center text-[15px] border-b border-gray-100 pb-3">
-              <span className="text-gray-600 flex items-center">Recall <span className="text-xs text-gray-400 font-normal ml-1">(Berisiko)</span> <TooltipIcon text="Dari semua yang 'aslinya berisiko', berapa % yang berhasil tertangkap (ditebak) oleh model." /></span>
-              <span className="font-bold text-primary">{(currentModelMetrics.recall * 100).toFixed(2)}%</span>
-            </div>
-            <div className="flex justify-between items-center text-[15px] border-b border-gray-100 pb-3">
-              <span className="text-gray-600 flex items-center">F1-Score <TooltipIcon text="Keseimbangan nilai antara Precision dan Recall (%)." /></span>
-              <span className="font-bold text-primary">{(currentModelMetrics.f1_score * 100).toFixed(2)}%</span>
-            </div>
-            <div className="flex justify-between items-center text-[15px] pb-3">
-              <span className="text-gray-600 flex items-center">ROC AUC <TooltipIcon text="Kinerja keseluruhan model membedakan aman vs berisiko. Mendekati 100% sangat baik." /></span>
-              <span className="font-bold text-gray-900">{(currentModelMetrics.roc_auc * 100).toFixed(2)}%</span>
-            </div>
-          </div>
 
-          <Link to="/models" className="w-full py-3 px-4 bg-[#CD2179] text-white rounded-xl text-sm font-bold hover:bg-[#B01A66] hover:shadow-md transition-all text-center shadow-sm">
-            View Detailed Evaluation
-          </Link>
+            <Link to="/models" className="w-full py-3 px-4 bg-[#CD2179] text-white rounded-xl text-sm font-bold hover:bg-[#B01A66] hover:shadow-md transition-all text-center shadow-sm">
+              Pelajari Asal-usul Perhitungan & Evaluasi Model →
+            </Link>
+          </div>
         </div>
-      </div>
       </div>
 
       {/* Wilayah Section */}
@@ -536,7 +553,7 @@ const KomisiDetailModal = ({ isOpen, onClose, komisiDetails, navigate }) => {
               <thead className="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
                 <tr>
                   <th className="px-5 py-4 w-1/4">Nomor Jemaat</th>
-                  <th className="px-5 py-4 w-1/4 text-center">Gender</th>
+                  <th className="px-5 py-4 w-1/4 text-center">Jenis Kelamin</th>
                   <th className="px-5 py-4 w-1/4 text-center">Wilayah</th>
                   <th className="px-5 py-4 w-1/4 text-center">Status Keaktifan</th>
                 </tr>
@@ -622,7 +639,7 @@ const AnakDetailModal = ({ isOpen, onClose, anakDetails, navigate }) => {
               <thead className="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
                 <tr>
                   <th className="px-5 py-4 w-1/4">Pseudo-ID Anak</th>
-                  <th className="px-5 py-4 w-1/4 text-center">ID Ortu</th>
+                  <th className="px-5 py-4 w-1/4 text-center">ID Orang Tua</th>
                   <th className="px-5 py-4 w-1/4 text-center">Wilayah</th>
                   <th className="px-5 py-4 w-1/4 text-center">Status Keaktifan</th>
                 </tr>
