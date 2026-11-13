@@ -1,11 +1,12 @@
 import React from 'react';
 import { ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
 
-const SortableTh = ({ field, currentSort, currentDirection, onSort, label, className = '' }) => {
+const SortableTh = ({ field, currentSort, currentDirection, onSort, label, title, className = '' }) => {
   const isActive = currentSort === field;
   return (
     <th
       onClick={() => onSort(field)}
+      title={title}
       className={`px-6 py-4 font-semibold text-sm cursor-pointer select-none group transition-colors hover:bg-white/10 ${className}`}
       aria-sort={isActive ? (currentDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
     >

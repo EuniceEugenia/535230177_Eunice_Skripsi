@@ -12,8 +12,20 @@ import CustomSelect from '../components/CustomSelect';
 import { PriorityJemaatSkeleton } from '../components/skeleton';
 import StatusFilterTabs from '../components/StatusFilterTabs';
 import SortableTh from '../components/SortableTh';
-import { compareWilayah, getSortedWilayahOptions } from '../utils/sortHelpers';
+import { compareWilayah, compareMembers, getSortedWilayahOptions } from '../utils/sortHelpers';
 import { UI_LABELS } from '../constants/labels';
+
+const formatWIBDateTime = (date = new Date()) => {
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  }).format(date) + ' WIB';
+};
 
 const PriorityJemaat = () => {
   const [data, setData] = useState(null);
@@ -36,6 +48,7 @@ const PriorityJemaat = () => {
   const [tempSheetUrl, setTempSheetUrl] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncFeedback, setSyncFeedback] = useState(null);
+  const [lastSynced, setLastSynced] = useState(() => localStorage.getItem('gkb_kunjungan_last_synced') || '');
 
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -91,21 +104,56 @@ const PriorityJemaat = () => {
 
   const handleSort = (field) => {
     const newParams = new URLSearchParams(searchParams);
+    // Kolom 'probability' dan 'kunjungan' klik pertama paling intuitif adalah 'desc':
+    // - probability: Tertinggi dahulu
+    // - kunjungan: Sudah Dikunjungi dahulu
+    const defaultInitialDir = (field === 'probability' || field === 'kunjungan') ? 'desc' : 'asc';
+    const oppositeDir = defaultInitialDir === 'asc' ? 'desc' : 'asc';
+
     if (sortField === field) {
-      // Toggle direction or reset
-      if (sortDir === 'asc') {
-        newParams.set('dir', 'desc');
+      if (sortDir === defaultInitialDir) {
+        // Klik ke-2: balik arah pengurutan
+        newParams.set('dir', oppositeDir);
       } else {
-        // Reset to default
+        // Klik ke-3: reset ke default urutan peringkat prioritas
         newParams.delete('sort');
         newParams.delete('dir');
       }
     } else {
+      // Klik ke-1 pada kolom baru: gunakan arah default intuitif
       newParams.set('sort', field);
-      newParams.set('dir', field === 'probability' ? 'desc' : 'asc');
+      newParams.set('dir', defaultInitialDir);
     }
     newParams.set('page', '1');
     setSearchParams(newParams);
+  };
+
+  const getSortTitle = (field, label) => {
+    if (sortField !== field) {
+      if (field === 'kunjungan') return 'Klik untuk mengurutkan (Sudah Dikunjungi dahulu)';
+      if (field === 'status') return 'Klik untuk mengurutkan (Berisiko dahulu)';
+      if (field === 'probability') return 'Klik untuk mengurutkan (Probabilitas Tertinggi dahulu)';
+      if (field === 'nomor') return 'Klik untuk mengurutkan nomor ID jemaat (Kecil ke Besar)';
+      if (field === 'wilayah') return 'Klik untuk mengurutkan kode wilayah (1-10)';
+      return `Klik untuk mengurutkan ${label}`;
+    }
+    // Sedang aktif
+    if (field === 'kunjungan') {
+      return sortDir === 'desc'
+        ? 'Urutan aktif: Sudah Dikunjungi dahulu. Klik untuk mengubah ke Belum Dikunjungi dahulu.'
+        : 'Urutan aktif: Belum Dikunjungi dahulu. Klik untuk mereset urutan.';
+    }
+    if (field === 'status') {
+      return sortDir === 'asc'
+        ? 'Urutan aktif: Berisiko dahulu. Klik untuk mengubah ke Aman dahulu.'
+        : 'Urutan aktif: Aman dahulu. Klik untuk mereset urutan.';
+    }
+    if (field === 'probability') {
+      return sortDir === 'desc'
+        ? 'Urutan aktif: Probabilitas Tertinggi dahulu. Klik untuk Terendah dahulu.'
+        : 'Urutan aktif: Probabilitas Terendah dahulu. Klik untuk mereset urutan.';
+    }
+    return `Urutan aktif: ${sortDir === 'asc' ? 'Kecil ke Besar (Naik)' : 'Besar ke Kecil (Turun)'}. Klik untuk beralih atau reset.`;
   };
 
   /**
@@ -132,6 +180,10 @@ const PriorityJemaat = () => {
             };
             setKunjunganData(resultData);
             localStorage.setItem('gkb_kunjungan_cache', JSON.stringify(resultData));
+
+            const nowStr = formatWIBDateTime();
+            setLastSynced(nowStr);
+            localStorage.setItem('gkb_kunjungan_last_synced', nowStr);
             
             // Beritahu backend secara asinkron sebagai pelengkap
             getKunjungan(targetUrl).catch(() => null);
@@ -147,6 +199,10 @@ const PriorityJemaat = () => {
       if (res && res.connected) {
         setKunjunganData(res);
         localStorage.setItem('gkb_kunjungan_cache', JSON.stringify(res));
+
+        const nowStr = formatWIBDateTime();
+        setLastSynced(nowStr);
+        localStorage.setItem('gkb_kunjungan_last_synced', nowStr);
         return res;
       }
       return res;
@@ -234,7 +290,9 @@ const PriorityJemaat = () => {
     } else {
       localStorage.removeItem('gkb_kunjungan_sheet_url');
       localStorage.removeItem('gkb_kunjungan_cache');
+      localStorage.removeItem('gkb_kunjungan_last_synced');
       setSheetUrl('');
+      setLastSynced('');
       await refreshKunjungan(null);
       setSyncFeedback({
         type: 'info',
@@ -354,38 +412,16 @@ const PriorityJemaat = () => {
 
     // Apply sorting
     const sorted = [...result];
-    const dirFactor = sortDir === 'desc' ? -1 : 1;
-
-    sorted.sort((a, b) => {
-      if (sortField === 'urutan') {
-        const rA = rankMap.get(a.nomor) || 0;
-        const rB = rankMap.get(b.nomor) || 0;
-        return (rA - rB) * dirFactor;
-      }
-      if (sortField === 'nomor') {
-        return (parseInt(a.nomor, 10) - parseInt(b.nomor, 10)) * dirFactor;
-      }
-      if (sortField === 'wilayah') {
-        return compareWilayah(a.wilayah, b.wilayah) * dirFactor;
-      }
-      if (sortField === 'probability') {
-        const pA = a.rf_class === 'Tidak Aktif' ? -1 : (a.rf_probability ?? -1);
-        const pB = b.rf_class === 'Tidak Aktif' ? -1 : (b.rf_probability ?? -1);
-        return (pA - pB) * dirFactor;
-      }
-      if (sortField === 'status') {
-        const weights = { 'Berisiko': 1, 'Aman': 2, 'Tidak Aktif': 3 };
-        const wA = weights[a.rf_class] || 99;
-        const wB = weights[b.rf_class] || 99;
-        return (wA - wB) * dirFactor;
-      }
-      if (sortField === 'kunjungan') {
-        const vA = visitsMap[a.nomor]?.visited ? 1 : 0;
-        const vB = visitsMap[b.nomor]?.visited ? 1 : 0;
-        return (vA - vB) * dirFactor;
-      }
-      return 0;
-    });
+    sorted.sort((a, b) =>
+      compareMembers({
+        a,
+        b,
+        field: sortField,
+        direction: sortDir,
+        rankMap,
+        visitsMap
+      })
+    );
 
     return sorted;
   }, [data, currentStatus, search, wilayah, kunjunganFilter, sortField, sortDir, rankMap, visitsMap]);
@@ -501,7 +537,7 @@ const PriorityJemaat = () => {
 
       {/* TPW Pastoral Visit Action Banner & Google Sheets Integration Card */}
       <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-white border border-emerald-200 rounded-xl p-5 mb-6 shadow-sm">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Sisi Kiri: Informasi & Progres Kunjungan */}
           <div className="lg:col-span-7">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -518,6 +554,15 @@ const PriorityJemaat = () => {
                   Data File Lokal
                 </span>
               )}
+              {lastSynced && (
+                <span 
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white text-gray-700 border border-emerald-200/90 shadow-2xs shrink-0 whitespace-nowrap"
+                  title="Waktu sinkronisasi data terakhir dari Google Sheets"
+                >
+                  <Clock size={12} className="text-emerald-600 shrink-0" />
+                  <span>Terakhir Sinkron: <strong className="text-gray-900 font-semibold">{lastSynced}</strong></span>
+                </span>
+              )}
             </div>
 
             <h3 className="text-xl font-bold text-gray-900 tracking-tight">
@@ -530,7 +575,7 @@ const PriorityJemaat = () => {
 
             <div className="w-full max-w-md bg-gray-200 rounded-full h-2.5 mt-2.5 overflow-hidden">
               <div 
-                className="bg-emerald-600 h-2.5 rounded-full transition-all duration-500 ease-out" 
+                className="bg-gradient-to-r from-emerald-600 to-teal-600 h-2.5 rounded-full transition-all duration-500 ease-out" 
                 style={{ width: `${tpwStats.percent}%` }}
               ></div>
             </div>
@@ -549,55 +594,73 @@ const PriorityJemaat = () => {
             </div>
           </div>
 
-          {/* Sisi Kanan: Action Buttons Toolbar */}
-          <div className="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-2.5 shrink-0">
+          {/* Sisi Kanan: Action Buttons Toolbar Simetris (2-Row Balanced Grid) */}
+          <div className="lg:col-span-5 flex flex-col gap-2.5 w-full">
             {sheetUrl ? (
               <>
-                <a
-                  href={sheetUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm rounded-lg shadow-sm transition-all whitespace-nowrap"
-                  title="Buka lembar kerja Google Sheets di tab baru"
-                >
-                  <ExternalLink size={15} className="shrink-0" />
-                  <span>Buka Google Sheets TPW</span>
-                </a>
-                <button
-                  onClick={handleManualSync}
-                  disabled={isSyncing}
-                  className="w-[130px] min-w-[130px] px-3 py-2 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 font-semibold text-xs sm:text-sm rounded-lg shadow-sm transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap disabled:opacity-60"
-                  title="Tarik pembaruan data terbaru dari Google Sheets"
-                >
-                  <RefreshCw size={14} className={`shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
-                  <span>{isSyncing ? 'Menyinkronkan...' : 'Sinkronkan'}</span>
-                </button>
-                <button
-                  onClick={handleOpenModal}
-                  className="p-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg shadow-sm transition-all shrink-0"
-                  title="Pengaturan tautan Google Sheets"
-                >
-                  <Settings size={16} />
-                </button>
+                {/* Baris 1: Aksi Utama Google Sheets & Pengaturan */}
+                <div className="flex items-center gap-2 w-full">
+                  <a
+                    href={sheetUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all whitespace-nowrap"
+                    title="Buka lembar kerja Google Sheets di tab baru"
+                  >
+                    <ExternalLink size={15} className="shrink-0" />
+                    <span>Buka Google Sheets TPW</span>
+                  </a>
+                  <button
+                    onClick={handleOpenModal}
+                    className="p-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-xl shadow-sm transition-all shrink-0 hover:border-gray-400"
+                    title="Pengaturan tautan Google Sheets"
+                  >
+                    <Settings size={17} />
+                  </button>
+                </div>
+
+                {/* Baris 2: Sinkronisasi Realtime & Unduh Template Resmi */}
+                <div className="flex items-center gap-2 w-full">
+                  <button
+                    onClick={handleManualSync}
+                    disabled={isSyncing}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition-all whitespace-nowrap disabled:opacity-60"
+                    title="Tarik pembaruan data terbaru dari Google Sheets"
+                  >
+                    <RefreshCw size={14} className={`shrink-0 ${isSyncing ? 'animate-spin' : ''}`} />
+                    <span>{isSyncing ? 'Menyinkronkan...' : 'Sinkronkan'}</span>
+                  </button>
+                  <a
+                    href="/sheets/Template_Kunjungan_TPW.xlsx"
+                    download="Template_Kunjungan_TPW.xlsx"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium text-xs sm:text-sm rounded-xl shadow-sm transition-all whitespace-nowrap hover:border-gray-400"
+                    title="Unduh berkas template Excel resmi (935 data jemaat, dropdown otomatis, format tanggal)"
+                  >
+                    <Download size={14} className="shrink-0" />
+                    <span>Unduh Template (.xlsx)</span>
+                  </a>
+                </div>
               </>
             ) : (
-              <button
-                onClick={handleOpenModal}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm rounded-lg shadow-sm hover:shadow transition-all whitespace-nowrap"
-              >
-                <Link2 size={16} />
-                <span>Hubungkan Google Sheets</span>
-              </button>
+              <div className="flex flex-col gap-2 w-full">
+                <button
+                  onClick={handleOpenModal}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm hover:shadow transition-all whitespace-nowrap"
+                >
+                  <Link2 size={16} />
+                  <span>Hubungkan Google Sheets</span>
+                </button>
+                <a
+                  href="/sheets/Template_Kunjungan_TPW.xlsx"
+                  download="Template_Kunjungan_TPW.xlsx"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium text-xs sm:text-sm rounded-xl shadow-sm transition-all whitespace-nowrap text-center"
+                  title="Unduh berkas template Excel resmi (935 data jemaat, dropdown otomatis, format tanggal)"
+                >
+                  <Download size={14} className="shrink-0" />
+                  <span>Unduh Template (.xlsx)</span>
+                </a>
+              </div>
             )}
-            <a
-              href="/sheets/Template_Kunjungan_TPW.xlsx"
-              download="Template_Kunjungan_TPW.xlsx"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium text-xs sm:text-sm rounded-lg shadow-sm transition-all whitespace-nowrap"
-              title="Unduh berkas template Excel resmi (935 data jemaat, dropdown otomatis, format tanggal)"
-            >
-              <Download size={15} className="shrink-0" />
-              <span>Unduh Template (.xlsx)</span>
-            </a>
           </div>
         </div>
       </div>
@@ -670,6 +733,7 @@ const PriorityJemaat = () => {
                   currentDirection={sortDir}
                   onSort={handleSort}
                   label={UI_LABELS.COL_RANK}
+                  title={getSortTitle('urutan', UI_LABELS.COL_RANK)}
                 />
                 <SortableTh
                   field="nomor"
@@ -677,6 +741,7 @@ const PriorityJemaat = () => {
                   currentDirection={sortDir}
                   onSort={handleSort}
                   label={UI_LABELS.COL_NUMBER}
+                  title={getSortTitle('nomor', UI_LABELS.COL_NUMBER)}
                 />
                 <SortableTh
                   field="wilayah"
@@ -684,6 +749,7 @@ const PriorityJemaat = () => {
                   currentDirection={sortDir}
                   onSort={handleSort}
                   label={UI_LABELS.COL_REGION}
+                  title={getSortTitle('wilayah', UI_LABELS.COL_REGION)}
                 />
                 <SortableTh
                   field="probability"
@@ -691,6 +757,7 @@ const PriorityJemaat = () => {
                   currentDirection={sortDir}
                   onSort={handleSort}
                   label={UI_LABELS.COL_PROBABILITY}
+                  title={getSortTitle('probability', UI_LABELS.COL_PROBABILITY)}
                 />
                 <SortableTh
                   field="status"
@@ -698,6 +765,7 @@ const PriorityJemaat = () => {
                   currentDirection={sortDir}
                   onSort={handleSort}
                   label={UI_LABELS.COL_STATUS}
+                  title={getSortTitle('status', UI_LABELS.COL_STATUS)}
                 />
                 <SortableTh
                   field="kunjungan"
@@ -705,6 +773,7 @@ const PriorityJemaat = () => {
                   currentDirection={sortDir}
                   onSort={handleSort}
                   label="Status Kunjungan TPW"
+                  title={getSortTitle('kunjungan', 'Status Kunjungan TPW')}
                 />
               </tr>
             </thead>
