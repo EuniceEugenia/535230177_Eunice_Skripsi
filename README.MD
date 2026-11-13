@@ -55,13 +55,15 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 │       ├── 12_export_dashboard_metrics.py        # Ekspor model dan metrics untuk frontend
 │       ├── 13_audit_scaling_and_robustness.py    # Audit scale-invariance & multi-seed robustness
 │       ├── 14_generate_figures.py                # Visualisasi grafik resolusi tinggi (300 DPI)
-│       └── 15_ueq_analysis.py                    # Analisis evaluasi pengguna (UEQ) & grafik benchmark
+│       ├── 15_ueq_analysis.py                    # Analisis evaluasi pengguna (UEQ) & grafik benchmark
+│       └── generate_visit_template.py            # Pembuatan template lembar kerja TPW (Excel/CSV)
 │
 ├── 📂 outputs/
 │   ├── 📂 models/                       # Model terlatih (.pkl) & preprocessor
 │   ├── 📂 modeling/                     # Hasil evaluasi, metrik, & confusion matrix
 │   ├── 📂 audit/                        # Laporan audit integritas data & pipeline
-│   ├── 📂 dashboard/                    # Hasil komputasi SHAP untuk visualisasi
+│   ├── 📂 dashboard/                    # Hasil komputasi SHAP & dataset dasbor
+│   ├── 📂 sheets/                       # Template & sinkronisasi tindak lanjut TPW (Google Sheets)
 │   └── 📂 ueq/                          # Hasil analisis kuesioner UEQ teranonimisasi
 │
 ├── 📂 report/                           # Dokumen analisis teknis & evaluasi skripsi
@@ -299,8 +301,9 @@ pytest backend
 
 |                         |                          |
 | ----------------------- | ------------------------ |
-| **Nama**          | Eunice Eugenia Karta     |
-| **NPM**           | 535230177                |
-| **Program Studi** | Teknik Informatika       |
-| **Universitas**   | Universitas Tarumanagara |
-| **Tahun**         | 2026                     |
+| **Nama**          | Eunice Eugenia Karta            |
+| **NPM**           | 535230177                       |
+| **Program Studi** | Teknik Informatika              |
+| **Universitas**   | Universitas Tarumanagara        |
+| **Dosen Pembimbing** | Lely Hiryanto, ST., M.Sc., PhD. |
+| **Tahun Akademik**   | 2026/2027                       |
