@@ -23,7 +23,7 @@ os.makedirs(out_dir, exist_ok=True)
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
 import sys
 sys.path.append(os.path.dirname(__file__))
-from feature_engineering import generate_enhanced_features
+from feature_engineering import generate_enhanced_features, generate_monthly_attendance_matrix
 df = generate_enhanced_features(df)
 
 FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
@@ -61,7 +61,52 @@ df_dash['RF_Pred'] = rf_pred
 df_dash['XGB_Prob'] = xgb_prob
 df_dash['XGB_Pred'] = xgb_pred
 
+# Append monthly attendance (2024 Nov-Dec, 2025 Jan-Dec, 2026 Jan-Jul)
+df_monthly = generate_monthly_attendance_matrix(df_dash['Nomor'].tolist())
+for col in df_monthly.columns:
+    df_dash[col] = df_monthly[col].values
+
 df_dash.to_csv(f'{out_dir}/dashboard_data.csv', index=False)
+
+# Export clean Indonesian feature labels for dashboard
+feature_labels = {}
+for feat in feature_names:
+    clean = feat
+    if clean.startswith("numerical__"):
+        clean = clean[len("numerical__"):]
+    elif clean.startswith("categorical__"):
+        clean = clean[len("categorical__"):]
+    
+    if clean.startswith("Gender_"):
+        label = f"Jenis Kelamin: {clean.split('_')[1]}"
+    elif clean.startswith("Wilayah_"):
+        w = clean.split('_')[1]
+        w_label = "Luar Kota" if w == "LK" else ("Tidak Diketahui" if w == "Unknown" else f"Wilayah {w}")
+        label = f"Domisili: {w_label}"
+    elif clean == "Total_Hadir_2024":
+        label = "Total Hadir 2024 (10 Nov - 31 Des)"
+    elif clean == "Total_Hadir_2025":
+        label = "Total Hadir 2025 (Setahun Penuh)"
+    elif clean == "Active_Months_2025":
+        label = "Jumlah Bulan Aktif 2025"
+    elif clean == "Variability_2025":
+        label = "Variabilitas Presensi 2025"
+    elif clean == "Trend_H2_H1_2025":
+        label = "Tren Semester 2 vs 1 (2025)"
+    elif clean == "Rasio_Hari_Raya":
+        label = "Rasio Hadir Hari Raya"
+    elif clean == "Total_Hadir_Komisi_2025":
+        label = "Kehadiran Komisi (PW/Usindah)"
+    elif clean == "Jumlah_Anak_Aktif_2025":
+        label = "Jumlah Anak Aktif 2025"
+    elif clean == "Anak_Berhenti":
+        label = "Anak Berhenti Hadir"
+    else:
+        label = clean.replace("_", " ")
+    feature_labels[feat] = label
+
+with open(f'{out_dir}/feature_labels.json', 'w', encoding='utf-8') as f:
+    json.dump(feature_labels, f, indent=2, ensure_ascii=False)
 
 # 4. SHAP EXPLAINERS
 # Initialize explainers

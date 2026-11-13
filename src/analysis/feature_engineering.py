@@ -208,6 +208,62 @@ def generate_enhanced_features(df_jemaat, file_2025='dataset/standardized/umum_2
     
     return df_enh
 
+def generate_monthly_attendance_matrix(
+    nomor_list,
+    file_2024='dataset/standardized/umum_2024.xlsx',
+    file_2025='dataset/standardized/umum_2025.xlsx',
+    file_2026='dataset/standardized/umum_2026.xlsx'
+):
+    """
+    Computes monthly Sunday attendance for each member across:
+    - 2024: Nov - Dec (effective window 10 Nov - 31 Dec 2024, 8 Sundays)
+    - 2025: Jan - Dec (full year 2025, 52 Sundays)
+    - 2026: Jan - Jul (observation cutoff window 1 Jan - 19 Jul 2026, 29 Sundays)
+    Returns a DataFrame indexed by Nomor with 21 monthly columns.
+    """
+    # 2024
+    df_2024 = pd.read_excel(file_2024)
+    cols_24, _ = get_sunday_columns(df_2024, 2024)
+    att_24 = build_attendance_matrix(df_2024, cols_24, nomor_list).reindex(nomor_list).fillna(0)
+    keep_24 = [c for c in att_24.columns if date(2024, 11, 10) <= datetime.strptime(c, '%Y-%m-%d').date() <= date(2024, 12, 31)]
+    att_24 = att_24[keep_24]
+
+    # 2025
+    df_2025 = pd.read_excel(file_2025)
+    cols_25, _ = get_sunday_columns(df_2025, 2025)
+    att_25 = build_attendance_matrix(df_2025, cols_25, nomor_list).reindex(nomor_list).fillna(0)
+
+    # 2026
+    df_2026 = pd.read_excel(file_2026)
+    cols_26, _ = get_sunday_columns(df_2026, 2026)
+    att_26 = build_attendance_matrix(df_2026, cols_26, nomor_list).reindex(nomor_list).fillna(0)
+    keep_26 = [c for c in att_26.columns if date(2026, 1, 1) <= datetime.strptime(c, '%Y-%m-%d').date() <= date(2026, 7, 19)]
+    att_26 = att_26[keep_26]
+
+    monthly_data = {}
+    for c in att_24.columns:
+        m = datetime.strptime(c, '%Y-%m-%d').month
+        key = f'M_2024_{m:02d}'
+        monthly_data[key] = monthly_data.get(key, pd.Series(0, index=nomor_list)) + att_24[c]
+
+    for c in att_25.columns:
+        m = datetime.strptime(c, '%Y-%m-%d').month
+        key = f'M_2025_{m:02d}'
+        monthly_data[key] = monthly_data.get(key, pd.Series(0, index=nomor_list)) + att_25[c]
+
+    for c in att_26.columns:
+        m = datetime.strptime(c, '%Y-%m-%d').month
+        key = f'M_2026_{m:02d}'
+        monthly_data[key] = monthly_data.get(key, pd.Series(0, index=nomor_list)) + att_26[c]
+
+    expected_keys = (
+        ['M_2024_11', 'M_2024_12'] +
+        [f'M_2025_{m:02d}' for m in range(1, 13)] +
+        [f'M_2026_{m:02d}' for m in range(1, 8)]
+    )
+    res_df = pd.DataFrame({k: monthly_data.get(k, pd.Series(0, index=nomor_list)) for k in expected_keys}, index=nomor_list)
+    return res_df
+
 # -------------------------------------------------------------
 # STANDARDIZED PIPELINE CONSTANTS (DRY Principle)
 # -------------------------------------------------------------

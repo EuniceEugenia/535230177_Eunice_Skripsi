@@ -14,6 +14,7 @@ All figures exported at >= 300 DPI.
 import json
 import os
 import sys
+import shutil
 import joblib
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -28,7 +29,14 @@ from shap_utils import get_rf_explainer, get_xgb_explainer, build_explanation
 
 plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
 FIG_DIR = 'figures'
+FRONTEND_FIG_DIR = os.path.join('frontend', 'public', 'figures')
 os.makedirs(FIG_DIR, exist_ok=True)
+os.makedirs(FRONTEND_FIG_DIR, exist_ok=True)
+
+def save_and_sync(fig_path):
+    dst = os.path.join(FRONTEND_FIG_DIR, os.path.basename(fig_path))
+    shutil.copy2(fig_path, dst)
+    print(f"[OK] Saved {fig_path} & synced to {dst}")
 
 # 1. LOAD DATA & FROZEN MODELS
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
@@ -58,6 +66,35 @@ thresh_xgb = thresholds['XGB']
 X_train_proc = preprocessor.transform(X_train)
 X_test_proc = preprocessor.transform(X_test)
 feature_names = preprocessor.get_feature_names_out()
+
+def get_clean_feature_names(raw_names):
+    mapping = {
+        "Total_Hadir_2024": "Total Hadir 2024",
+        "Total_Hadir_2025": "Total Hadir 2025",
+        "Active_Months_2025": "Bulan Aktif 2025",
+        "Variability_2025": "Variabilitas Kehadiran 2025",
+        "Trend_H2_H1_2025": "Tren Hadir H2 vs H1",
+        "Rasio_Hari_Raya": "Rasio Hadir Hari Raya",
+        "Total_Hadir_Komisi_2025": "Hadir Komisi (PW/Usindah)",
+        "Jumlah_Anak_Aktif_2025": "Jumlah Anak Aktif (SM)",
+        "Anak_Berhenti": "Anak Berhenti Sekolah Minggu",
+    }
+    cleaned = []
+    for f in raw_names:
+        core = f.replace("numerical__", "").replace("categorical__", "")
+        if core in mapping:
+            cleaned.append(mapping[core])
+        elif core.startswith("Wilayah_"):
+            w = core.split("Wilayah_")[1]
+            cleaned.append(f"Wilayah: {'Luar Kota' if w == 'LK' else ('Tidak Diketahui' if w == 'Unknown' else w)}")
+        elif core.startswith("Gender_"):
+            g = core.split("Gender_")[1]
+            cleaned.append(f"Jenis Kelamin: {g}")
+        else:
+            cleaned.append(core.replace("_", " "))
+    return cleaned
+
+clean_feature_names = get_clean_feature_names(feature_names)
 
 # Test Predictions
 rf_prob_test = rf.predict_proba(X_test_proc)[:, 1]
@@ -95,7 +132,7 @@ plt.tight_layout()
 cm_path = os.path.join(FIG_DIR, 'confusion_matrix_comparison.png')
 plt.savefig(cm_path, dpi=300, bbox_inches='tight')
 plt.close()
-print(f"[OK] Saved {cm_path}")
+save_and_sync(cm_path)
 
 # ==============================================================================
 # FIGURE 2: ROC AUC Comparison
@@ -123,7 +160,7 @@ plt.tight_layout()
 roc_path = os.path.join(FIG_DIR, 'roc_auc_comparison.png')
 plt.savefig(roc_path, dpi=300, bbox_inches='tight')
 plt.close()
-print(f"[OK] Saved {roc_path}")
+save_and_sync(roc_path)
 
 # ==============================================================================
 # GLOBAL SHAP (RF & XGB)
@@ -143,41 +180,41 @@ shap_xgb_pos = exp_xgb.shap_values(X_train_proc)
 
 # RF Bar & Beeswarm
 plt.figure(figsize=(10, 6), dpi=300)
-shap.summary_plot(shap_rf_pos, X_train_proc, feature_names=feature_names, plot_type="bar", show=False)
+shap.summary_plot(shap_rf_pos, X_train_proc, feature_names=clean_feature_names, plot_type="bar", show=False)
 plt.title("Tingkat Kepentingan Fitur Global SHAP - Random Forest", fontsize=13, weight='bold')
 plt.tight_layout()
 rf_bar_path = os.path.join(FIG_DIR, 'shap_rf_bar.png')
 plt.savefig(rf_bar_path, dpi=300, bbox_inches='tight')
 plt.close()
-print(f"[OK] Saved {rf_bar_path}")
+save_and_sync(rf_bar_path)
 
 plt.figure(figsize=(10, 6), dpi=300)
-shap.summary_plot(shap_rf_pos, X_train_proc, feature_names=feature_names, show=False)
+shap.summary_plot(shap_rf_pos, X_train_proc, feature_names=clean_feature_names, show=False)
 plt.title("Distribusi Efek Fitur SHAP (Beeswarm) - Random Forest", fontsize=13, weight='bold')
 plt.tight_layout()
 rf_bee_path = os.path.join(FIG_DIR, 'shap_rf_beeswarm.png')
 plt.savefig(rf_bee_path, dpi=300, bbox_inches='tight')
 plt.close()
-print(f"[OK] Saved {rf_bee_path}")
+save_and_sync(rf_bee_path)
 
 # XGB Bar & Beeswarm
 plt.figure(figsize=(10, 6), dpi=300)
-shap.summary_plot(shap_xgb_pos, X_train_proc, feature_names=feature_names, plot_type="bar", show=False)
+shap.summary_plot(shap_xgb_pos, X_train_proc, feature_names=clean_feature_names, plot_type="bar", show=False)
 plt.title("Tingkat Kepentingan Fitur Global SHAP - XGBoost", fontsize=13, weight='bold')
 plt.tight_layout()
 xgb_bar_path = os.path.join(FIG_DIR, 'shap_xgb_bar.png')
 plt.savefig(xgb_bar_path, dpi=300, bbox_inches='tight')
 plt.close()
-print(f"[OK] Saved {xgb_bar_path}")
+save_and_sync(xgb_bar_path)
 
 plt.figure(figsize=(10, 6), dpi=300)
-shap.summary_plot(shap_xgb_pos, X_train_proc, feature_names=feature_names, show=False)
+shap.summary_plot(shap_xgb_pos, X_train_proc, feature_names=clean_feature_names, show=False)
 plt.title("Distribusi Efek Fitur SHAP (Beeswarm) - XGBoost", fontsize=13, weight='bold')
 plt.tight_layout()
 xgb_bee_path = os.path.join(FIG_DIR, 'shap_xgb_beeswarm.png')
 plt.savefig(xgb_bee_path, dpi=300, bbox_inches='tight')
 plt.close()
-print(f"[OK] Saved {xgb_bee_path}")
+save_and_sync(xgb_bee_path)
 
 # ==============================================================================
 # LOCAL SHAP WATERFALL PLOTS (RF & XGB)
@@ -196,7 +233,7 @@ shap_test_xgb = exp_xgb.shap_values(X_test_proc)
 
 for idx, label_key, desc in samples:
     # RF Waterfall
-    expl_rf = build_explanation('RF', shap_test_rf_pos[idx], exp_rf, X_test_proc[idx], feature_names)
+    expl_rf = build_explanation('RF', shap_test_rf_pos[idx], exp_rf, X_test_proc[idx], clean_feature_names)
     plt.figure(figsize=(9, 6), dpi=300)
     shap.plots.waterfall(expl_rf, max_display=10, show=False)
     plt.title(f"SHAP Waterfall - Random Forest\n{desc} (Prob = {rf_prob_test[idx]:.3f})", fontsize=12, weight='bold')
@@ -204,10 +241,10 @@ for idx, label_key, desc in samples:
     out_rf_wf = os.path.join(FIG_DIR, f'shap_rf_waterfall_{label_key}.png')
     plt.savefig(out_rf_wf, dpi=300, bbox_inches='tight')
     plt.close()
-    print(f"[OK] Saved {out_rf_wf}")
+    save_and_sync(out_rf_wf)
 
     # XGB Waterfall
-    expl_xgb = build_explanation('XGB', shap_test_xgb[idx], exp_xgb, X_test_proc[idx], feature_names)
+    expl_xgb = build_explanation('XGB', shap_test_xgb[idx], exp_xgb, X_test_proc[idx], clean_feature_names)
     plt.figure(figsize=(9, 6), dpi=300)
     shap.plots.waterfall(expl_xgb, max_display=10, show=False)
     plt.title(f"SHAP Waterfall - XGBoost\n{desc} (Prob = {xgb_prob_test[idx]:.3f})", fontsize=12, weight='bold')
@@ -215,6 +252,6 @@ for idx, label_key, desc in samples:
     out_xgb_wf = os.path.join(FIG_DIR, f'shap_xgb_waterfall_{label_key}.png')
     plt.savefig(out_xgb_wf, dpi=300, bbox_inches='tight')
     plt.close()
-    print(f"[OK] Saved {out_xgb_wf}")
+    save_and_sync(out_xgb_wf)
 
 print("\n=== ALL FIGURES SUCCESSFULLY GENERATED IN figures/ ===")

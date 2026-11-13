@@ -49,6 +49,14 @@ with open(f'{model_dir}/final_thresholds.json', 'r') as f:
 metrics_data = {
     "generated_at": datetime.now().isoformat(),
     "test_set_size": len(y_test),
+    "selected_model": "random_forest",
+    "selection_rationale": {
+        "primary_metric": "F1-Score (0.6061 vs 0.6019)",
+        "metrics_won": "6 dari 7 metrik evaluasi test set diungguli Random Forest (Accuracy, Precision, F1-Score, Specificity, ROC-AUC, FPR)",
+        "stability": "Standar deviasi F1-score lintas 5 random seed lebih rendah dan konsisten (RF SD 0.0051 vs XGB SD 0.0086)",
+        "recall_comparison": "Random Forest mendeteksi 30 dari 36 jemaat berisiko (Recall 83.33%), sedangkan XGBoost mendeteksi 31 dari 36 (Recall 86.11%), selisih hanya 1 jemaat.",
+        "conclusion_id": "Random Forest ditetapkan sebagai model terpilih untuk operasional dasbor karena performa F1-Score yang lebih tinggi dan generalisasi yang lebih stabil tanpa overfitting ekstrem."
+    },
     "models": {}
 }
 
