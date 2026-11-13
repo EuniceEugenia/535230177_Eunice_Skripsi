@@ -8,6 +8,10 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/index.py"
+    },
+    {
+      "source": "/((?!api/|assets/|figures/|images/|sheets/).*)",
+      "destination": "/index.html"
     }
   ]
 }

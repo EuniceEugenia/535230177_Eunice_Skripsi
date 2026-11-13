@@ -85,6 +85,14 @@ def verify_backend_instance(label: str, module):
         assert abs(rf_prob - float(row["RF_Prob"])) < 1e-4
         assert abs(xgb_prob - float(row["XGB_Prob"])) < 1e-4
 
+        # Verify monthly attendance payload
+        assert "monthly_attendance" in data
+        timeline = data["monthly_attendance"]["timeline"]
+        assert len(timeline) == 21, f"Expected 21 months timeline, got {len(timeline)}"
+        assert timeline[0]["label"] == "Nov 2024"
+        assert timeline[-1]["label"] == "Jul 2026"
+        assert "kunjungan" in data
+
         shap_response = client.get(f"/api/members/{gid}/shap")
         assert shap_response.status_code == 200
         shap_data = shap_response.json()
@@ -121,6 +129,9 @@ def verify_backend_instance(label: str, module):
     assert client.get("/api/stats").status_code == 200
     assert client.get("/api/models").status_code == 200
     assert client.get("/api/shap/global").status_code == 200
+    kunjungan_res = client.get("/api/kunjungan")
+    assert kunjungan_res.status_code == 200
+    assert "visits" in kunjungan_res.json()
 
     print(f"[{label}] [PASS] All checks verified (Gender & Alamat populated for all 935 members).")
     return members_data

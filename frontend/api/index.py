@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Depends, Request, Response
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import pandas as pd
@@ -39,6 +40,7 @@ SHAP_RF_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "shap_values_rf.pk
 SHAP_XGB_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "shap_values_xgb.pkl")
 FEATURE_NAMES_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "feature_names.pkl")
 MODEL_METRICS_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "model_metrics.json")
+LOCAL_KUNJUNGAN_PATH = os.path.join(BASE_DIR, "outputs", "sheets", "kunjungan_tpw.csv")
 
 # Auth Configuration
 ADMIN_EMAIL = os.getenv("DASHBOARD_ADMIN_EMAIL", "admin@gkb-dashboard.local")
@@ -231,8 +233,196 @@ def get_members(
         })
     return {"members": results, "total": len(results)}
 
+def resolve_sheet_csv_url(raw_url: str):
+    """
+    Mengonversi berbagai bentuk tautan Google Sheets (view/edit link)
+    menjadi tautan ekspor CSV.
+    Mengembalikan tuple (gviz_url, export_url, view_url).
+    """
+    if not raw_url or not str(raw_url).strip():
+        return None, None, None
+    raw_url = str(raw_url).strip()
+    
+    import re
+    match = re.search(r"/spreadsheets/d/([a-zA-Z0-9-_]+)", raw_url)
+    if match:
+        sheet_id = match.group(1)
+        gid_match = re.search(r"[#&?]gid=([0-9]+)", raw_url)
+        gid = gid_match.group(1) if gid_match else "0"
+        gviz_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&gid={gid}"
+        export_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
+        view_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit"
+        return gviz_url, export_url, view_url
+        
+    if "export?format=csv" in raw_url or "gviz/tq" in raw_url or raw_url.endswith(".csv"):
+        return raw_url, raw_url, raw_url
+        
+    return raw_url, raw_url, raw_url
+
+def fetch_kunjungan_data(sheet_url: str = None):
+    """
+    Mengambil data kunjungan TPW baik dari Google Sheets (jika URL terdefinisi)
+    maupun fallback dari file CSV lokal.
+    """
+    csv_text = None
+    source = "none"
+    effective_url = sheet_url or os.getenv("KUNJUNGAN_SHEET_VIEW_URL") or os.getenv("KUNJUNGAN_SHEET_CSV_URL")
+    gviz_url, export_url, sheet_view_url = resolve_sheet_csv_url(effective_url)
+    fetch_error = None
+    
+    if gviz_url:
+        import urllib.request
+        import ssl
+        
+        # Buat context SSL unverified agar tidak terhalang certificate policy Windows
+        ssl_ctx = ssl.create_default_context()
+        ssl_ctx.check_hostname = False
+        ssl_ctx.verify_mode = ssl.CERT_NONE
+        
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Accept": "text/csv,text/plain,*/*",
+            "Accept-Language": "en-US,en;q=0.9,id;q=0.8"
+        }
+        
+        # Coba endpoint gviz/tq terlebih dahulu (Google Visualization API paling ramah CSV)
+        for target_endpoint in [gviz_url, export_url]:
+            if not target_endpoint:
+                continue
+            try:
+                req = urllib.request.Request(target_endpoint, headers=headers)
+                with urllib.request.urlopen(req, timeout=5, context=ssl_ctx) as resp:
+                    raw_content = resp.read().decode("utf-8")
+                    # Pastikan respons bukan halaman login HTML
+                    if raw_content and not raw_content.strip().startswith(("<!DOCTYPE", "<html")):
+                        csv_text = raw_content
+                        source = "google_sheets"
+                        fetch_error = None
+                        break
+                    else:
+                        fetch_error = "Akses Google Sheets memerlukan login. Pastikan hak akses disetel 'Siapa saja yang memiliki link dapat melihat/mengedit'."
+            except Exception as e:
+                fetch_error = str(e)
+            
+    if csv_text is None and os.path.exists(LOCAL_KUNJUNGAN_PATH):
+        try:
+            with open(LOCAL_KUNJUNGAN_PATH, "r", encoding="utf-8") as f:
+                csv_text = f.read()
+                source = "local_file"
+        except Exception:
+            pass
+            
+    if not csv_text:
+        return {
+            "connected": False,
+            "source": "none",
+            "sheet_view_url": sheet_view_url or effective_url,
+            "error": fetch_error or "Tidak ada data kunjungan yang tersedia.",
+            "visits": {},
+            "total_recorded": 0,
+            "total_visited": 0
+        }
+        
+    import io
+    try:
+        sheet_df = pd.read_csv(io.StringIO(csv_text))
+        # Bersihkan nama kolom dari spasi, newline (\r, \n), dan karakter khusus
+        sheet_df.columns = [
+            str(c).strip().lower().replace("\r", "").replace("\n", "").replace(" ", "_").replace("-", "_") 
+            for c in sheet_df.columns
+        ]
+        
+        # Cari nama kolom secara fleksibel
+        nomor_col = next((c for c in sheet_df.columns if "nomor" in c or c == "id"), None)
+        status_col = next((c for c in sheet_df.columns if ("status" in c and "prioritas" not in c) or "kunjungan" in c), None)
+        tgl_col = next((c for c in sheet_df.columns if "tanggal" in c or "tgl" in c or "date" in c), None)
+        petugas_col = next((c for c in sheet_df.columns if "petugas" in c or "tpw" in c or "oleh" in c), None)
+        catatan_col = next((c for c in sheet_df.columns if "catatan" in c or "note" in c or "pastoral" in c), None)
+        
+        if not nomor_col:
+            return {
+                "connected": False,
+                "source": "error",
+                "error": "Kolom 'Nomor' jemaat tidak ditemukan pada spreadsheet.",
+                "sheet_view_url": sheet_view_url or effective_url,
+                "visits": {},
+                "total_recorded": 0,
+                "total_visited": 0
+            }
+            
+        visits = {}
+        for _, r in sheet_df.iterrows():
+            nomor_val = str(r.get(nomor_col, "")).strip()
+            if not nomor_val or nomor_val.lower() == "nan":
+                continue
+            if nomor_val.endswith(".0"):
+                nomor_val = nomor_val[:-2]
+                
+            status_raw = str(r.get(status_col, "")).strip().lower() if status_col else ""
+            is_visited = (
+                "sudah" in status_raw or 
+                status_raw in ["ya", "yes", "done", "selesai", "1", "true"]
+            )
+            
+            tgl_raw = str(r.get(tgl_col, "")).strip() if tgl_col else ""
+            tgl = tgl_raw if tgl_raw and tgl_raw.lower() != "nan" else None
+            
+            petugas_raw = str(r.get(petugas_col, "")).strip() if petugas_col else ""
+            petugas = petugas_raw if petugas_raw and petugas_raw.lower() != "nan" else None
+            
+            catatan_raw = str(r.get(catatan_col, "")).strip() if catatan_col else ""
+            catatan = catatan_raw if catatan_raw and catatan_raw.lower() != "nan" else None
+            
+            visits[nomor_val] = {
+                "visited": is_visited,
+                "status_label": "Sudah Dikunjungi" if is_visited else "Belum Dikunjungi",
+                "tanggal": tgl,
+                "petugas": petugas,
+                "catatan": catatan
+            }
+            
+        total_visited = sum(1 for v in visits.values() if v["visited"])
+        return {
+            "connected": True,
+            "source": source,
+            "sheet_view_url": sheet_view_url or effective_url,
+            "error": fetch_error,
+            "visits": visits,
+            "total_recorded": len(visits),
+            "total_visited": total_visited
+        }
+    except Exception as e:
+        return {
+            "connected": False,
+            "source": "error",
+            "error": str(e),
+            "sheet_view_url": sheet_view_url or effective_url,
+            "visits": {},
+            "total_recorded": 0,
+            "total_visited": 0
+        }
+
+@app.get("/api/kunjungan")
+def get_kunjungan(sheet_url: str = None, user: str = Depends(require_auth)):
+    return fetch_kunjungan_data(sheet_url=sheet_url)
+
+@app.get("/api/kunjungan/template")
+def download_kunjungan_template(user: str = Depends(require_auth)):
+    for p in [
+        os.path.join(BASE_DIR, "outputs", "sheets", "Template_Kunjungan_TPW.xlsx"),
+        os.path.join(BASE_DIR, "public", "sheets", "Template_Kunjungan_TPW.xlsx"),
+        os.path.join(BASE_DIR, "frontend", "public", "sheets", "Template_Kunjungan_TPW.xlsx"),
+    ]:
+        if os.path.exists(p):
+            return FileResponse(
+                p,
+                media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                filename="Template_Kunjungan_TPW.xlsx"
+            )
+    raise HTTPException(status_code=404, detail="Template file not found")
+
 @app.get("/api/members/{nomor}")
-def get_member_detail(nomor: str, user: str = Depends(require_auth)):
+def get_member_detail(nomor: str, sheet_url: str = None, user: str = Depends(require_auth)):
     df = DATA['df']
     jemaat = df[df['Nomor_str'] == nomor]
     if jemaat.empty:
@@ -240,11 +430,73 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
     
     row = jemaat.iloc[0]
     
+    MONTH_NAMES_ID = {
+        1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "Mei", 6: "Jun",
+        7: "Jul", 8: "Agu", 9: "Sep", 10: "Okt", 11: "Nov", 12: "Des"
+    }
+    
+    timeline = []
+    # 2024 (Nov - Des: 8 Minggu)
+    for m in [11, 12]:
+        col = f"M_2024_{m:02d}"
+        val = int(row.get(col, 0)) if pd.notna(row.get(col)) else 0
+        timeline.append({
+            "key": f"2024-{m:02d}",
+            "year": 2024,
+            "month": m,
+            "label": f"{MONTH_NAMES_ID[m]} 2024",
+            "count": val,
+            "period": "fitur"
+        })
+    # 2025 (Jan - Des: 52 Minggu)
+    for m in range(1, 13):
+        col = f"M_2025_{m:02d}"
+        val = int(row.get(col, 0)) if pd.notna(row.get(col)) else 0
+        timeline.append({
+            "key": f"2025-{m:02d}",
+            "year": 2025,
+            "month": m,
+            "label": f"{MONTH_NAMES_ID[m]} 2025",
+            "count": val,
+            "period": "fitur"
+        })
+    # 2026 (Jan - 19 Jul: 29 Minggu)
+    for m in range(1, 8):
+        col = f"M_2026_{m:02d}"
+        val = int(row.get(col, 0)) if pd.notna(row.get(col)) else 0
+        timeline.append({
+            "key": f"2026-{m:02d}",
+            "year": 2026,
+            "month": m,
+            "label": f"{MONTH_NAMES_ID[m]} 2026",
+            "count": val,
+            "period": "observasi"
+        })
+        
+    total_fitur = float(row.get("Total_Hadir_2024", 0)) + float(row.get("Total_Hadir_2025", 0))
+    total_observasi_2026 = sum(item["count"] for item in timeline if item["year"] == 2026)
+    
+    monthly_attendance = {
+        "timeline": timeline,
+        "total_fitur": total_fitur,
+        "total_observasi_2026": total_observasi_2026
+    }
+    
+    kunjungan_data = fetch_kunjungan_data(sheet_url=sheet_url)
+    kunjungan_info = kunjungan_data.get("visits", {}).get(nomor, {
+        "visited": False,
+        "status_label": "Belum Dikunjungi",
+        "tanggal": None,
+        "petugas": None,
+        "catatan": None
+    })
+    
     return {
         "nomor": row["Nomor_str"],
         "gender": clean_text_field(row.get("Gender")),
         "wilayah": row["Wilayah"],
         "alamat": clean_text_field(row.get("Alamat")),
+        "selected_model": "random_forest",
         "features": {
             "Total_Hadir_2024": safe_float(row["Total_Hadir_2024"]),
             "Total_Hadir_2025": safe_float(row["Total_Hadir_2025"]),
@@ -268,7 +520,9 @@ def get_member_detail(nomor: str, user: str = Depends(require_auth)):
                 "class": row["XGB_Risk_Label"],
                 "threshold": DATA['metrics']['models']['xgboost']['threshold']
             }
-        }
+        },
+        "monthly_attendance": monthly_attendance,
+        "kunjungan": kunjungan_info
     }
 
 @app.get("/api/members/{nomor}/shap")
