@@ -59,17 +59,21 @@ def generate_template():
     df["RF_Risk_Label"] = df["RF_Prob"].apply(lambda x: "Berisiko" if x >= rf_thresh else "Aman")
     df.loc[df["Total_Hadir_2025"] == 0, "RF_Risk_Label"] = "Tidak Aktif"
 
-    # 2. Urutan 100% IDENTIK dengan Frontend PriorityJemaat (Authoritative Rank):
-    # - Anggota aktif (Berisiko & Aman) diurutkan berdasarkan RF_Prob descending
-    #   (mengikuti urutan default sort_values /api/members: 3855, 1057, 4395, ...)
-    # - Anggota Tidak Aktif (Total_Hadir_2025 == 0) diurutkan berdasarkan Nomor integer ascending (105, 121, 176, ...)
-    df_sorted = df.sort_values(by="RF_Prob", ascending=False)
-    active = df_sorted[df_sorted["RF_Risk_Label"] != "Tidak Aktif"]
-    inactive = df_sorted[df_sorted["RF_Risk_Label"] == "Tidak Aktif"].copy()
-    inactive["_nomor_num"] = inactive["Nomor"].astype(int)
-    inactive = inactive.sort_values(by="_nomor_num", ascending=True).drop(columns=["_nomor_num"])
-
-    authoritative_df = pd.concat([active, inactive]).reset_index(drop=True)
+    # 2. Urutan 100% IDENTIK dengan Authoritative Rank:
+    # Mempertahankan urutan Peringkat dari kunjungan_tpw.csv secara deterministik jika sudah ada
+    kunjungan_csv = os.path.join("outputs", "sheets", "kunjungan_tpw.csv")
+    if os.path.exists(kunjungan_csv):
+        df_ranks = pd.read_csv(kunjungan_csv, usecols=["Nomor", "Peringkat"])
+        rank_map = dict(zip(df_ranks["Nomor"].astype(str), df_ranks["Peringkat"].astype(int)))
+        df["_rank"] = df["Nomor"].astype(str).map(rank_map).fillna(9999).astype(int)
+        authoritative_df = df.sort_values(by="_rank", ascending=True).drop(columns=["_rank"]).reset_index(drop=True)
+    else:
+        df_sorted = df.sort_values(by="RF_Prob", ascending=False)
+        active = df_sorted[df_sorted["RF_Risk_Label"] != "Tidak Aktif"]
+        inactive = df_sorted[df_sorted["RF_Risk_Label"] == "Tidak Aktif"].copy()
+        inactive["_nomor_num"] = inactive["Nomor"].astype(int)
+        inactive = inactive.sort_values(by="_nomor_num", ascending=True).drop(columns=["_nomor_num"])
+        authoritative_df = pd.concat([active, inactive]).reset_index(drop=True)
 
     # Siapkan template DataFrame
     template_df = pd.DataFrame()

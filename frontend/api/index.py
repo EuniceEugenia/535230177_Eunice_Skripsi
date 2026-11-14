@@ -93,6 +93,28 @@ def load_data():
 
     df['Nomor_str'] = df['Nomor'].astype(str)
     
+    # Authoritative ranking mapping (1..935) from kunjungan_tpw.csv
+    rank_map = {}
+    kunjungan_paths = [
+        LOCAL_KUNJUNGAN_PATH,
+        os.path.join(BASE_DIR, "public", "sheets", "kunjungan_tpw.csv"),
+        os.path.join(os.path.dirname(BASE_DIR), "outputs", "sheets", "kunjungan_tpw.csv"),
+        os.path.join(BASE_DIR, "outputs", "sheets", "kunjungan_tpw.csv"),
+    ]
+    for kp in kunjungan_paths:
+        if os.path.exists(kp):
+            try:
+                df_ranks = pd.read_csv(kp, usecols=["Nomor", "Peringkat"])
+                rank_map = dict(zip(df_ranks["Nomor"].astype(str), df_ranks["Peringkat"].astype(int)))
+                break
+            except Exception:
+                pass
+
+    if rank_map:
+        df["Peringkat"] = df["Nomor_str"].map(rank_map).fillna(9999).astype(int)
+    else:
+        df["Peringkat"] = range(1, len(df) + 1)
+
     DATA['df'] = df
     
     DATA['shap_rf'] = joblib.load(SHAP_RF_PATH)
@@ -217,12 +239,16 @@ def get_members(
     if search:
         df = df[df['Nomor_str'].str.contains(search)]
         
-    df = df.sort_values(by=sort_by, ascending=False)
+    if sort_by == "RF_Prob":
+        df = df.sort_values(by="Peringkat", ascending=True)
+    else:
+        df = df.sort_values(by=sort_by, ascending=False)
     
     results = []
     for _, row in df.iterrows():
         results.append({
             "nomor": row["Nomor_str"],
+            "ranking": int(row["Peringkat"]) if pd.notna(row.get("Peringkat")) else 9999,
             "gender": clean_text_field(row.get("Gender")),
             "wilayah": row["Wilayah"],
             "alamat": clean_text_field(row.get("Alamat")),

@@ -108,9 +108,16 @@ def verify_backend_instance(label: str, module):
     )
     members_data = members_res.json()["members"]
     assert len(members_data) == 935, f"[{label}] Expected 935 members, got {len(members_data)}"
+    assert [m["nomor"] for m in members_data[:5]] == ["3855", "1057", "4395", "4257", "2042"], (
+        f"[{label}] Authoritative top 5 members mismatch: {[m['nomor'] for m in members_data[:5]]}"
+    )
+    assert [m["ranking"] for m in members_data[:5]] == [1, 2, 3, 4, 5], (
+        f"[{label}] Authoritative top 5 rankings mismatch: {[m['ranking'] for m in members_data[:5]]}"
+    )
 
     inactive_ids = set(df_dash[df_dash["Total_Hadir_2025"] == 0]["Nomor_str"].tolist())
     for m in members_data:
+        assert "ranking" in m and isinstance(m["ranking"], int), f"[{label}] Missing/invalid ranking for {m['nomor']}"
         assert m["gender"] in ("Pria", "Wanita"), f"[{label}] Invalid gender for {m['nomor']}: {m.get('gender')}"
         assert m.get("alamat") != "Tidak Diketahui" and len(str(m.get("alamat", "")).strip()) > 0, (
             f"[{label}] Missing alamat for {m['nomor']}"
@@ -142,7 +149,7 @@ def verify_api_parity(local_members, vercel_members):
     assert len(local_members) == len(vercel_members) == 935
     for ml, mv in zip(local_members, vercel_members):
         assert ml.keys() == mv.keys(), f"Schema mismatch: {ml.keys()} vs {mv.keys()}"
-        for field in ("nomor", "gender", "wilayah", "alamat", "rf_class", "xgb_class"):
+        for field in ("nomor", "ranking", "gender", "wilayah", "alamat", "rf_class", "xgb_class"):
             assert ml[field] == mv[field], f"Field '{field}' mismatch for {ml['nomor']}: {ml[field]} vs {mv[field]}"
         assert math.isclose(ml["rf_probability"], mv["rf_probability"], rel_tol=1e-9)
         assert math.isclose(ml["xgb_probability"], mv["xgb_probability"], rel_tol=1e-9)

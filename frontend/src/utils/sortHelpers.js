@@ -44,16 +44,16 @@ export const compareMembers = ({
 
   // Tie-breaker sekunder deterministik: urutkan berdasarkan Peringkat Prioritas (1..935), lalu Nomor
   const tieBreak = () => {
-    const rankA = rankMap?.get(a.nomor) ?? 99999;
-    const rankB = rankMap?.get(b.nomor) ?? 99999;
+    const rankA = a.ranking ?? rankMap?.get(a.nomor) ?? 99999;
+    const rankB = b.ranking ?? rankMap?.get(b.nomor) ?? 99999;
     if (rankA !== rankB) return rankA - rankB;
     return parseInt(a.nomor, 10) - parseInt(b.nomor, 10);
   };
 
   switch (field) {
     case 'urutan': {
-      const rA = rankMap?.get(a.nomor) ?? 99999;
-      const rB = rankMap?.get(b.nomor) ?? 99999;
+      const rA = a.ranking ?? rankMap?.get(a.nomor) ?? 99999;
+      const rB = b.ranking ?? rankMap?.get(b.nomor) ?? 99999;
       if (rA !== rB) return (rA - rB) * dirFactor;
       return tieBreak();
     }

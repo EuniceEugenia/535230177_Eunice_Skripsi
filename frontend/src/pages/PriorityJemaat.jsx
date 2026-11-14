@@ -333,26 +333,17 @@ const PriorityJemaat = () => {
     let berisiko = 0;
     let aman = 0;
     let tidakAktif = 0;
+    const map = new Map();
 
-    data.members.forEach((m) => {
+    // Peringkat otoritatif (1..935) dari backend yang 100% selaras dengan Template Google Sheets
+    data.members.forEach((m, idx) => {
       const cls = m.rf_class;
       if (cls === 'Berisiko') berisiko++;
       else if (cls === 'Aman') aman++;
       else if (cls === 'Tidak Aktif') tidakAktif++;
-    });
 
-    // Authoritative ranking: active members sorted by probability descending,
-    // followed by inactive members sorted by nomor ascending.
-    const activeMembers = data.members.filter((m) => m.rf_class !== 'Tidak Aktif');
-    const inactiveMembers = data.members.filter((m) => m.rf_class === 'Tidak Aktif');
-
-    activeMembers.sort((a, b) => (b.rf_probability ?? 0) - (a.rf_probability ?? 0));
-    inactiveMembers.sort((a, b) => parseInt(a.nomor, 10) - parseInt(b.nomor, 10));
-
-    const globalOrdered = [...activeMembers, ...inactiveMembers];
-    const map = new Map();
-    globalOrdered.forEach((m, idx) => {
-      map.set(m.nomor, idx + 1);
+      const rank = m.ranking ?? (idx + 1);
+      map.set(m.nomor, rank);
     });
 
     return {
