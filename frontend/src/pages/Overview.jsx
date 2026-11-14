@@ -9,14 +9,22 @@ import { OverviewSkeleton } from '../components/skeleton';
 import { Users, AlertTriangle, CheckCircle, Network, X, Info, XCircle, Database } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
-const KpiTitleWithInfo = ({ title, tooltip }) => (
+const KpiTitleWithInfo = ({ title, tooltip, align = 'left' }) => (
   <div className="flex items-center gap-1.5">
     <span>{title}</span>
-    <div className="group relative flex items-center justify-center p-1 -m-1">
+    <div className="group/info relative inline-flex items-center justify-center p-1 -m-1">
       <Info size={16} className="text-gray-400 hover:text-primary transition-colors cursor-help" />
-      <div className="absolute left-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-72 sm:w-80 p-3.5 bg-gray-900/95 backdrop-blur-md text-white text-xs rounded-xl shadow-2xl z-50 normal-case font-normal text-left leading-relaxed pointer-events-none border border-gray-700">
+      <div 
+        className={`absolute top-full mt-2 opacity-0 invisible group-hover/info:opacity-100 group-hover/info:visible transition-all duration-200 w-72 sm:w-80 p-3.5 bg-gray-900/95 backdrop-blur-md text-white text-xs rounded-xl shadow-2xl z-50 normal-case font-normal text-left leading-relaxed pointer-events-none border border-gray-700 ${
+          align === 'right' ? 'right-0 sm:-right-4' : 'left-0 sm:-left-2'
+        }`}
+      >
         {tooltip}
-        <div className="absolute left-3 bottom-full -mb-1 w-2 h-2 bg-gray-900 rotate-45 border-t border-l border-gray-700"></div>
+        <div 
+          className={`absolute bottom-full -mb-1 w-2 h-2 bg-gray-900 rotate-45 border-t border-l border-gray-700 ${
+            align === 'right' ? 'right-3 sm:right-5' : 'left-3 sm:left-4'
+          }`}
+        />
       </div>
     </div>
   </div>
@@ -290,7 +298,7 @@ const Overview = () => {
         />
         <KpiCard 
           to="/priority?status=aman"
-          title={<KpiTitleWithInfo title="Aman" tooltip="Jemaat yang diprediksi stabil dan akan tetap mempertahankan rutinitas kehadiran mereka di gereja. Klik untuk melihat daftar." />}
+          title={<KpiTitleWithInfo title="Aman" tooltip="Jemaat yang diprediksi stabil dan akan tetap mempertahankan rutinitas kehadiran mereka di gereja. Klik untuk melihat daftar." align="right" />}
           value={amanCount.toLocaleString('id-ID')} 
           icon={<CheckCircle size={20} />} 
           badgeText={`${safePercentage}%`}
@@ -298,7 +306,7 @@ const Overview = () => {
         />
         <KpiCard 
           to="/priority?status=tidak-aktif"
-          title={<KpiTitleWithInfo title="Tidak Aktif" tooltip="Jemaat yang sama sekali tidak pernah tercatat hadir (Kehadiran = 0) dalam Ibadah Umum sepanjang tahun 2025. Klik untuk melihat daftar." />}
+          title={<KpiTitleWithInfo title="Tidak Aktif" tooltip="Jemaat yang sama sekali tidak pernah tercatat hadir (Kehadiran = 0) dalam Ibadah Umum sepanjang tahun 2025. Klik untuk melihat daftar." align="right" />}
           value={tidakAktifCount.toLocaleString('id-ID')} 
           icon={<XCircle size={20} />} 
           badgeText={`${inactivePercentage}%`}
@@ -327,6 +335,7 @@ const Overview = () => {
                   </div>
                 </>
               }
+              align="right"
             />
           }  
           value={statsData.anak_tertaut_2025.toLocaleString('id-ID')} 

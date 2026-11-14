@@ -9,7 +9,7 @@ const KpiCard = ({ title, value, icon, badgeText, badgeColor, onClick, to }) => 
   };
 
   const isInteractive = Boolean(onClick || to);
-  const commonClasses = `bg-card border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between relative group ${
+  const commonClasses = `bg-card border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between relative group hover:z-30 focus-within:z-30 ${
     isInteractive ? 'cursor-pointer hover:border-primary hover:shadow-md hover:-translate-y-0.5 transition-all' : ''
   }`;
 
@@ -24,7 +24,7 @@ const KpiCard = ({ title, value, icon, badgeText, badgeColor, onClick, to }) => 
         ></div>
       </div>
 
-      <div className="flex justify-between items-start mb-4 relative z-10">
+      <div className="flex justify-between items-start mb-4 relative z-20">
         <h3 className="text-gray-800 text-base font-bold uppercase tracking-wider max-w-[80%] leading-snug">{title}</h3>
         {icon && (
           <div
@@ -55,7 +55,7 @@ const KpiCard = ({ title, value, icon, badgeText, badgeColor, onClick, to }) => 
 
   if (to) {
     return (
-      <Link to={to} className={commonClasses} title={`Lihat daftar jemaat`}>
+      <Link to={to} className={commonClasses} aria-label="Lihat daftar jemaat">
         {content}
       </Link>
     );

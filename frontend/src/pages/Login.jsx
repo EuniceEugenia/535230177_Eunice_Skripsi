@@ -31,7 +31,7 @@ const Login = () => {
       return false;
     }
     if (!password) {
-      setError('Password wajib diisi.');
+      setError('Kata sandi wajib diisi.');
       return false;
     }
     return true;
@@ -49,7 +49,7 @@ const Login = () => {
       navigate('/');
     } catch (err) {
       if (err.response && err.response.status === 401) {
-        setError('Email atau password salah.');
+        setError('Email atau kata sandi salah.');
       } else {
         setError('Terjadi kesalahan saat menghubungi server. Silakan coba lagi.');
       }
@@ -66,10 +66,10 @@ const Login = () => {
         <div className="flex flex-col items-center mb-8">
           <img src="/logo.jpg" alt="GKB Logo" className="w-16 h-auto object-contain mb-4" />
           <h1 className="text-2xl font-medium bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent text-center leading-tight mb-2">
-            GKB Attendance Risk<br />Dashboard
+            Dasbor Risiko Presensi<br />Gereja Kristus Bogor
           </h1>
           <p className="text-sm text-gray-500 text-center">
-            Secure access for institutional management.
+            Akses aman untuk pengelolaan dan pelayanan pastoral gereja.
           </p>
         </div>
 
@@ -78,13 +78,13 @@ const Login = () => {
           {/* Email */}
           <div>
             <label className="block text-xs font-bold text-gray-600 tracking-wider mb-2" htmlFor="email">
-              EMAIL OR USERNAME
+              EMAIL ATAU NAMA PENGGUNA
             </label>
             <input
               id="email"
               type="email"
               className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary text-gray-800 bg-white"
-              placeholder="Enter your email or username..."
+              placeholder="Masukkan email atau nama pengguna..."
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -97,10 +97,10 @@ const Login = () => {
           <div>
             <div className="flex justify-between items-center mb-2">
               <label className="block text-xs font-bold text-gray-600 tracking-wider" htmlFor="password">
-                PASSWORD
+                KATA SANDI
               </label>
               <a href="#" className="text-xs font-bold text-secondary hover:underline" tabIndex="-1" onClick={(e) => { e.preventDefault(); setIsForgotModalOpen(true); }}>
-                Forgot?
+                Lupa Kata Sandi?
               </a>
             </div>
             <div className="relative">
@@ -119,7 +119,7 @@ const Login = () => {
                 type="button"
                 className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
@@ -140,10 +140,10 @@ const Login = () => {
             className="w-full bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white font-medium py-3 px-4 rounded-full transition-opacity flex justify-center items-center mt-2 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {loading ? (
-              'Memproses...'
+              'Memverifikasi...'
             ) : (
               <>
-                Sign In <LogIn size={18} className="ml-2" />
+                Masuk ke Dasbor <LogIn size={18} className="ml-2" />
               </>
             )}
           </button>
@@ -152,8 +152,8 @@ const Login = () => {
 
       {/* Footer */}
       <div className="mt-8 text-center text-xs text-gray-500 space-y-1">
-        <p>© 2026 Gereja Kristus Bogor. All rights reserved.</p>
-        <p>Internal Use Only.</p>
+        <p>© 2026 Gereja Kristus Bogor. Hak cipta dilindungi.</p>
+        <p>Khusus Penggunaan Internal Majelis & Pelayan TPW.</p>
       </div>
 
       {/* Forgot Password Modal */}
@@ -164,15 +164,15 @@ const Login = () => {
               <div className="w-12 h-12 bg-purple-50 text-primary rounded-full flex items-center justify-center mb-4 border border-purple-100">
                 <Info size={24} />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Password Reset</h3>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Atur Ulang Kata Sandi</h3>
               <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                For security reasons, password resets are handled manually. Please contact the church administration or the IT division to reset your dashboard access.
+                Demi alasan keamanan data jemaat, pengaturan ulang kata sandi dilakukan secara manual. Silakan hubungi Sekretariat Gereja Kristus Bogor atau Tim Administrator IT untuk memperbarui akses akun dasbor Anda.
               </p>
               <button
                 onClick={() => setIsForgotModalOpen(false)}
                 className="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-lg transition-colors"
               >
-                Got it
+                Mengerti
               </button>
             </div>
           </div>
