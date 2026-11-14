@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Sidebar from './components/Sidebar';
+import PdfViewerModal from './components/PdfViewerModal';
 import { PageSkeleton } from './components/skeleton';
 
 import { Menu } from 'lucide-react';
@@ -16,6 +17,7 @@ const Login = lazy(() => import('./pages/Login'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const DashboardLayout = () => {
+  const [isPdfModalOpen, setIsPdfModalOpen] = React.useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(() => {
     if (typeof window !== 'undefined') {
       return window.innerWidth >= 1024;
@@ -37,7 +39,11 @@ const DashboardLayout = () => {
 
   return (
     <div className="flex h-screen w-full bg-bg overflow-hidden">
-      <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+      <Sidebar 
+        isOpen={isSidebarOpen} 
+        setIsOpen={setIsSidebarOpen} 
+        onOpenPdfModal={() => setIsPdfModalOpen(true)}
+      />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Topbar for burger */}
         <header className="h-16 bg-white border-b border-gray-200 flex items-center px-4 shrink-0 shadow-sm z-10">
@@ -52,7 +58,7 @@ const DashboardLayout = () => {
         <main id="main-scroll-container" className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8 flex flex-col">
           <div className="flex-1">
             <Suspense fallback={<PageSkeleton />}>
-              <Outlet />
+              <Outlet context={{ openPdfModal: () => setIsPdfModalOpen(true) }} />
             </Suspense>
           </div>
           <p className="mt-8 px-1 text-xs leading-relaxed text-gray-400 text-center">
@@ -63,6 +69,12 @@ const DashboardLayout = () => {
           </p>
         </main>
       </div>
+
+      {/* PDF Viewer Modal */}
+      <PdfViewerModal 
+        isOpen={isPdfModalOpen} 
+        onClose={() => setIsPdfModalOpen(false)} 
+      />
     </div>
   );
 };

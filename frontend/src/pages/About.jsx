@@ -1,11 +1,13 @@
 import React from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { 
   GraduationCap, User, BookOpen, Building2, ShieldCheck, 
-  Cpu, Award, Sparkles, HeartHandshake, CheckCircle2, 
-  ExternalLink, FileText, Code2, Database, Layers
+  Cpu, Sparkles, CheckCircle2, 
+  Code2, Database, Layers, Eye, Download
 } from 'lucide-react';
 
 const About = () => {
+  const { openPdfModal } = useOutletContext() || {};
   return (
     <div className="max-w-6xl mx-auto pb-12 font-sans space-y-8">
       {/* Header Banner */}
@@ -227,6 +229,47 @@ const About = () => {
           </div>
           <div className="text-purple-700 font-semibold bg-purple-50 px-3 py-1 rounded-md border border-purple-100">
             F1-Score Terpilih: 0.6061 (Random Forest)
+          </div>
+        </div>
+      </div>
+
+      {/* Buku Panduan Pengguna (User Manual Book) */}
+      <div className="bg-gradient-to-br from-purple-50 via-white to-pink-50 rounded-2xl p-6 sm:p-8 border border-purple-200 shadow-sm relative overflow-hidden">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-start gap-4">
+            <div className="p-3 bg-primary text-white rounded-2xl shadow-md shadow-purple-500/20 shrink-0">
+              <BookOpen size={28} />
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200 mb-2">
+                <span>Dokumentasi Resmi Sistem &bull; Format A4</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+                Buku Panduan Pengguna (User Manual Book)
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-2xl leading-relaxed">
+                Panduan komprehensif 24 halaman berformat cetak A4 yang menguraikan alur masuk sistem, operasional setiap modul, interpretasi Explainable AI (SHAP), dan tata kelola sinkronisasi Google Sheets TPW Pastoral Care.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              onClick={() => openPdfModal && openPdfModal()}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-purple-800 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-md shadow-purple-600/20 active:scale-95"
+            >
+              <Eye size={16} />
+              <span>Lihat Panduan (PDF)</span>
+            </button>
+
+            <a
+              href="/docs/User_Manual_GKB_Attendance_Risk_Dashboard.pdf"
+              download="User_Manual_GKB_Attendance_Risk_Dashboard.pdf"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm active:scale-95"
+            >
+              <Download size={16} />
+              <span>Unduh Panduan (.pdf)</span>
+            </a>
           </div>
         </div>
       </div>

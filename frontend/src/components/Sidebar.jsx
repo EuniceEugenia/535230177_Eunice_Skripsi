@@ -1,9 +1,9 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, UserSquare, BarChart3, GraduationCap, LogOut, X } from 'lucide-react';
+import { LayoutDashboard, Users, UserSquare, BarChart3, GraduationCap, BookOpen, LogOut, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const Sidebar = ({ isOpen, setIsOpen }) => {
+const Sidebar = ({ isOpen, setIsOpen, onOpenPdfModal }) => {
   const { logout } = useAuth();
   
   const navItems = [
@@ -71,7 +71,19 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           ))}
         </nav>
         
-        <div className="p-4 border-t border-white/10 w-64">
+        <div className="p-4 border-t border-white/10 w-64 space-y-1.5">
+          <button
+            onClick={() => {
+              handleNavClick();
+              if (onOpenPdfModal) onOpenPdfModal();
+            }}
+            className="flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 text-white/90 hover:bg-white/10 hover:text-white w-full font-medium text-left"
+            title="Buka Buku Panduan Pengguna (PDF)"
+          >
+            <BookOpen size={20} />
+            <span>Buku Panduan</span>
+          </button>
+
           <button
             onClick={() => {
               handleNavClick();
