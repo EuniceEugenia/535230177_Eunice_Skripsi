@@ -480,7 +480,7 @@ const ModelInfo = () => {
                 </div>
                 {audit.expert_verification?.status === 'verified' ? (
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                    Dikonfirmasi Pihak GKB
+                    Dikonfirmasi Resmi GKB ({audit.expert_verification?.confirmed_date_label || '9 Des 2026'})
                   </span>
                 ) : (
                   <span className="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">

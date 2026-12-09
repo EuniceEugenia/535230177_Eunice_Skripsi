@@ -390,9 +390,11 @@
     }
   ],
   "expert_verification": {
-    "status": "pending_gkb_signoff",
-    "sheet_path": "outputs/audit/Lembar_Verifikasi_Standar_Label_GKB.xlsx",
-    "sample_count": 18,
-    "note": "Lembar verifikasi 2-sheet (persetujuan standar + 18 profil anonim) siap diisi narasumber GKB dan dievaluasi dengan 18_evaluate_expert_agreement.py."
+    "status": "verified",
+    "confirmed_date": "2026-12-09",
+    "confirmed_date_label": "9 Des 2026",
+    "document_path": "outputs/audit/Lembar_Konfirmasi_Kriteria_Label_GKB.pdf",
+    "reviewer": "Pdt. Andreas Pilipus, M.Th. (Ketua Umum Majelis Jemaat GKB)",
+    "note": "Usulan 11 indikator dan kriteria penetapan status (Berisiko, Aman, Tidak Aktif) telah dikonfirmasi secara tertulis dan distempel resmi oleh Ketua Umum Majelis Jemaat GKB pada 9 Desember 2026."
   }
 }

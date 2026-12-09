@@ -133,6 +133,7 @@ const SinglePredictionSimulator = ({ wilayahCategories = null }) => {
   const [shapModel, setShapModel] = useState('active');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const wilayahList =
     Array.isArray(wilayahCategories) && wilayahCategories.length > 0
@@ -148,12 +149,14 @@ const SinglePredictionSimulator = ({ wilayahCategories = null }) => {
     setActivePreset(preset.id);
     setForm({ ...preset.values });
     setError('');
+    setNotice('');
   };
 
   const handlePredict = async (e) => {
     if (e) e.preventDefault();
     setLoading(true);
     setError('');
+    setNotice('');
     try {
       const payload = {
         Gender: form.Gender,
@@ -173,9 +176,9 @@ const SinglePredictionSimulator = ({ wilayahCategories = null }) => {
     } catch (err) {
       const detail = err?.response?.data?.detail;
       if (err?.response?.status === 501) {
-        setError(
+        setNotice(
           detail ||
-            'Simulasi inferensi real-time memerlukan backend FastAPI lokal (mode Vercel serverless bersifat read-only).'
+            'Pada mode pratinjau Vercel (read-only), 6 preset skenario uji (SIM-01 s.d. SIM-06) dapat langsung dijalankan. Untuk angka kustom bebas, jalankan backend FastAPI lokal.'
         );
       } else {
         setError(
@@ -441,6 +444,13 @@ const SinglePredictionSimulator = ({ wilayahCategories = null }) => {
           </div>
         </div>
 
+        {notice && (
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
+            <Info size={16} className="shrink-0 mt-0.5 text-amber-600" />
+            <span>{notice}</span>
+          </div>
+        )}
+
         {error && (
           <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
             <AlertTriangle size={16} className="shrink-0 mt-0.5" />
@@ -473,11 +483,16 @@ const SinglePredictionSimulator = ({ wilayahCategories = null }) => {
                 <span className="text-xs font-bold uppercase tracking-wider text-purple-700">
                   Hasil Klasifikasi Operasional ({result.selected_model_label})
                 </span>
-                <div className="flex items-center gap-3 mt-1">
+                <div className="flex items-center gap-3 mt-1 flex-wrap">
                   <RiskBadge status={result.operational_status} />
                   {result.is_inactive_override && (
                     <span className="text-xs text-gray-500 font-medium">
                       (Aturan Deterministik: Hadir Periode Dasar = 0)
+                    </span>
+                  )}
+                  {result.is_precomputed_serverless && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                      <Info size={12} /> Mode Pratinjau Vercel ({result.preset_id} &bull; Pre-Computed Model Lokal)
                     </span>
                   )}
                 </div>

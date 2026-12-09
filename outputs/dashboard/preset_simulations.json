@@ -1,0 +1,980 @@
+{
+  "Pria|3|6|14|5|1.45|-10|0.22|0|0|0": {
+    "inputs_received": {
+      "Gender": "Pria",
+      "Wilayah": "3",
+      "Total_Hadir_2024": 6.0,
+      "Total_Hadir_2025": 14.0,
+      "Active_Months_2025": 5,
+      "Variability_2025": 1.45,
+      "Trend_H2_H1_2025": -10.0,
+      "Rasio_Hari_Raya": 0.22,
+      "Total_Hadir_Komisi_2025": 0.0,
+      "Jumlah_Anak_Aktif_2025": 0,
+      "Anak_Berhenti": 0
+    },
+    "input_count": 11,
+    "is_inactive_override": false,
+    "selected_model": "random_forest",
+    "selected_model_label": "Random Forest",
+    "operational_status": "Berisiko",
+    "operational_note": "Probabilitas risiko (61.38%) mencapai/melampaui ambang keputusan (45%), sehingga direkomendasikan masuk daftar prioritas kunjungan TPW.",
+    "predictions": {
+      "random_forest": {
+        "probability": 0.61379,
+        "raw_probability": 0.61379,
+        "class": "Berisiko",
+        "threshold": 0.45
+      },
+      "xgboost": {
+        "probability": 0.690254,
+        "raw_probability": 0.690254,
+        "class": "Berisiko",
+        "threshold": 0.55
+      }
+    },
+    "shap_local": {
+      "random_forest": [
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": 0.09698,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.06972,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": 0.0684,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": -0.0333,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Wanita",
+          "label": "Jenis Kelamin: Wanita",
+          "shap_value": 0.0135,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_3",
+          "label": "Domisili: Wilayah 3",
+          "shap_value": 0.01176,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": 0.01049,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": 0.00737,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": 0.00673,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_Unknown",
+          "label": "Domisili: Tidak Diketahui",
+          "shap_value": -0.00421,
+          "direction": "menurunkan_risiko"
+        }
+      ],
+      "xgboost": [
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": 0.47142,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": 0.23638,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.16785,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": 0.09551,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": 0.08598,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": 0.03317,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_3",
+          "label": "Domisili: Wilayah 3",
+          "shap_value": 0.02427,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": 0.00778,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_1",
+          "label": "Domisili: Wilayah 1",
+          "shap_value": 0.00694,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": 0.00602,
+          "direction": "meningkatkan_risiko"
+        }
+      ]
+    },
+    "preset_id": "SIM-01",
+    "is_precomputed_serverless": true
+  },
+  "Wanita|6|4|8|4|0.90|-4|0.11|0|0|1": {
+    "inputs_received": {
+      "Gender": "Wanita",
+      "Wilayah": "6",
+      "Total_Hadir_2024": 4.0,
+      "Total_Hadir_2025": 8.0,
+      "Active_Months_2025": 4,
+      "Variability_2025": 0.9,
+      "Trend_H2_H1_2025": -4.0,
+      "Rasio_Hari_Raya": 0.11,
+      "Total_Hadir_Komisi_2025": 0.0,
+      "Jumlah_Anak_Aktif_2025": 0,
+      "Anak_Berhenti": 1
+    },
+    "input_count": 11,
+    "is_inactive_override": false,
+    "selected_model": "random_forest",
+    "selected_model_label": "Random Forest",
+    "operational_status": "Berisiko",
+    "operational_note": "Probabilitas risiko (71.56%) mencapai/melampaui ambang keputusan (45%), sehingga direkomendasikan masuk daftar prioritas kunjungan TPW.",
+    "predictions": {
+      "random_forest": {
+        "probability": 0.715643,
+        "raw_probability": 0.715643,
+        "class": "Berisiko",
+        "threshold": 0.45
+      },
+      "xgboost": {
+        "probability": 0.765364,
+        "raw_probability": 0.765364,
+        "class": "Berisiko",
+        "threshold": 0.55
+      }
+    },
+    "shap_local": {
+      "random_forest": [
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": 0.10326,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": 0.09276,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.07516,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": 0.07201,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": 0.02632,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": 0.02407,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_6",
+          "label": "Domisili: Wilayah 6",
+          "shap_value": -0.01954,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": 0.00877,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Wanita",
+          "label": "Jenis Kelamin: Wanita",
+          "shap_value": -0.00868,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": -0.00796,
+          "direction": "menurunkan_risiko"
+        }
+      ],
+      "xgboost": [
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": 0.45926,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": 0.36698,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": 0.30116,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": 0.04521,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": 0.0198,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": -0.01785,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": 0.01528,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.01247,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_1",
+          "label": "Domisili: Wilayah 1",
+          "shap_value": 0.00694,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_3",
+          "label": "Domisili: Wilayah 3",
+          "shap_value": -0.00279,
+          "direction": "menurunkan_risiko"
+        }
+      ]
+    },
+    "preset_id": "SIM-02",
+    "is_precomputed_serverless": true
+  },
+  "Pria|1|3|22|9|1.25|-4|0.44|0|1|0": {
+    "inputs_received": {
+      "Gender": "Pria",
+      "Wilayah": "1",
+      "Total_Hadir_2024": 3.0,
+      "Total_Hadir_2025": 22.0,
+      "Active_Months_2025": 9,
+      "Variability_2025": 1.25,
+      "Trend_H2_H1_2025": -4.0,
+      "Rasio_Hari_Raya": 0.44,
+      "Total_Hadir_Komisi_2025": 0.0,
+      "Jumlah_Anak_Aktif_2025": 1,
+      "Anak_Berhenti": 0
+    },
+    "input_count": 11,
+    "is_inactive_override": false,
+    "selected_model": "random_forest",
+    "selected_model_label": "Random Forest",
+    "operational_status": "Berisiko",
+    "operational_note": "Probabilitas risiko (48.14%) mencapai/melampaui ambang keputusan (45%), sehingga direkomendasikan masuk daftar prioritas kunjungan TPW.",
+    "predictions": {
+      "random_forest": {
+        "probability": 0.481376,
+        "raw_probability": 0.481376,
+        "class": "Berisiko",
+        "threshold": 0.45
+      },
+      "xgboost": {
+        "probability": 0.635743,
+        "raw_probability": 0.635743,
+        "class": "Berisiko",
+        "threshold": 0.55
+      }
+    },
+    "shap_local": {
+      "random_forest": [
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": 0.11005,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": -0.06508,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": -0.04514,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_1",
+          "label": "Domisili: Wilayah 1",
+          "shap_value": -0.01958,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.01713,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": -0.01287,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Jumlah_Anak_Aktif_2025",
+          "label": "Jumlah Anak Aktif 2025",
+          "shap_value": 0.01096,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": 0.01053,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": 0.00956,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_Unknown",
+          "label": "Domisili: Tidak Diketahui",
+          "shap_value": -0.00558,
+          "direction": "menurunkan_risiko"
+        }
+      ],
+      "xgboost": [
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": 0.45796,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": -0.08774,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": 0.08632,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": 0.05135,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": 0.04892,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_1",
+          "label": "Domisili: Wilayah 1",
+          "shap_value": -0.02597,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": 0.02485,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": 0.01876,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.01505,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_3",
+          "label": "Domisili: Wilayah 3",
+          "shap_value": -0.00394,
+          "direction": "menurunkan_risiko"
+        }
+      ]
+    },
+    "preset_id": "SIM-03",
+    "is_precomputed_serverless": true
+  },
+  "Wanita|2|5|28|11|0.85|0|0.67|12|2|0": {
+    "inputs_received": {
+      "Gender": "Wanita",
+      "Wilayah": "2",
+      "Total_Hadir_2024": 5.0,
+      "Total_Hadir_2025": 28.0,
+      "Active_Months_2025": 11,
+      "Variability_2025": 0.85,
+      "Trend_H2_H1_2025": 0.0,
+      "Rasio_Hari_Raya": 0.67,
+      "Total_Hadir_Komisi_2025": 12.0,
+      "Jumlah_Anak_Aktif_2025": 2,
+      "Anak_Berhenti": 0
+    },
+    "input_count": 11,
+    "is_inactive_override": false,
+    "selected_model": "random_forest",
+    "selected_model_label": "Random Forest",
+    "operational_status": "Aman",
+    "operational_note": "Probabilitas risiko (15.20%) berada di bawah ambang keputusan (45%), sehingga pola kehadiran dinilai masih terjaga (Aman).",
+    "predictions": {
+      "random_forest": {
+        "probability": 0.152049,
+        "raw_probability": 0.152049,
+        "class": "Aman",
+        "threshold": 0.45
+      },
+      "xgboost": {
+        "probability": 0.157117,
+        "raw_probability": 0.157117,
+        "class": "Aman",
+        "threshold": 0.55
+      }
+    },
+    "shap_local": {
+      "random_forest": [
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": -0.08872,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": -0.07785,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": -0.06701,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": -0.05992,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.05005,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_2",
+          "label": "Domisili: Wilayah 2",
+          "shap_value": 0.03795,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": -0.02681,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Jumlah_Anak_Aktif_2025",
+          "label": "Jumlah Anak Aktif 2025",
+          "shap_value": 0.02399,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": -0.01805,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": -0.008,
+          "direction": "menurunkan_risiko"
+        }
+      ],
+      "xgboost": [
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": -0.48551,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": -0.47249,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": -0.42482,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.17899,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_2",
+          "label": "Domisili: Wilayah 2",
+          "shap_value": 0.11995,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": -0.08584,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": -0.05191,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": -0.04907,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_3",
+          "label": "Domisili: Wilayah 3",
+          "shap_value": -0.02771,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_12",
+          "label": "Domisili: Wilayah 12",
+          "shap_value": -0.01987,
+          "direction": "menurunkan_risiko"
+        }
+      ]
+    },
+    "preset_id": "SIM-04",
+    "is_precomputed_serverless": true
+  },
+  "Pria|5|7|46|12|0.60|2|0.89|8|1|0": {
+    "inputs_received": {
+      "Gender": "Pria",
+      "Wilayah": "5",
+      "Total_Hadir_2024": 7.0,
+      "Total_Hadir_2025": 46.0,
+      "Active_Months_2025": 12,
+      "Variability_2025": 0.6,
+      "Trend_H2_H1_2025": 2.0,
+      "Rasio_Hari_Raya": 0.89,
+      "Total_Hadir_Komisi_2025": 8.0,
+      "Jumlah_Anak_Aktif_2025": 1,
+      "Anak_Berhenti": 0
+    },
+    "input_count": 11,
+    "is_inactive_override": false,
+    "selected_model": "random_forest",
+    "selected_model_label": "Random Forest",
+    "operational_status": "Aman",
+    "operational_note": "Probabilitas risiko (9.26%) berada di bawah ambang keputusan (45%), sehingga pola kehadiran dinilai masih terjaga (Aman).",
+    "predictions": {
+      "random_forest": {
+        "probability": 0.092598,
+        "raw_probability": 0.092598,
+        "class": "Aman",
+        "threshold": 0.45
+      },
+      "xgboost": {
+        "probability": 0.179767,
+        "raw_probability": 0.179767,
+        "class": "Aman",
+        "threshold": 0.55
+      }
+    },
+    "shap_local": {
+      "random_forest": [
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": -0.1158,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": -0.10205,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": -0.04877,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.04769,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": -0.04705,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": -0.02684,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_5",
+          "label": "Domisili: Wilayah 5",
+          "shap_value": -0.01629,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": 0.01039,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": -0.0098,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_3",
+          "label": "Domisili: Wilayah 3",
+          "shap_value": -0.00811,
+          "direction": "menurunkan_risiko"
+        }
+      ],
+      "xgboost": [
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": -0.89308,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": -0.29136,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": 0.25861,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": -0.17925,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.15527,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": -0.0867,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": -0.07799,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": -0.03952,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_3",
+          "label": "Domisili: Wilayah 3",
+          "shap_value": -0.02662,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_2",
+          "label": "Domisili: Wilayah 2",
+          "shap_value": -0.01991,
+          "direction": "menurunkan_risiko"
+        }
+      ]
+    },
+    "preset_id": "SIM-05",
+    "is_precomputed_serverless": true
+  },
+  "Wanita|4|2|0|0|0.00|0|0.00|0|0|0": {
+    "inputs_received": {
+      "Gender": "Wanita",
+      "Wilayah": "4",
+      "Total_Hadir_2024": 2.0,
+      "Total_Hadir_2025": 0.0,
+      "Active_Months_2025": 0,
+      "Variability_2025": 0.0,
+      "Trend_H2_H1_2025": 0.0,
+      "Rasio_Hari_Raya": 0.0,
+      "Total_Hadir_Komisi_2025": 0.0,
+      "Jumlah_Anak_Aktif_2025": 0,
+      "Anak_Berhenti": 0
+    },
+    "input_count": 11,
+    "is_inactive_override": true,
+    "selected_model": "random_forest",
+    "selected_model_label": "Random Forest",
+    "operational_status": "Tidak Aktif",
+    "operational_note": "Total Hadir Periode Dasar = 0 memicu aturan deterministik status 'Tidak Aktif' (arsip tidak aktif atau jemaat baru / cold-start yang belum memiliki riwayat periode dasar). Probabilitas operasional ditampilkan sebagai N/A agar tidak keliru dihitung mengalami penurunan >50%.",
+    "predictions": {
+      "random_forest": {
+        "probability": null,
+        "raw_probability": 0.030033,
+        "class": "Tidak Aktif",
+        "threshold": 0.45
+      },
+      "xgboost": {
+        "probability": null,
+        "raw_probability": 0.096615,
+        "class": "Tidak Aktif",
+        "threshold": 0.55
+      }
+    },
+    "shap_local": {
+      "random_forest": [
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": -0.22562,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": -0.11432,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": -0.07863,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": -0.0273,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": -0.0115,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": -0.00669,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Wanita",
+          "label": "Jenis Kelamin: Wanita",
+          "shap_value": -0.00593,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_3",
+          "label": "Domisili: Wilayah 3",
+          "shap_value": -0.00396,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": 0.00333,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_4",
+          "label": "Domisili: Wilayah 4",
+          "shap_value": 0.00265,
+          "direction": "meningkatkan_risiko"
+        }
+      ],
+      "xgboost": [
+        {
+          "feature": "numerical__Total_Hadir_2025",
+          "label": "Total Hadir 2025 (Setahun Penuh)",
+          "shap_value": -2.26783,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Active_Months_2025",
+          "label": "Jumlah Bulan Aktif 2025",
+          "shap_value": 0.08121,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Trend_H2_H1_2025",
+          "label": "Tren Semester 2 vs 1 (2025)",
+          "shap_value": -0.05526,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Variability_2025",
+          "label": "Variabilitas Presensi 2025",
+          "shap_value": -0.03742,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_Komisi_2025",
+          "label": "Kehadiran Komisi (PW/Usindah)",
+          "shap_value": 0.02887,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Total_Hadir_2024",
+          "label": "Total Hadir 2024 (10 Nov - 31 Des)",
+          "shap_value": 0.01984,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "numerical__Rasio_Hari_Raya",
+          "label": "Rasio Hadir Hari Raya",
+          "shap_value": 0.00906,
+          "direction": "meningkatkan_risiko"
+        },
+        {
+          "feature": "categorical__Gender_Pria",
+          "label": "Jenis Kelamin: Pria",
+          "shap_value": -0.00891,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_3",
+          "label": "Domisili: Wilayah 3",
+          "shap_value": -0.00557,
+          "direction": "menurunkan_risiko"
+        },
+        {
+          "feature": "categorical__Wilayah_2",
+          "label": "Domisili: Wilayah 2",
+          "shap_value": -0.00317,
+          "direction": "menurunkan_risiko"
+        }
+      ]
+    },
+    "preset_id": "SIM-06",
+    "is_precomputed_serverless": true
+  }
+}

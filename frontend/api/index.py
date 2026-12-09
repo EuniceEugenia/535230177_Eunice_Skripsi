@@ -39,6 +39,7 @@ MODEL_METRICS_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "model_metri
 DATASET_METADATA_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "dataset_metadata.json")
 MODEL_HISTORY_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "model_history.json")
 AUDIT_SUMMARY_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "label_and_imbalance_audit.json")
+PRESET_SIMULATIONS_PATH = os.path.join(BASE_DIR, "outputs", "dashboard", "preset_simulations.json")
 LOCAL_KUNJUNGAN_PATH = os.path.join(BASE_DIR, "outputs", "sheets", "kunjungan_tpw.csv")
 
 # Auth Configuration (Stateless single-account token for Vercel serverless)
@@ -189,6 +190,7 @@ def load_data() -> None:
     DATA["metadata"] = _load_json_optional(DATASET_METADATA_PATH, default={})
     DATA["history"] = _load_json_optional(MODEL_HISTORY_PATH, default=[])
     DATA["audit_summary"] = _load_json_optional(AUDIT_SUMMARY_PATH, default=None)
+    DATA["preset_simulations"] = _load_json_optional(PRESET_SIMULATIONS_PATH, default={})
 
 
 @asynccontextmanager
@@ -790,9 +792,51 @@ def rollback_serverless_not_supported(user: str = Depends(require_auth)):
     )
 
 
+def _build_simulation_signature(payload: dict[str, Any]) -> str | None:
+    """Build canonical key from the 11 simulator inputs to match pre-computed presets."""
+    try:
+        wilayah = str(payload["Wilayah"]).strip()
+        if wilayah in ("Luar Kota", "Luar Kota (Jakarta)"):
+            wilayah = "LK"
+        return "|".join(
+            [
+                str(payload["Gender"]).strip(),
+                wilayah,
+                str(int(round(float(payload["Total_Hadir_2024"])))),
+                str(int(round(float(payload["Total_Hadir_2025"])))),
+                str(int(round(float(payload["Active_Months_2025"])))),
+                f"{float(payload['Variability_2025']):.2f}",
+                str(int(round(float(payload["Trend_H2_H1_2025"])))),
+                f"{float(payload['Rasio_Hari_Raya']):.2f}",
+                str(int(round(float(payload["Total_Hadir_Komisi_2025"])))),
+                str(int(round(float(payload["Jumlah_Anak_Aktif_2025"])))),
+                str(int(round(float(payload["Anak_Berhenti"])))),
+            ]
+        )
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 @app.post("/api/predict/single")
-def predict_single_serverless_not_supported(user: str = Depends(require_auth)):
+def predict_single_serverless(
+    payload: dict[str, Any],
+    user: str = Depends(require_auth),
+):
+    """
+    Serve real pre-computed local model outputs (RF, XGBoost, and Top-10 TreeSHAP)
+    for the 6 standard test scenarios (SIM-01..SIM-06) on Vercel Serverless.
+    Arbitrary custom inputs require the local FastAPI backend.
+    """
+    presets = DATA.get("preset_simulations") or {}
+    sig = _build_simulation_signature(payload)
+    if sig and sig in presets:
+        return presets[sig]
+
     raise HTTPException(
         status_code=501,
-        detail="Simulasi prediksi real-time memerlukan artefak scikit-learn/XGBoost pada backend FastAPI lokal.",
+        detail=(
+            "Pada mode pratinjau daring Vercel (serverless read-only), 6 preset skenario uji "
+            "(SIM-01 s.d. SIM-06) dapat langsung dijalankan. Untuk simulasi angka kustom bebas "
+            "secara real-time (scikit-learn/XGBoost + TreeSHAP), jalankan backend FastAPI lokal."
+        ),
     )

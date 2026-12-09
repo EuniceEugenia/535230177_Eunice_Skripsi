@@ -338,3 +338,75 @@ def test_admin_template_validation_retrain_and_rollback():
                 with open(hpath, "w", encoding="utf-8") as f:
                     f.write("[]")
         local_api.load_data()
+
+
+def test_vercel_serverless_preset_simulations():
+    """Verify Vercel serverless API serves real pre-computed SIM-01..SIM-06 outputs and verified GKB status."""
+    import importlib.util
+
+    vercel_path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "frontend", "api", "index.py")
+    )
+    spec = importlib.util.spec_from_file_location("vercel_api_sim_test", vercel_path)
+    vercel_api = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vercel_api)
+    vercel_api.load_data()
+
+    client = TestClient(vercel_api.app)
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": vercel_api.ADMIN_EMAIL, "password": "GkbDashboard@2026!"},
+    )
+    assert login_res.status_code == 200
+
+    # Verify GKB confirmation badge status is verified (9 Des 2026)
+    meta = client.get("/api/metadata").json()
+    assert meta["audit_summary"]["expert_verification"]["status"] == "verified"
+
+    # SIM-01 exact Tabel 4.5 match -> HTTP 200 on Vercel Serverless
+    sim01 = {
+        "Gender": "Pria",
+        "Wilayah": "3",
+        "Total_Hadir_2024": 6,
+        "Total_Hadir_2025": 14,
+        "Active_Months_2025": 5,
+        "Variability_2025": 1.45,
+        "Trend_H2_H1_2025": -10,
+        "Rasio_Hari_Raya": 0.22,
+        "Total_Hadir_Komisi_2025": 0,
+        "Jumlah_Anak_Aktif_2025": 0,
+        "Anak_Berhenti": 0,
+    }
+    r1 = client.post("/api/predict/single", json=sim01)
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1["is_precomputed_serverless"] is True
+    assert d1["preset_id"] == "SIM-01"
+    assert d1["operational_status"] == "Berisiko"
+    assert abs(d1["predictions"]["random_forest"]["probability"] - 0.6138) < 1e-3
+    assert abs(d1["predictions"]["xgboost"]["probability"] - 0.6903) < 1e-3
+    assert len(d1["shap_local"]["random_forest"]) == 10
+
+    # SIM-06 inactive override -> HTTP 200 on Vercel Serverless
+    sim06 = {
+        "Gender": "Wanita",
+        "Wilayah": "4",
+        "Total_Hadir_2024": 2,
+        "Total_Hadir_2025": 0,
+        "Active_Months_2025": 0,
+        "Variability_2025": 0.0,
+        "Trend_H2_H1_2025": 0,
+        "Rasio_Hari_Raya": 0.0,
+        "Total_Hadir_Komisi_2025": 0,
+        "Jumlah_Anak_Aktif_2025": 0,
+        "Anak_Berhenti": 0,
+    }
+    r6 = client.post("/api/predict/single", json=sim06)
+    assert r6.status_code == 200
+    assert r6.json()["operational_status"] == "Tidak Aktif"
+
+    # Arbitrary custom input -> polite HTTP 501 guidance on Vercel Serverless
+    custom = {**sim01, "Total_Hadir_2025": 19}
+    rc = client.post("/api/predict/single", json=custom)
+    assert rc.status_code == 501
+    assert "SIM-01" in rc.json()["detail"]
