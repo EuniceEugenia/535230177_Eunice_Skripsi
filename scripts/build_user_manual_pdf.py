@@ -290,7 +290,7 @@ h3 {{
     </div>
 
     <div style="text-align: right; margin-top: 10mm; color: #ffffff !important; font-size: 10.5pt;">
-      <div>Bogor, November 2026</div>
+      <div>Bogor, Desember 2026</div>
       <div style="font-weight: 800; margin-top: 2mm; font-size: 11.5pt; color: #ffffff !important;">Eunice Eugenia Karta</div>
     </div>
   </div>
@@ -956,7 +956,7 @@ h3 {{
     </ul>
 
     <div class="callout-box callout-warning" style="margin-top: 3.5mm;">
-      <strong>Pencegahan Data Leakage &amp; Konfirmasi Kriteria:</strong> Fitur historis 2024–2025 dipisahkan secara temporal dari target 2026 tanpa melibatkan variabel terlarang (sesi/jam check-in). Tab ini juga menyajikan audit validasi label (97,8% selaras absen &ge; 8 minggu beruntun), ablasi 5 strategi <em>class imbalance</em>, serta status konfirmasi resmi GKB.
+      <strong>Pencegahan Data Leakage &amp; Konfirmasi Resmi GKB (9 Des 2026):</strong> Fitur historis 2024–2025 dipisahkan secara temporal dari target 2026 tanpa variabel terlarang (sesi/jam check-in). Tab ini menyajikan audit validasi label (97,8% selaras absen &ge; 8 minggu), ablasi 5 strategi <em>class imbalance</em>, serta status konfirmasi tertulis Ketua Umum Majelis Jemaat GKB.
     </div>
   </div>
 
@@ -981,7 +981,7 @@ h3 {{
     <ul style="padding-left: 5mm; space-y: 1.5mm; font-size: 9pt;">
       <li><strong>Transparansi 11 Input Eksplisit:</strong> Menampilkan seluruh 11 atribut masukan secara terstruktur (Demografi, Kehadiran Umum, Hari Raya, Komisi, dan Keluarga) yang langsung diproses oleh <code>preprocessor.pkl</code>, model Random Forest, dan XGBoost.</li>
       <li><strong>6 Preset Skenario Uji (<code>SIM-01</code> s.d. <code>SIM-06</code>):</strong> Pengguna dapat memilih skenario siap pakai (penurunan drastis, anak berhenti SM, kasus batas/<em>borderline</em>, aktif komisi, konsisten aktif, maupun arsip 0 hadir) atau mengubah angka secara manual.</li>
-      <li><strong>Penjelasan SHAP Lokal <em>Real-Time</em>:</strong> Klik <strong>Prediksi Risiko Sekarang</strong> untuk langsung melihat perbandingan probabilitas RF vs XGBoost, status operasional, dan 10 faktor kontribusi SHAP lokal.</li>
+      <li><strong>Penjelasan SHAP Lokal (Lokal &amp; Pratinjau Vercel):</strong> Klik <strong>Prediksi Risiko Sekarang</strong> untuk melihat skor RF vs XGBoost, status operasional, dan 10 faktor TreeSHAP lokal. Pada pratinjau daring Vercel, ke-6 preset (<code>SIM-01</code>–<code>SIM-06</code>) berjalan langsung; untuk angka kustom bebas, jalankan backend FastAPI lokal.</li>
     </ul>
   </div>
 

@@ -187,7 +187,7 @@ Evaluasi dilakukan secara adil (*head-to-head*) pada data uji tak terlihat (20% 
 | ROC-AUC                           |        0.8756        |       0.8717       |
 | PR-AUC (Average Precision)        |        0.5953        |       0.5585       |
 
-> **Verifikasi Standar Label & Studi Ablasi Imbalance:** Dokumentasi bukti empiris lengkap (keselarasan 97,80% dengan kriteria absen ≥ 8 minggu GKB, sensitivitas ambang 30%–70%, audit kohort aktif $N = 808$, serta perbandingan 5 strategi *class imbalance*) tersedia pada [Justifikasi_Label_dan_Class_Imbalance.md](report/Justifikasi_Label_dan_Class_Imbalance.md) dan dapat ditinjau langsung pada menu **Informasi Model → Metodologi & Audit** serta **Simulasi Prediksi** (`/models?tab=simulasi`).
+> **Verifikasi Standar Label & Studi Ablasi Imbalance:** Usulan 11 indikator dan rumusan kategori status (`Berisiko`, `Aman`, `Tidak Aktif`) telah memperoleh **konfirmasi tertulis dan stempel resmi Ketua Umum Majelis Jemaat GKB (Pdt. Andreas Pilipus, M.Th.) pada 9 Desember 2026**. Dokumentasi bukti empiris lengkap (keselarasan 97,80% dengan kriteria absen ≥ 8 minggu GKB, sensitivitas ambang 30%–70%, audit kohort aktif $N = 808$, serta perbandingan 5 strategi *class imbalance*) tersedia pada [Justifikasi_Label_dan_Class_Imbalance.md](report/Justifikasi_Label_dan_Class_Imbalance.md) dan dapat ditinjau langsung pada menu **Informasi Model → Metodologi & Audit** serta **Simulasi Prediksi** (`/models?tab=simulasi`).
 
 ---
 
@@ -229,16 +229,16 @@ Sistem ini dibangun menggunakan arsitektur pemisahan *backend* (pengolahan AI) d
 
 ### 2. Backend Server & API
 
-- **`FastAPI`**: Framework web modern berkinerja tinggi berbasis *Python* untuk mendirikan server API. Menjembatani komunikasi antara antarmuka React dengan model prediksi (.pkl).
+- **`FastAPI` & `python-multipart`**: Framework web modern berkinerja tinggi berbasis *Python* untuk mendirikan server API, menangani unggah berkas multi-part (`/admin`), dan menjembatani komunikasi antara antarmuka React dengan model prediksi (`.pkl`).
 - **`Uvicorn`**: Server ASGI super cepat untuk menjalankan aplikasi web FastAPI secara asinkron.
+- **`openpyxl`**: Library pengolah spreadsheet sisi server untuk membaca berkas Excel mentah Gerejasoft dan menghasilkan templat `.xlsx` (`Template_Dataset_GKB_11Fitur.xlsx` & `Template_Kunjungan_TPW.xlsx`).
 
 ### 3. Frontend WebApp & Visualisasi (Javascript)
 
 - **`React.js` dengan `Vite`**: *Library* reaktif untuk membangun antarmuka pengguna interaktif (SPA) yang cepat. Vite digunakan sebagai *build tool* (bundler) yang sangat ringan dan kilat.
 - **`TailwindCSS`**: *Framework* CSS berbasis *utility-first* untuk proses desain UI yang responsif dan konsisten dengan sangat cepat.
-- **`Recharts` & `Plotly.js`**: *Library* diagram/grafik untuk merender komponen visual seperti komposisi kelas prediksi, metrik SHAP waterfall, maupun grafik plot lainnya.
+- **`Plotly.js` (`react-plotly.js`)**: *Library* diagram/grafik interaktif untuk merender visualisasi komposisi kelas prediksi, metrik evaluasi, kurva ROC, serta kontribusi SHAP global dan lokal (*waterfall*).
 - **`lucide-react`**: Kumpulan set ikon vektor profesional.
-- **`xlsx` (SheetJS)**: Library pengolah spreadsheet di sisi klien untuk menghasilkan berkas Excel (`.xlsx`) multi-sheet (*Data Jemaat* dan *Informasi Ekspor*).
 
 ### 4. Deployment & Hosting
 
@@ -306,21 +306,23 @@ Kredensial login terpusat resmi GKB untuk demonstrasi lokal:
 - **Email**: `admin@gkb-dashboard.local`
 - **Password**: `GkbDashboard@2026!`
 
-> **Catatan Arsitektur Pembaruan Data (*Rolling-Window Retraining*):** Sistem ini menggunakan klasifikasi biner tabular supervisi (*non-time-series*). Fitur unggah dataset baru (Mode 1 CSV/XLSX & Mode 2 Ekspor Mentah Gerejasoft otomatis membaca tanggal & minggu aktual + opsi replikasi baseline skripsi), peringatan *cold-start* jemaat baru, pelatihan ulang RF & XGBoost, *hot-reload*, *rollback* ke baseline skripsi, serta simulasi prediksi 11 fitur secara *real-time* berjalan penuh pada server backend FastAPI lokal. Pada deployment Vercel Serverless (read-only), modul `/admin` berjalan dalam mode *Validate & Preview*.
+> **Catatan Arsitektur Pembaruan Data (*Rolling-Window Retraining*) & Mode Daring Vercel:** Sistem ini menggunakan klasifikasi biner tabular supervisi (*non-time-series*). Fitur unggah dataset baru (Mode 1 CSV/XLSX & Mode 2 Ekspor Mentah Gerejasoft otomatis membaca tanggal & minggu aktual + opsi replikasi baseline skripsi), peringatan *cold-start* jemaat baru, pelatihan ulang RF & XGBoost, *hot-reload*, *rollback* ke baseline skripsi, serta simulasi prediksi angka kustom bebas secara *real-time* berjalan penuh pada server backend FastAPI lokal. Pada deployment Vercel Serverless (*read-only*), modul `/admin` berjalan dalam mode *Validate & Preview*, sedangkan pada **Simulasi Prediksi (`/models?tab=simulasi`)**, seluruh **6 preset skenario uji (`SIM-01` s.d. `SIM-06`)** dapat langsung dijalankan secara daring (dengan hasil probabilitas RF/XGB dan Top-10 TreeSHAP pra-komputasi).
 
-### 5. Menjalankan Automated Test Suite
+### 5. Menjalankan Automated Test Suite (7 Kasus Uji)
 
 ```bash
 pytest backend
 ```
+
+Mencakup pengujian *golden contract* API, sinkronisasi payload & kontrak privasi redaksi alamat publik (`test_golden_api.py`), validasi/retrain/rollback `/admin`, inferensi `/api/predict/single`, serta preset simulasi serverless Vercel (`test_admin_and_predict.py`).
 
 ---
 
 ## 🔒 Privasi & Etika Data
 
 - **Izin Resmi**: Sumber data mentah didapatkan secara sah dari sistem Gerejasoft, di mana izin penggunaannya telah diberikan (terlampir pada dokumen pendukung [Surat Izin Penelitian](dataset/raw/Eunice,%20penelitian%20skripsi.pdf)).
-- **Anonimisasi**: ID jemaat hanya menggunakan kolom `Nomor` tanpa nama atau identitas pribadi.
-- **Kerahasiaan Geospasial**: Wilayah direpresentasikan dalam bentuk *encoded category*, bukan nama lokasi asli.
+- **Anonimisasi**: ID jemaat hanya menggunakan kolom `Nomor` tanpa nama lengkap atau identitas pribadi.
+- **Kerahasiaan Alamat & Geospasial (Repositori Publik)**: Wilayah direpresentasikan dalam bentuk *encoded category* (`1`–`12`, `LK`, `Unknown`). Pada repositori publik GitHub, artefak `frontend/outputs/dashboard/dashboard_data.csv`, tangkapan layar, Buku Panduan (26 halaman), dan deployment Vercel, seluruh kolom `Alamat` disamarkan secara otomatis menjadi `"Dirahasiakan (Privasi Jemaat)"`, sementara berkas mentah dan tabel lokal ber-alamat (`outputs/dashboard/dashboard_data.csv`) dikecualikan melalui `.gitignore`.
 - Data hanya digunakan untuk keperluan akademis perancangan skripsi ini.
 
 ---
