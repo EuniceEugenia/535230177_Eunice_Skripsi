@@ -1,13 +1,24 @@
-import pandas as pd
-import numpy as np
-import os
-import joblib
-from sklearn.model_selection import train_test_split, GridSearchCV, cross_val_predict, StratifiedKFold
-from sklearn.ensemble import RandomForestClassifier
-from xgboost import XGBClassifier
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, confusion_matrix, precision_recall_curve, auc
 import json
+import os
+import sys
 import warnings
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, auc, confusion_matrix, f1_score, precision_recall_curve, precision_score, recall_score, roc_auc_score
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_predict, train_test_split
+from xgboost import XGBClassifier
+
+sys.path.append(os.path.dirname(__file__))
+from feature_engineering import (  # noqa: E402
+    FEATURES,
+    TARGET,
+    generate_enhanced_features,
+    normalize_categorical_columns,
+)
+
 warnings.filterwarnings('ignore')
 
 # Directories
@@ -17,21 +28,10 @@ os.makedirs(out_dir, exist_ok=True)
 
 # 1. LOAD DATA
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
-import sys
-sys.path.append(os.path.dirname(__file__))
-from feature_engineering import generate_enhanced_features
 df = generate_enhanced_features(df)
 
-FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
-            "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
-            "Total_Hadir_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"]
-TARGET = "Risiko_Turun"
-X = df[FEATURES].copy()
+X = normalize_categorical_columns(df[FEATURES].copy())
 y = df[TARGET].copy()
-
-# Fix types to ensure consistent preprocessing
-X["Wilayah"] = X["Wilayah"].apply(lambda x: str(int(x)) if isinstance(x, float) and pd.notna(x) else (str(x) if pd.notna(x) else 'Unknown'))
-X["Gender"] = X["Gender"].fillna('Unknown').astype(str)
 
 # Train-test split (Frozen test set)
 X_train, X_test, y_train, y_test = train_test_split(
@@ -100,9 +100,9 @@ def analyze_thresholds(y_true, y_prob, name):
         y_pred = (y_prob >= t).astype(int)
         cm = confusion_matrix(y_true, y_pred)
         if cm.shape == (2,2):
-            tn, fp, fn, tp = cm.ravel()
+            tn, fp, fn, _ = cm.ravel()
         else:
-            tn, fp, fn, tp = 0,0,0,0
+            tn, fp, fn, _ = 0, 0, 0, 0
         prec = precision_score(y_true, y_pred, zero_division=0)
         rec = recall_score(y_true, y_pred, zero_division=0)
         f1 = f1_score(y_true, y_pred, zero_division=0)

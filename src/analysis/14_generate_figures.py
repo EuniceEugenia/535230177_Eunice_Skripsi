@@ -24,7 +24,13 @@ from sklearn.metrics import confusion_matrix, roc_curve, roc_auc_score
 from sklearn.model_selection import train_test_split
 
 sys.path.append(os.path.dirname(__file__))
-from feature_engineering import generate_enhanced_features, FEATURES, TARGET
+from feature_engineering import (
+    FEATURES,
+    TARGET,
+    clean_feature_label_id,
+    generate_enhanced_features,
+    normalize_categorical_columns,
+)
 from shap_utils import get_rf_explainer, get_xgb_explainer, build_explanation
 
 plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
@@ -42,12 +48,8 @@ def save_and_sync(fig_path):
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
 df = generate_enhanced_features(df)
 
-X = df[FEATURES].copy()
+X = normalize_categorical_columns(df[FEATURES].copy())
 y = df[TARGET].copy()
-X["Wilayah"] = X["Wilayah"].apply(
-    lambda x: str(int(x)) if isinstance(x, float) and pd.notna(x) else (str(x) if pd.notna(x) else 'Unknown')
-)
-X["Gender"] = X["Gender"].fillna('Unknown').astype(str)
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, stratify=y, random_state=42
@@ -67,34 +69,7 @@ X_train_proc = preprocessor.transform(X_train)
 X_test_proc = preprocessor.transform(X_test)
 feature_names = preprocessor.get_feature_names_out()
 
-def get_clean_feature_names(raw_names):
-    mapping = {
-        "Total_Hadir_2024": "Total Hadir 2024",
-        "Total_Hadir_2025": "Total Hadir 2025",
-        "Active_Months_2025": "Bulan Aktif 2025",
-        "Variability_2025": "Variabilitas Kehadiran 2025",
-        "Trend_H2_H1_2025": "Tren Hadir H2 vs H1",
-        "Rasio_Hari_Raya": "Rasio Hadir Hari Raya",
-        "Total_Hadir_Komisi_2025": "Hadir Komisi (PW/Usindah)",
-        "Jumlah_Anak_Aktif_2025": "Jumlah Anak Aktif (SM)",
-        "Anak_Berhenti": "Anak Berhenti Sekolah Minggu",
-    }
-    cleaned = []
-    for f in raw_names:
-        core = f.replace("numerical__", "").replace("categorical__", "")
-        if core in mapping:
-            cleaned.append(mapping[core])
-        elif core.startswith("Wilayah_"):
-            w = core.split("Wilayah_")[1]
-            cleaned.append(f"Wilayah: {'Luar Kota' if w == 'LK' else ('Tidak Diketahui' if w == 'Unknown' else w)}")
-        elif core.startswith("Gender_"):
-            g = core.split("Gender_")[1]
-            cleaned.append(f"Jenis Kelamin: {g}")
-        else:
-            cleaned.append(core.replace("_", " "))
-    return cleaned
-
-clean_feature_names = get_clean_feature_names(feature_names)
+clean_feature_names = [clean_feature_label_id(f) for f in feature_names]
 
 # Test Predictions
 rf_prob_test = rf.predict_proba(X_test_proc)[:, 1]

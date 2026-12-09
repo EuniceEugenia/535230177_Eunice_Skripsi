@@ -1,0 +1,272 @@
+{
+  "generated_at": "2026-12-03T20:11:58.363986",
+  "source_filename": "dataset_jemaat_final.csv (Baseline Skripsi)",
+  "label_source": "rule_based_gkb",
+  "selected_model": "random_forest",
+  "selected_model_label": "Random Forest",
+  "periods": {
+    "feature_period_label": "10 Nov – 31 Des 2024 & Jan – Des 2025",
+    "target_period_label": "1 Jan – 19 Jul 2026 (29 Minggu)",
+    "base_year_label": "2025",
+    "prev_year_label": "2024",
+    "target_year_label": "2026"
+  },
+  "dataset_summary": {
+    "total_members": 935,
+    "train_size": 748,
+    "test_size": 187,
+    "actual_aman": 753,
+    "actual_berisiko": 182,
+    "imbalance_ratio_aman_pct": 80.53,
+    "imbalance_ratio_risk_pct": 19.47,
+    "inactive_2025_count": 127,
+    "active_2025_count": 808,
+    "predicted_berisiko": 328,
+    "predicted_aman": 480,
+    "predicted_tidak_aktif": 127,
+    "input_feature_count": 11,
+    "categorical_feature_count": 2,
+    "numerical_feature_count": 9,
+    "encoded_feature_count": 25,
+    "wilayah_count": 14,
+    "wilayah_categories": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "Luar Kota",
+      "Unknown"
+    ],
+    "has_monthly_timeline": true
+  },
+  "feature_schema": [
+    {
+      "key": "Gender",
+      "label_id": "Jenis Kelamin",
+      "group": "Demografi",
+      "dtype": "categorical",
+      "valid_range": "Pria / Wanita / Unknown",
+      "allowed_values": [
+        "Pria",
+        "Wanita",
+        "Unknown"
+      ],
+      "source": "Master Data Jemaat (Gerejasoft)",
+      "description": "Jenis kelamin jemaat dewasa; nilai kosong diimputasi menjadi Unknown.",
+      "example": "Wanita",
+      "aliases": [
+        "jenis_kelamin",
+        "jk",
+        "sex"
+      ]
+    },
+    {
+      "key": "Wilayah",
+      "label_id": "Wilayah Pelayanan",
+      "group": "Demografi",
+      "dtype": "categorical",
+      "valid_range": "Wilayah 1–12, LK (Luar Kota), Unknown (dinamis)",
+      "allowed_values": null,
+      "source": "Master Data Jemaat (Gerejasoft)",
+      "description": "Kode wilayah pelayanan domisili jemaat (di-encode secara dinamis dengan OneHotEncoder).",
+      "example": "6",
+      "aliases": [
+        "wilayah_pelayanan",
+        "kode_wilayah"
+      ]
+    },
+    {
+      "key": "Total_Hadir_2024",
+      "label_id": "Total Hadir Periode Awal (2024)",
+      "group": "Kehadiran Ibadah Umum",
+      "dtype": "integer",
+      "min_val": 0,
+      "max_val": 53,
+      "valid_range": "0 – 8 (efektif 10 Nov–31 Des 2024)",
+      "source": "Presensi Ibadah Umum Periode Awal",
+      "description": "Jumlah kehadiran hari Minggu unik pada jendela efektif periode awal (10 Nov–31 Des 2024).",
+      "example": 4,
+      "aliases": [
+        "total_hadir_periode_awal",
+        "hadir_periode_awal",
+        "total_hadir_prev"
+      ]
+    },
+    {
+      "key": "Total_Hadir_2025",
+      "label_id": "Total Hadir Periode Dasar (2025)",
+      "group": "Kehadiran Ibadah Umum",
+      "dtype": "integer",
+      "min_val": 0,
+      "max_val": 53,
+      "valid_range": "0 – 52 minggu",
+      "source": "Presensi Ibadah Umum Periode Dasar",
+      "description": "Total kehadiran hari Minggu unik sepanjang tahun dasar (52 minggu). Nilai 0 memicu status arsip Tidak Aktif di dasbor.",
+      "example": 24,
+      "aliases": [
+        "total_hadir_periode_dasar",
+        "hadir_periode_dasar",
+        "total_hadir_base"
+      ]
+    },
+    {
+      "key": "Active_Months_2025",
+      "label_id": "Jumlah Bulan Aktif",
+      "group": "Kehadiran Ibadah Umum",
+      "dtype": "integer",
+      "min_val": 0,
+      "max_val": 12,
+      "valid_range": "0 – 12 bulan",
+      "source": "Ekstraksi Bulanan Ibadah Umum",
+      "description": "Banyaknya bulan kalender dengan minimal 1 kali kehadiran ibadah Minggu pada periode dasar.",
+      "example": 10,
+      "aliases": [
+        "active_months",
+        "bulan_aktif",
+        "active_months_base"
+      ]
+    },
+    {
+      "key": "Variability_2025",
+      "label_id": "Variabilitas Kehadiran Bulanan",
+      "group": "Kehadiran Ibadah Umum",
+      "dtype": "float",
+      "min_val": 0.0,
+      "max_val": 10.0,
+      "valid_range": "≥ 0.0 (standar deviasi bulanan)",
+      "source": "Ekstraksi Statistik Bulanan",
+      "description": "Standar deviasi populasi (ddof=0) jumlah kehadiran per bulan sepanjang 12 bulan periode dasar.",
+      "example": 1.15,
+      "aliases": [
+        "variability",
+        "variabilitas",
+        "variability_base"
+      ]
+    },
+    {
+      "key": "Trend_H2_H1_2025",
+      "label_id": "Tren Kehadiran Semester 2 vs 1",
+      "group": "Kehadiran Ibadah Umum",
+      "dtype": "integer",
+      "min_val": -30,
+      "max_val": 30,
+      "valid_range": "-26 s.d. +26",
+      "source": "Ekstraksi Momentum Semester",
+      "description": "Selisih total kehadiran Semester 2 (Jul–Des) dikurangi Semester 1 (Jan–Jun). Nilai negatif menandakan tren menurun.",
+      "example": -4,
+      "aliases": [
+        "trend_h2_h1",
+        "tren_h2_h1",
+        "trend_h2_h1_base"
+      ]
+    },
+    {
+      "key": "Rasio_Hari_Raya",
+      "label_id": "Rasio Kehadiran Hari Raya",
+      "group": "Kehadiran Ibadah Umum",
+      "dtype": "float",
+      "min_val": 0.0,
+      "max_val": 1.0,
+      "valid_range": "0.00 – 1.00 (proporsi 9 Hari Raya)",
+      "source": "Presensi 9 Hari Raya Gerejawi",
+      "description": "Proporsi kehadiran pada 9 momen Hari Raya gerejawi (Rabu Abu s.d. Malam Tahun Baru).",
+      "example": 0.44,
+      "aliases": [
+        "rasio_hari_raya_base",
+        "holiday_ratio"
+      ]
+    },
+    {
+      "key": "Total_Hadir_Komisi_2025",
+      "label_id": "Kehadiran Komisi (PW / Usindah)",
+      "group": "Keterlibatan Komisi & Keluarga",
+      "dtype": "integer",
+      "min_val": 0,
+      "max_val": 100,
+      "valid_range": "≥ 0 kehadiran",
+      "source": "Presensi Komisi PW & Usindah",
+      "description": "Total frekuensi kehadiran pada kegiatan Komisi Persekutuan Wanita (PW) dan Usia Indah (Usindah) pada periode dasar.",
+      "example": 3,
+      "aliases": [
+        "total_hadir_komisi",
+        "hadir_komisi",
+        "aktif_komisi_2025"
+      ]
+    },
+    {
+      "key": "Jumlah_Anak_Aktif_2025",
+      "label_id": "Jumlah Anak/Remaja Aktif",
+      "group": "Keterlibatan Komisi & Keluarga",
+      "dtype": "integer",
+      "min_val": 0,
+      "max_val": 20,
+      "valid_range": "≥ 0 anak",
+      "source": "Sekolah Minggu (Fuzzy Matching Alamat >90%)",
+      "description": "Jumlah anak/remaja serumah yang tercatat aktif di Sekolah Minggu/Remaja melalui tautan alamat tingkat rumah tangga.",
+      "example": 1,
+      "aliases": [
+        "jumlah_anak_aktif",
+        "anak_aktif",
+        "jumlah_anak_aktif_base"
+      ]
+    },
+    {
+      "key": "Anak_Berhenti",
+      "label_id": "Indikator Anak Berhenti Hadir",
+      "group": "Keterlibatan Komisi & Keluarga",
+      "dtype": "binary",
+      "min_val": 0,
+      "max_val": 1,
+      "allowed_values": [
+        0,
+        1
+      ],
+      "valid_range": "0 (Tidak) / 1 (Ya)",
+      "source": "Perbandingan Sekolah Minggu Periode Awal vs Dasar",
+      "description": "Indikator biner bernilai 1 jika rumah tangga memiliki anak aktif pada periode awal namun turun menjadi 0 pada periode dasar.",
+      "example": 0,
+      "aliases": [
+        "anak_berhenti_hadir",
+        "indikator_anak_berhenti"
+      ]
+    }
+  ],
+  "non_input_schema": [
+    {
+      "key": "Nomor",
+      "label_id": "ID Anonim Jemaat",
+      "role": "Identifier / Primary Key",
+      "model_input": false,
+      "reason": "Identitas anonim unik jemaat, dikecualikan dari fitur model untuk mencegah identifier leakage."
+    },
+    {
+      "key": "Alamat",
+      "label_id": "Alamat Rumah Tangga",
+      "role": "Kunci Tautan Rumah Tangga & Info TPW",
+      "model_input": false,
+      "reason": "Hanya digunakan untuk fuzzy string matching (>90%) data anak dan informasi kunjungan TPW; tidak dimasukkan ke model."
+    },
+    {
+      "key": "Total_Hadir_2026",
+      "label_id": "Total Hadir Periode Target (2026)",
+      "role": "Outcome Masa Depan (Locked Out)",
+      "model_input": false,
+      "reason": "Periode observasi target; dilarang keras masuk ke matriks fitur (zero temporal data leakage)."
+    },
+    {
+      "key": "Risiko_Turun",
+      "label_id": "Label Target (Aman / Berisiko)",
+      "role": "Target Klasifikasi Biner (Y)",
+      "model_input": false,
+      "reason": "Variabel target supervisi (0 = Aman, 1 = Berisiko) yang dipelajari dan diprediksi oleh model."
+    }
+  ]
+}

@@ -31,16 +31,17 @@ File disimpan di:
 - frontend/public/sheets/kunjungan_tpw.csv
 """
 
+import json
 import os
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.worksheet.datavalidation import DataValidation
-from openpyxl.utils import get_column_letter
 
 
-def generate_template():
+def generate_template(preserve_existing_rank: bool = True):
     dash_path = os.path.join("outputs", "dashboard", "dashboard_data.csv")
+    metrics_path = os.path.join("outputs", "dashboard", "model_metrics.json")
     out_dirs = [
         os.path.join("outputs", "sheets"),
         os.path.join("frontend", "public", "sheets"),
@@ -54,24 +55,40 @@ def generate_template():
 
     df = pd.read_csv(dash_path)
 
+    # Read active model & threshold dynamically from model_metrics.json
+    selected_model = "random_forest"
+    active_thresh = 0.45
+    if os.path.exists(metrics_path):
+        with open(metrics_path, "r", encoding="utf-8") as f:
+            metrics = json.load(f)
+        selected_model = metrics.get("selected_model", "random_forest")
+        active_thresh = float(
+            metrics.get("models", {}).get(selected_model, {}).get("threshold", 0.45)
+        )
+
+    prob_col = "RF_Prob" if selected_model == "random_forest" else "XGB_Prob"
+
     # 1. Authoritative status label
-    rf_thresh = 0.45
-    df["RF_Risk_Label"] = df["RF_Prob"].apply(lambda x: "Berisiko" if x >= rf_thresh else "Aman")
-    df.loc[df["Total_Hadir_2025"] == 0, "RF_Risk_Label"] = "Tidak Aktif"
+    df["Active_Risk_Label"] = df[prob_col].apply(
+        lambda x: "Berisiko" if x >= active_thresh else "Aman"
+    )
+    df.loc[df["Total_Hadir_2025"] == 0, "Active_Risk_Label"] = "Tidak Aktif"
 
     # 2. Urutan 100% IDENTIK dengan Authoritative Rank:
-    # Mempertahankan urutan Peringkat dari kunjungan_tpw.csv secara deterministik jika sudah ada
     kunjungan_csv = os.path.join("outputs", "sheets", "kunjungan_tpw.csv")
-    if os.path.exists(kunjungan_csv):
+    if preserve_existing_rank and os.path.exists(kunjungan_csv):
         df_ranks = pd.read_csv(kunjungan_csv, usecols=["Nomor", "Peringkat"])
-        rank_map = dict(zip(df_ranks["Nomor"].astype(str), df_ranks["Peringkat"].astype(int)))
-        df["_rank"] = df["Nomor"].astype(str).map(rank_map).fillna(9999).astype(int)
-        authoritative_df = df.sort_values(by="_rank", ascending=True).drop(columns=["_rank"]).reset_index(drop=True)
-    else:
-        df_sorted = df.sort_values(by="RF_Prob", ascending=False)
-        active = df_sorted[df_sorted["RF_Risk_Label"] != "Tidak Aktif"]
-        inactive = df_sorted[df_sorted["RF_Risk_Label"] == "Tidak Aktif"].copy()
-        inactive["_nomor_num"] = inactive["Nomor"].astype(int)
+        if len(df_ranks) == len(df):
+            rank_map = dict(zip(df_ranks["Nomor"].astype(str), df_ranks["Peringkat"].astype(int)))
+            df["_rank"] = df["Nomor"].astype(str).map(rank_map).fillna(9999).astype(int)
+            authoritative_df = df.sort_values(by="_rank", ascending=True).drop(columns=["_rank"]).reset_index(drop=True)
+        else:
+            preserve_existing_rank = False
+    if not preserve_existing_rank or not os.path.exists(kunjungan_csv):
+        df_sorted = df.sort_values(by=[prob_col, "Nomor"], ascending=[False, True])
+        active = df_sorted[df_sorted["Active_Risk_Label"] != "Tidak Aktif"]
+        inactive = df_sorted[df_sorted["Active_Risk_Label"] == "Tidak Aktif"].copy()
+        inactive["_nomor_num"] = pd.to_numeric(inactive["Nomor"], errors="coerce").fillna(999999)
         inactive = inactive.sort_values(by="_nomor_num", ascending=True).drop(columns=["_nomor_num"])
         authoritative_df = pd.concat([active, inactive]).reset_index(drop=True)
 
@@ -80,10 +97,10 @@ def generate_template():
     template_df["Peringkat"] = range(1, len(authoritative_df) + 1)
     template_df["Nomor"] = authoritative_df["Nomor"].astype(str)
     template_df["Wilayah"] = authoritative_df["Wilayah"].astype(str)
-    template_df["Status_Prioritas"] = authoritative_df["RF_Risk_Label"]
-    template_df["Probabilitas_Risiko"] = (authoritative_df["RF_Prob"] * 100).round(2).astype(str) + "%"
+    template_df["Status_Prioritas"] = authoritative_df["Active_Risk_Label"]
+    template_df["Probabilitas_Risiko"] = (authoritative_df[prob_col] * 100).round(2).astype(str) + "%"
     # Untuk yang Tidak Aktif, beri tanda N/A persis seperti tampilan dasbor
-    template_df.loc[authoritative_df["RF_Risk_Label"] == "Tidak Aktif", "Probabilitas_Risiko"] = "N/A"
+    template_df.loc[authoritative_df["Active_Risk_Label"] == "Tidak Aktif", "Probabilitas_Risiko"] = "N/A"
 
     template_df["Status_Kunjungan"] = "Belum Dikunjungi"
     template_df["Tanggal_Kunjungan"] = ""
@@ -262,7 +279,7 @@ def generate_template():
     template_df.to_csv(csv_public_path, index=False)
     template_df.to_csv(os.path.join("frontend", "outputs", "sheets", "kunjungan_tpw.csv"), index=False)
 
-    print(f"[OK] Template Kunjungan TPW berhasil diselaraskan 100% dengan Dasbor Frontend!")
+    print("[OK] Template Kunjungan TPW berhasil diselaraskan 100% dengan Dasbor Frontend!")
     print(f" - Excel (.xlsx): {xlsx_public_path} ({row_count} baris jemaat)")
     print(f" - CSV (.csv): {csv_public_path}")
     print(f" - Top 3: {template_df.iloc[0]['Nomor']}, {template_df.iloc[1]['Nomor']}, {template_df.iloc[2]['Nomor']}")

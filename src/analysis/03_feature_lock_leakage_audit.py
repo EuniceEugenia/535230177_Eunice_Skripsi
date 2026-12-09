@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.append(os.path.dirname(__file__))
-from feature_engineering import FEATURES, TARGET, ID_COL, EXCLUDED
+from feature_engineering import TARGET, ID_COL, EXCLUDED
 
 # Create output dir
 os.makedirs('outputs/audit/phase_3c_feature_lock', exist_ok=True)

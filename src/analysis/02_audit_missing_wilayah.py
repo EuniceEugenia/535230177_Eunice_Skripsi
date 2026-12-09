@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 import scipy.stats as stats
 import os
 import matplotlib.pyplot as plt
@@ -78,17 +77,17 @@ print("\n=== F. Statistical tests ===")
 # Chi-square for Target
 contingency_target = pd.crosstab(df['Wilayah_Missing'], df['Risiko_Turun'])
 chi2_target, p_target, dof_target, expected_target = stats.chi2_contingency(contingency_target)
-print(f"Chi-square test for Target vs Missingness:")
-print(f"H0: Risiko_Turun independent of Wilayah missingness")
-print(f"H1: Risiko_Turun associated with Wilayah missingness")
+print("Chi-square test for Target vs Missingness:")
+print("H0: Risiko_Turun independent of Wilayah missingness")
+print("H1: Risiko_Turun associated with Wilayah missingness")
 print(f"p-value = {p_target:.4f}")
 
 # Chi-square for Gender
 contingency_gender = pd.crosstab(df['Wilayah_Missing'], df['Gender'])
 chi2_gender, p_gender, dof_gender, expected_gender = stats.chi2_contingency(contingency_gender)
-print(f"\nChi-square test for Gender vs Missingness:")
-print(f"H0: Gender independent of Wilayah missingness")
-print(f"H1: Gender associated with Wilayah missingness")
+print("\nChi-square test for Gender vs Missingness:")
+print("H0: Gender independent of Wilayah missingness")
+print("H1: Gender associated with Wilayah missingness")
 print(f"p-value = {p_gender:.4f}")
 
 # Mann-Whitney U for Attendance
@@ -98,7 +97,7 @@ for col in attendance_cols:
     stat, p = stats.mannwhitneyu(m_group[col], f_group[col], alternative='two-sided')
     print(f"\nMann-Whitney U test for {col}:")
     print(f"H0: Distribution of {col} is the same across missing and filled Wilayah")
-    print(f"H1: Distribution differs")
+    print("H1: Distribution differs")
     print(f"p-value = {p:.4f}")
 
 # Export summary to CSV

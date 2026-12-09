@@ -1,0 +1,6 @@
+drop_threshold_pct,label_rule,is_selected,berisiko_count,berisiko_pct,align_ge_8wk_absent_pct,align_ge_3mo_absent_pct,rf_cv_f1,rf_cv_auc,xgb_cv_f1,xgb_cv_auc
+30,Penurunan > 30% & Komisi 2026 = 0,False,262,28.02,88.17,67.18,0.5812,0.7806,0.6049,0.7857
+40,Penurunan > 40% & Komisi 2026 = 0,False,228,24.39,94.3,76.75,0.5662,0.8001,0.5635,0.8008
+50,Penurunan > 50% & Komisi 2026 = 0,True,182,19.47,97.8,89.01,0.5579,0.8347,0.5241,0.8383
+60,Penurunan > 60% & Komisi 2026 = 0,False,163,17.43,99.39,92.02,0.5175,0.8413,0.5281,0.8437
+70,Penurunan > 70% & Komisi 2026 = 0,False,139,14.87,99.28,98.56,0.5421,0.8642,0.5113,0.8727

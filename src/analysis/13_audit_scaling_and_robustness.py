@@ -19,20 +19,19 @@ os.makedirs(audit_dir, exist_ok=True)
 
 # 1. Load Data & Enhanced Features
 sys.path.append(os.path.dirname(__file__))
-from feature_engineering import generate_enhanced_features, load_thresholds  # noqa: E402
+from feature_engineering import (  # noqa: E402
+    FEATURES,
+    TARGET,
+    generate_enhanced_features,
+    load_thresholds,
+    normalize_categorical_columns,
+)
 
 df = pd.read_csv('dataset/processed/dataset_jemaat_final.csv')
 df = generate_enhanced_features(df)
 
-FEATURES = ["Gender", "Wilayah", "Total_Hadir_2024", "Total_Hadir_2025",
-            "Active_Months_2025", "Variability_2025", "Trend_H2_H1_2025", "Rasio_Hari_Raya",
-            "Total_Hadir_Komisi_2025", "Jumlah_Anak_Aktif_2025", "Anak_Berhenti"]
-TARGET = "Risiko_Turun"
-
-X = df[FEATURES].copy()
+X = normalize_categorical_columns(df[FEATURES].copy())
 y = df[TARGET].copy()
-X["Wilayah"] = X["Wilayah"].apply(lambda x: str(int(x)) if isinstance(x, float) and pd.notna(x) else (str(x) if pd.notna(x) else 'Unknown'))
-X["Gender"] = X["Gender"].fillna('Unknown').astype(str)
 
 preprocessor = joblib.load(f'{model_dir}/preprocessor.pkl')
 X_proc_raw = preprocessor.transform(X)
