@@ -11,7 +11,7 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       try {
         const data = await getMe();
-        setUser(data.email);
+        setUser({ email: data.email });
       } catch (error) {
         setUser(null);
       } finally {
@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     await apiLogin(email, password);
     const data = await getMe();
-    setUser(data.email);
+    setUser({ email: data.email });
   };
 
   const logout = async () => {

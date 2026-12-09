@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getMembers, getMemberDetail, getMemberShap } from '../services/api';
+import { getMembers, getMemberDetail, getMemberShap, getModels, getMetadata } from '../services/api';
 import RiskBadge from '../components/RiskBadge';
 import CustomSelect from '../components/CustomSelect';
 import { MemberDetailSkeleton } from '../components/skeleton';
@@ -27,12 +27,12 @@ const MemberDetail = () => {
   
   const [member, setMember] = useState(null);
   const [shapData, setShapData] = useState(null);
+  const [modelsData, setModelsData] = useState(null);
+  const [metadata, setMetadata] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [holidayModalOpen, setHolidayModalOpen] = useState(false);
   const [isTechnicalOpen, setIsTechnicalOpen] = useState(false);
-  
-  const [modelChoice, setModelChoice] = useState('Random Forest');
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -40,16 +40,18 @@ const MemberDetail = () => {
   useEffect(() => {
     const fetchList = async () => {
       try {
-        const result = await getMembers();
+        const [result, mData, metaRes] = await Promise.all([
+          getMembers(),
+          getModels().catch(() => null),
+          getMetadata().catch(() => null),
+        ]);
+        setModelsData(mData);
+        setMetadata(metaRes);
         const sortedMembers = result.members.map(m => m.nomor).sort((a, b) => parseInt(a) - parseInt(b));
         setMembersList(sortedMembers);
         if (sortedMembers.length > 0) {
           const queryParams = new URLSearchParams(location.search);
           const initialId = queryParams.get('id');
-          const initialModel = queryParams.get('modelChoice');
-          if (initialModel && (initialModel === 'Random Forest' || initialModel === 'XGBoost')) {
-            setModelChoice(initialModel);
-          }
           if (initialId && result.members.find(m => m.nomor === initialId)) {
             setSelectedNomor(initialId);
           } else {
@@ -107,6 +109,14 @@ const MemberDetail = () => {
 
   if (!membersList.length) return <div className="text-gray-500 p-8 text-center">Memuat daftar jemaat...</div>;
 
+  const activeModelKey = member?.selected_model || metadata?.selected_model || 'random_forest';
+  const runnerModelKey = activeModelKey === 'xgboost' ? 'random_forest' : 'xgboost';
+  const activeModelLabel = activeModelKey === 'xgboost' ? 'XGBoost' : 'Random Forest';
+  const runnerModelLabel = runnerModelKey === 'xgboost' ? 'XGBoost' : 'Random Forest';
+  const activePred = member?.predictions?.[activeModelKey];
+  const runnerPred = member?.predictions?.[runnerModelKey];
+  const activeF1 = modelsData?.[activeModelKey]?.f1_score;
+
   return (
     <div className="max-w-6xl mx-auto pb-10">
       {/* Navigation Header */}
@@ -163,7 +173,7 @@ const MemberDetail = () => {
               {/* Status Badge from Selected Model */}
               <div className="flex items-center gap-2 self-start md:self-auto bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg border border-white/20">
                 <span className="text-xs text-purple-100 font-medium">Status Risiko:</span>
-                <RiskBadge status={member.predictions.random_forest.class} />
+                <RiskBadge status={activePred.class} />
               </div>
             </div>
 
@@ -202,21 +212,21 @@ const MemberDetail = () => {
             totalHadir2025={member.features.Total_Hadir_2025} 
           />
 
-          {/* Predictive Classification Result (Authoritative Random Forest Model) */}
+          {/* Predictive Classification Result (Dynamic Selected Model) */}
           <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-100 gap-2">
               <div>
                 <h3 className="text-lg font-bold text-gray-900">Hasil Prediksi Risiko Keaktifan</h3>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Estimasi probabilitas jemaat mengalami penurunan keaktifan ibadah lebih dari 50% di tahun 2026.
+                  Estimasi probabilitas jemaat mengalami penurunan keaktifan ibadah lebih dari 50% pada periode target.
                 </p>
               </div>
               <div className="flex items-center gap-2 self-start sm:self-auto">
                 <span className="text-[11px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-md">
-                  Model Acuan: Random Forest
+                  Model Acuan: {activeModelLabel}
                 </span>
                 <span className="text-xs text-gray-400">
-                  Ambang Batas: <strong>{member.predictions.random_forest.threshold}</strong>
+                  Ambang Batas: <strong>{activePred.threshold}</strong>
                 </span>
               </div>
             </div>
@@ -224,41 +234,42 @@ const MemberDetail = () => {
             <div className="py-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex items-baseline gap-4">
                 <div className="text-4xl sm:text-5xl font-extrabold text-primary">
-                  {member.predictions.random_forest.class === 'Tidak Aktif' ? (
+                  {activePred.class === 'Tidak Aktif' ? (
                     <span className="text-gray-400 font-medium">N/A</span>
                   ) : (
-                    `${(member.predictions.random_forest.probability * 100).toFixed(1)}%`
+                    `${(activePred.probability * 100).toFixed(1)}%`
                   )}
                 </div>
                 <div>
                   <div className="text-sm font-semibold text-gray-800">
-                    {member.predictions.random_forest.class === 'Tidak Aktif' 
-                      ? 'Status: Tidak Aktif (Arsip)' 
+                    {activePred.class === 'Tidak Aktif'
+                      ? 'Status: Tidak Aktif (Arsip)'
                       : 'Probabilitas Risiko Penurunan Keaktifan'}
                   </div>
                   <div className="text-xs text-gray-500 mt-0.5">
-                    {member.predictions.random_forest.class === 'Berisiko' && 
+                    {activePred.class === 'Berisiko' &&
                       'Terindikasi memiliki probabilitas tinggi mengalami penurunan kehadiran ibadah lebih dari 50%.'}
-                    {member.predictions.random_forest.class === 'Aman' && 
+                    {activePred.class === 'Aman' &&
                       'Pola presensi stabil dan konsisten. Risiko penurunan keaktifan tergolong rendah.'}
-                    {member.predictions.random_forest.class === 'Tidak Aktif' && 
-                      'Tidak memiliki catatan kehadiran di 2025, diklasifikasikan sebagai jemaat tidak aktif.'}
+                    {activePred.class === 'Tidak Aktif' &&
+                      'Tidak memiliki catatan kehadiran pada periode dasar (arsip tidak aktif atau jemaat baru / cold-start), sehingga tidak masuk prioritas penurunan keaktifan.'}
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center gap-3 bg-gray-50 px-4 py-3 rounded-lg border border-gray-200 self-start md:self-auto">
                 <span className="text-xs font-medium text-gray-600">Status Prediksi:</span>
-                <RiskBadge status={member.predictions.random_forest.class} />
+                <RiskBadge status={activePred.class} />
               </div>
             </div>
 
             <div className="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-gray-500">
               <span>
-                Model terbaik berdasarkan F1-Score (0.6061) dan stabilitas lintas seed.
+                Model terpilih secara empiris berdasarkan F1-Score tertinggi
+                {activeF1 != null ? ` (${activeF1.toFixed(4)})` : ''} dan evaluasi data uji.
               </span>
               <span className="text-[11px] text-gray-400">
-                Kandidat XGBoost: {member.predictions.xgboost.class === 'Tidak Aktif' ? 'N/A' : `${(member.predictions.xgboost.probability * 100).toFixed(1)}%`} ({member.predictions.xgboost.class}) &bull; Rincian komparasi ada di menu Informasi Model
+                Kandidat {runnerModelLabel}: {runnerPred.class === 'Tidak Aktif' ? 'N/A' : `${(runnerPred.probability * 100).toFixed(1)}%`} ({runnerPred.class}) &bull; Rincian komparasi ada di menu Informasi Model
               </span>
             </div>
           </div>
@@ -275,9 +286,9 @@ const MemberDetail = () => {
                     Penasaran Bagaimana Hasil Prediksi Ini Dihitung?
                   </h4>
                   <p className="text-xs text-gray-600 mt-0.5">
-                    {isTechnicalOpen 
-                      ? 'Menampilkan 9 indikator keaktifan historis dan transparansi faktor penentu keputusan AI (SHAP).' 
-                      : 'Klik tombol di samping untuk membuka transparansi faktor ilmiah dan kontribusi fitur prediksi.'}
+                    {isTechnicalOpen
+                      ? 'Menampilkan lengkap 11 variabel input model (2 demografi + 9 historis/komisi/keluarga) dan transparansi faktor penentu SHAP.'
+                      : 'Klik tombol di samping untuk membuka rincian 11 variabel input model dan kontribusi fitur prediksi.'}
                   </p>
                 </div>
               </div>
@@ -287,26 +298,26 @@ const MemberDetail = () => {
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-opacity-90 text-white font-semibold text-xs sm:text-sm rounded-lg shadow-sm hover:shadow transition-all shrink-0 self-start sm:self-auto"
               >
                 <span>{isTechnicalOpen ? 'Tutup Rincian Teknis' : 'Mau Tahu Perhitungannya?'}</span>
-                <ChevronDown 
-                  size={18} 
-                  className={`transition-transform duration-300 ${isTechnicalOpen ? 'rotate-180' : ''}`} 
+                <ChevronDown
+                  size={18}
+                  className={`transition-transform duration-300 ${isTechnicalOpen ? 'rotate-180' : ''}`}
                 />
               </button>
             </div>
           </div>
 
-          {/* Collapsible Technical Section: 9 Features + SHAP Local */}
+          {/* Collapsible Technical Section: 11 Input Features + SHAP Local */}
           {isTechnicalOpen && (
             <div className="space-y-6 pt-1">
-              {/* Historical Feature Indicators (9 Features Basis Model 2024–2025) */}
+              {/* All 11 Locked Model Input Variables */}
               <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                 <div className="mb-4 pb-3 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <div>
                     <h3 className="text-lg font-bold text-gray-800">
-                      Indikator Kehadiran & Profil (Basis Model 2024–2025)
+                      11 Variabel Input Model (2 Demografi + 9 Kehadiran &amp; Keluarga)
                     </h3>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      9 variabel historis yang dianalisis oleh model prediktif untuk mengevaluasi konsistensi presensi jemaat.
+                      Seluruh 11 atribut masukan terkunci yang diproses model prediktif ({metadata?.periods?.feature_period_label || '2024–2025'}).
                     </p>
                   </div>
                   <span className="text-[11px] text-gray-400 italic">
@@ -314,52 +325,62 @@ const MemberDetail = () => {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                  <FeatureCard 
-                    title="Hadir 2024" 
-                    value={member.features.Total_Hadir_2024 != null ? `${member.features.Total_Hadir_2024} dari 8` : null} 
-                    tooltip="Ibadah Minggu Reguler yang dihadiri di tahun 2024 (terhitung efektif sejak 10 Nov - 31 Des 2024)."
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                  <FeatureCard
+                    title="1. Jenis Kelamin"
+                    value={member.gender}
+                    tooltip="Atribut demografi kategorikal (Gender: Pria / Wanita / Unknown) yang di-encode ke dalam model."
                   />
-                  <FeatureCard 
-                    title="Hadir 2025" 
-                    value={member.features.Total_Hadir_2025 != null ? `${member.features.Total_Hadir_2025} dari 52` : null} 
-                    tooltip="Ibadah Minggu Reguler yang dihadiri selama setahun penuh (Januari - Desember 2025)."
+                  <FeatureCard
+                    title="2. Wilayah Domisili"
+                    value={member.wilayah === 'Unknown' ? 'Tidak Diketahui' : member.wilayah}
+                    tooltip="Atribut demografi kategorikal (Wilayah Pelayanan 1–12, Luar Kota, atau Unknown)."
                   />
-                  <FeatureCard 
-                    title="Bulan Aktif '25" 
-                    value={member.features.Active_Months_2025} 
-                    tooltip="Jumlah bulan aktif di tahun 2025 (berapa banyak bulan berbeda di mana jemaat hadir minimal 1 kali)."
+                  <FeatureCard
+                    title="3. Hadir 2024"
+                    value={member.features.Total_Hadir_2024 != null ? `${member.features.Total_Hadir_2024} dari 8` : null}
+                    tooltip="Ibadah Minggu Reguler yang dihadiri pada periode awal (efektif 10 Nov - 31 Des 2024)."
                   />
-                  <FeatureCard 
-                    title="Variabilitas '25" 
-                    value={member.features.Variability_2025?.toFixed(2)} 
-                    tooltip="Tingkat ketidakkonsistenan kehadiran di 2025. Dihitung dari standar deviasi kehadiran bulanan (makin tinggi nilainya, makin tidak menentu pola kehadirannya)."
+                  <FeatureCard
+                    title="4. Hadir 2025"
+                    value={member.features.Total_Hadir_2025 != null ? `${member.features.Total_Hadir_2025} dari 52` : null}
+                    tooltip="Ibadah Minggu Reguler yang dihadiri selama setahun penuh periode dasar (52 Minggu)."
                   />
-                  <FeatureCard 
-                    title="Tren H2 vs H1" 
-                    value={member.features.Trend_H2_H1_2025} 
-                    tooltip="Tren perubahan kehadiran di 2025. Dihitung dari total hadir Semester 2 (Jul-Des) dikurangi Semester 1 (Jan-Jun). Nilai negatif = tren menurun."
+                  <FeatureCard
+                    title="5. Bulan Aktif '25"
+                    value={member.features.Active_Months_2025}
+                    tooltip="Jumlah bulan aktif di periode dasar (berapa banyak bulan berbeda di mana jemaat hadir minimal 1 kali)."
                   />
-                  <FeatureCard 
-                    title="Rasio Hari Raya" 
-                    value={member.features.Rasio_Hari_Raya != null ? `${(member.features.Rasio_Hari_Raya * 100).toFixed(0)}%` : null} 
-                    tooltip="Tingkat kehadiran jemaat khusus pada kebaktian Hari Raya (Paskah, Natal, dsb) dari total 9 Hari Raya di tahun 2025. Klik untuk rincian."
+                  <FeatureCard
+                    title="6. Variabilitas '25"
+                    value={member.features.Variability_2025?.toFixed(2)}
+                    tooltip="Tingkat ketidakkonsistenan kehadiran (standar deviasi kehadiran bulanan)."
+                  />
+                  <FeatureCard
+                    title="7. Tren H2 vs H1"
+                    value={member.features.Trend_H2_H1_2025}
+                    tooltip="Selisih kehadiran Semester 2 (Jul-Des) dikurangi Semester 1 (Jan-Jun). Nilai negatif = tren menurun."
+                  />
+                  <FeatureCard
+                    title="8. Rasio Hari Raya"
+                    value={member.features.Rasio_Hari_Raya != null ? `${(member.features.Rasio_Hari_Raya * 100).toFixed(0)}%` : null}
+                    tooltip="Proporsi kehadiran pada 9 momen kebaktian Hari Raya gerejawi. Klik untuk rincian."
                     onClick={() => setHolidayModalOpen(true)}
                   />
-                  <FeatureCard 
-                    title="Hadir Komisi" 
-                    value={`${member.features.Total_Hadir_Komisi_2025 || 0} kali`} 
-                    tooltip="Frekuensi kehadiran jemaat dalam kegiatan Komisi (PW/Usindah) pada tahun 2025."
+                  <FeatureCard
+                    title="9. Hadir Komisi"
+                    value={`${member.features.Total_Hadir_Komisi_2025 || 0} kali`}
+                    tooltip="Total frekuensi kehadiran jemaat dalam kegiatan Komisi PW/Usindah (Total_Hadir_Komisi_2025)."
                   />
-                  <FeatureCard 
-                    title="Anak Aktif '25" 
-                    value={member.features.Jumlah_Anak_Aktif_2025} 
-                    tooltip="Jumlah anak (Sekolah Minggu/Remaja) yang tertaut dengan jemaat ini pada tahun 2025."
+                  <FeatureCard
+                    title="10. Anak Aktif '25"
+                    value={member.features.Jumlah_Anak_Aktif_2025}
+                    tooltip="Jumlah anak/remaja Sekolah Minggu tertaut via Fuzzy Matching Alamat (>90%)."
                   />
-                  <FeatureCard 
-                    title="Anak Berhenti" 
-                    value={member.features.Anak_Berhenti === 1 ? 'Ya' : 'Tidak'} 
-                    tooltip="Apakah ada anak dari keluarga jemaat ini yang aktif di 2024 namun berhenti di 2025."
+                  <FeatureCard
+                    title="11. Anak Berhenti"
+                    value={member.features.Anak_Berhenti === 1 ? 'Ya' : 'Tidak'}
+                    tooltip="Indikator biner apakah anak yang aktif pada periode awal berhenti hadir pada periode dasar."
                   />
                 </div>
               </div>
@@ -451,7 +472,7 @@ const MemberDetail = () => {
                     </div>
                   </div>
 
-                  <ShapChart shapData={shapData} />
+                  <ShapChart shapData={shapData} activeModelKey={activeModelKey} />
                 </div>
               )}
             </div>
@@ -473,8 +494,9 @@ const FeatureCard = ({ title, value, tooltip, onClick }) => (
   </div>
 );
 
-const ShapChart = ({ shapData }) => {
-  const contributions = shapData.random_forest_shap;
+const ShapChart = ({ shapData, activeModelKey = 'random_forest' }) => {
+  const contributions =
+    activeModelKey === 'xgboost' ? shapData.xgboost_shap : shapData.random_forest_shap;
   
   const mapped = shapData.features.map((feat, idx) => ({
     feature: feat,

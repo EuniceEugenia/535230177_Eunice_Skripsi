@@ -12,6 +12,7 @@ const Overview = lazy(() => import('./pages/Overview'));
 const PriorityJemaat = lazy(() => import('./pages/PriorityJemaat'));
 const MemberDetail = lazy(() => import('./pages/MemberDetail'));
 const ModelInfo = lazy(() => import('./pages/ModelInfo'));
+const AdminDataManagement = lazy(() => import('./pages/AdminDataManagement'));
 const About = lazy(() => import('./pages/About'));
 const Login = lazy(() => import('./pages/Login'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -39,21 +40,20 @@ const DashboardLayout = () => {
 
   return (
     <div className="flex h-screen w-full bg-bg overflow-hidden">
-      <Sidebar 
-        isOpen={isSidebarOpen} 
-        setIsOpen={setIsSidebarOpen} 
+      <Sidebar
+        isOpen={isSidebarOpen}
+        setIsOpen={setIsSidebarOpen}
         onOpenPdfModal={() => setIsPdfModalOpen(true)}
       />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Topbar for burger */}
         <header className="h-16 bg-white border-b border-gray-200 flex items-center px-4 shrink-0 shadow-sm z-10">
-           <button 
-             onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-             className="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
-             aria-label="Toggle navigation menu"
-           >
-             <Menu size={24} />
-           </button>
+          <button
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
+            aria-label="Toggle navigation menu"
+          >
+            <Menu size={24} />
+          </button>
         </header>
         <main id="main-scroll-container" className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8 flex flex-col">
           <div className="flex-1">
@@ -62,18 +62,17 @@ const DashboardLayout = () => {
             </Suspense>
           </div>
           <p className="mt-8 px-1 text-xs leading-relaxed text-gray-400 text-center">
-            <span className="font-semibold text-gray-500">Catatan:</span> Probabilitas dan hasil pada dashboard ini merupakan prediksi model yang 
-            dapat mengandung kekeliruan (termasuk potensi perbedaan urutan antarmodel). <br></br>Nilai prediksi ini 
-            menunjukkan perkiraan risiko penurunan keaktifan, bukan tingkat kerajinan, sehingga sebaiknya 
+            <span className="font-semibold text-gray-500">Catatan:</span> Probabilitas dan hasil pada dashboard ini merupakan prediksi model yang
+            dapat mengandung kekeliruan (termasuk potensi perbedaan urutan antarmodel). <br />
+            Nilai prediksi ini menunjukkan perkiraan risiko penurunan keaktifan, bukan tingkat kerajinan, sehingga sebaiknya
             digunakan sebagai informasi pendukung dalam pelayanan dan bukan keputusan mutlak.
           </p>
         </main>
       </div>
 
-      {/* PDF Viewer Modal */}
-      <PdfViewerModal 
-        isOpen={isPdfModalOpen} 
-        onClose={() => setIsPdfModalOpen(false)} 
+      <PdfViewerModal
+        isOpen={isPdfModalOpen}
+        onClose={() => setIsPdfModalOpen(false)}
       />
     </div>
   );
@@ -86,7 +85,7 @@ function App() {
         <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/login" element={<Login />} />
-            
+
             <Route element={<ProtectedRoute />}>
               <Route element={<DashboardLayout />}>
                 <Route path="/" element={<Overview />} />
@@ -94,6 +93,7 @@ function App() {
                 <Route path="/priority" element={<PriorityJemaat />} />
                 <Route path="/member" element={<MemberDetail />} />
                 <Route path="/models" element={<ModelInfo />} />
+                <Route path="/admin" element={<AdminDataManagement />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/tentang" element={<About />} />
                 <Route path="*" element={<NotFound />} />

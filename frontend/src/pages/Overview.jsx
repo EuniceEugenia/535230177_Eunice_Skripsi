@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Plot from 'react-plotly.js';
-import { getMembers, getModels, getStats } from '../services/api';
+import { getMembers, getModels, getStats, getMetadata } from '../services/api';
 import KpiCard from '../components/KpiCard';
 import TooltipIcon from '../components/TooltipIcon';
 import ZoomableImageCard from '../components/ZoomableImageCard';
@@ -148,7 +148,7 @@ const Overview = () => {
   const [data, setData] = useState(null);
   const [modelsData, setModelsData] = useState(null);
   const [statsData, setStatsData] = useState(null);
-  const modelChoice = 'Random Forest';
+  const [metadata, setMetadata] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAnakModalOpen, setIsAnakModalOpen] = useState(false);
   const [isKomisiModalOpen, setIsKomisiModalOpen] = useState(false);
@@ -156,14 +156,16 @@ const Overview = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [result, modelsResult, statsResult] = await Promise.all([
+        const [result, modelsResult, statsResult, metaResult] = await Promise.all([
           getMembers(),
           getModels(),
-          getStats()
+          getStats(),
+          getMetadata().catch(() => null)
         ]);
         setData(result);
         setModelsData(modelsResult);
         setStatsData(statsResult);
+        setMetadata(metaResult);
 
         // Restore scroll position after data is loaded
         setTimeout(() => {
@@ -208,13 +210,18 @@ const Overview = () => {
   if (!data || !modelsData || !statsData) return <div className="text-red-500">Failed to load data.</div>;
 
   const total = data.total;
+  const selectedModelKey = metadata?.selected_model || 'random_forest';
+  const modelChoice = selectedModelKey === 'xgboost' ? 'XGBoost' : 'Random Forest';
+  const periods = metadata?.periods || {};
+  const featurePeriodText = periods.feature_period_label || '10 Nov – 31 Des 2024 & Jan – Des 2025';
+  const targetPeriodText = periods.target_period_label || '1 Jan – 19 Jul 2026 (29 Minggu)';
   
   let amanCount = 0;
   let berisikoCount = 0;
   let tidakAktifCount = 0;
 
   data.members.forEach(m => {
-    const rClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
+    const rClass = selectedModelKey === 'xgboost' ? m.xgb_class : m.rf_class;
     if (rClass === 'Aman') amanCount++;
     else if (rClass === 'Berisiko') berisikoCount++;
     else if (rClass === 'Tidak Aktif') tidakAktifCount++;
@@ -224,11 +231,11 @@ const Overview = () => {
   const safePercentage = total > 0 ? ((amanCount / total) * 100).toFixed(0) : 0;
   const inactivePercentage = total > 0 ? ((tidakAktifCount / total) * 100).toFixed(0) : 0;
 
-  const currentModelMetrics = modelChoice === 'Random Forest' ? modelsData.random_forest : modelsData.xgboost;
+  const currentModelMetrics = selectedModelKey === 'xgboost' ? modelsData.xgboost : modelsData.random_forest;
 
   const wilayahMap = {};
   data.members.forEach(m => {
-    const rClass = modelChoice === 'Random Forest' ? m.rf_class : m.xgb_class;
+    const rClass = selectedModelKey === 'xgboost' ? m.xgb_class : m.rf_class;
     const w = m.wilayah || 'Unknown';
     if (!wilayahMap[w]) {
       wilayahMap[w] = { total: 0, aman: 0, berisiko: 0, tidakAktif: 0, amanList: [], berisikoList: [], tidakAktifList: [] };
@@ -268,13 +275,13 @@ const Overview = () => {
         <Database size={14} className="text-primary shrink-0 mt-[2px]" />
         <div className="leading-relaxed space-y-0.5">
           <div>
-            <strong className="font-semibold text-gray-700">Informasi Dataset:</strong> Diekstrak dari aplikasi pihak ketiga (Gerejasoft).
+            <strong className="font-semibold text-gray-700">Informasi Dataset:</strong> {metadata?.source_filename || 'Diekstrak dari aplikasi Gerejasoft (GKB)'} ({total.toLocaleString('id-ID')} jemaat unik).
           </div>
           <div>
-            Model dilatih menggunakan riwayat kehadiran 2024 (mulai efektif 10 Nov - 31 Des) dan 2025 (1 Jan - 31 Des).
+            Periode fitur prediktif: <strong>{featurePeriodText}</strong>.
           </div>
           <div>
-            Model dievaluasi pada periode berjalan 2026 (1 Jan - 19 Jul).
+            Periode evaluasi target: <strong>{targetPeriodText}</strong>.
           </div>
         </div>
       </div>
@@ -434,7 +441,7 @@ const Overview = () => {
                   <Network size={22} />
                 </div>
                 <div>
-                  <span className="font-bold text-gray-900 text-base block">Random Forest Classifier</span>
+                  <span className="font-bold text-gray-900 text-base block">{modelChoice} Classifier</span>
                   <span className="text-xs text-gray-500">Ambang Batas (Threshold): <strong>{currentModelMetrics.threshold}</strong></span>
                 </div>
               </div>

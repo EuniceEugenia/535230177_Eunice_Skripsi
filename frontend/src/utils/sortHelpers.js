@@ -38,11 +38,14 @@ export const compareMembers = ({
   field,
   direction = 'asc',
   rankMap,
-  visitsMap
+  visitsMap,
+  selectedModel = 'random_forest'
 }) => {
   const dirFactor = direction === 'desc' ? -1 : 1;
+  const clsKey = selectedModel === 'xgboost' ? 'xgb_class' : 'rf_class';
+  const probKey = selectedModel === 'xgboost' ? 'xgb_probability' : 'rf_probability';
 
-  // Tie-breaker sekunder deterministik: urutkan berdasarkan Peringkat Prioritas (1..935), lalu Nomor
+  // Tie-breaker sekunder deterministik: urutkan berdasarkan Peringkat Prioritas, lalu Nomor
   const tieBreak = () => {
     const rankA = a.ranking ?? rankMap?.get(a.nomor) ?? 99999;
     const rankB = b.ranking ?? rankMap?.get(b.nomor) ?? 99999;
@@ -73,14 +76,14 @@ export const compareMembers = ({
 
     case 'probability': {
       // Jemaat 'Tidak Aktif' tidak memiliki probabilitas (N/A) -> diletakkan di akhir secara deterministik
-      const isInactiveA = a.rf_class === 'Tidak Aktif';
-      const isInactiveB = b.rf_class === 'Tidak Aktif';
+      const isInactiveA = a[clsKey] === 'Tidak Aktif';
+      const isInactiveB = b[clsKey] === 'Tidak Aktif';
       if (isInactiveA && !isInactiveB) return 1;
       if (!isInactiveA && isInactiveB) return -1;
       if (isInactiveA && isInactiveB) return tieBreak();
 
-      const pA = a.rf_probability ?? -1;
-      const pB = b.rf_probability ?? -1;
+      const pA = a[probKey] ?? -1;
+      const pB = b[probKey] ?? -1;
       if (Math.abs(pA - pB) > 1e-6) {
         return (pA - pB) * dirFactor;
       }
@@ -103,8 +106,8 @@ export const compareMembers = ({
         }
       };
 
-      const wA = getStatusWeight(a.rf_class, direction);
-      const wB = getStatusWeight(b.rf_class, direction);
+      const wA = getStatusWeight(a[clsKey], direction);
+      const wB = getStatusWeight(b[clsKey], direction);
       if (wA !== wB) return wA - wB;
       return tieBreak();
     }

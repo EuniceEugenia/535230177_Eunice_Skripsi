@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { getMembers, getModels, getKunjungan } from '../services/api';
+import { getMembers, getModels, getKunjungan, getMetadata } from '../services/api';
 import { fetchGoogleSheetsDirect, parseVisitsCsv } from '../utils/sheetSync';
 import RiskBadge from '../components/RiskBadge';
 import { 
@@ -30,6 +30,7 @@ const formatWIBDateTime = (date = new Date()) => {
 const PriorityJemaat = () => {
   const [data, setData] = useState(null);
   const [modelMetrics, setModelMetrics] = useState(null);
+  const [selectedModel, setSelectedModel] = useState('random_forest');
   const [kunjunganData, setKunjunganData] = useState(() => {
     const cached = localStorage.getItem('gkb_kunjungan_cache');
     if (cached) {
@@ -134,7 +135,7 @@ const PriorityJemaat = () => {
       if (field === 'status') return 'Klik untuk mengurutkan (Berisiko dahulu)';
       if (field === 'probability') return 'Klik untuk mengurutkan (Probabilitas Tertinggi dahulu)';
       if (field === 'nomor') return 'Klik untuk mengurutkan nomor ID jemaat (Kecil ke Besar)';
-      if (field === 'wilayah') return 'Klik untuk mengurutkan kode wilayah (1-10)';
+      if (field === 'wilayah') return 'Klik untuk mengurutkan kode wilayah (Wilayah 1–12, Luar Kota, Tidak Diketahui)';
       return `Klik untuk mengurutkan ${label}`;
     }
     // Sedang aktif
@@ -218,13 +219,17 @@ const PriorityJemaat = () => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const [membersResult, modelsResult] = await Promise.all([
-          getMembers(),
-          getModels().catch(() => null)
+        const [membersResult, modelsResult, metaResult] = await Promise.all([
+          getMembers({ sort_by: 'active' }),
+          getModels().catch(() => null),
+          getMetadata().catch(() => null)
         ]);
         setData(membersResult);
         if (modelsResult) {
           setModelMetrics(modelsResult);
+        }
+        if (metaResult?.selected_model) {
+          setSelectedModel(metaResult.selected_model);
         }
 
         // Ambil kunjungan terkini
@@ -324,7 +329,10 @@ const PriorityJemaat = () => {
     }
   };
 
-  // Compute counts and authoritative global rankMap (1..935)
+  const activeClsKey = selectedModel === 'xgboost' ? 'xgb_class' : 'rf_class';
+  const activeProbKey = selectedModel === 'xgboost' ? 'xgb_probability' : 'rf_probability';
+
+  // Compute counts and authoritative global rankMap
   const { rankMap, counts } = useMemo(() => {
     if (!data || !data.members) {
       return { rankMap: new Map(), counts: { semua: 0, berisiko: 0, aman: 0, tidakAktif: 0 } };
@@ -335,9 +343,8 @@ const PriorityJemaat = () => {
     let tidakAktif = 0;
     const map = new Map();
 
-    // Peringkat otoritatif (1..935) dari backend yang 100% selaras dengan Template Google Sheets
     data.members.forEach((m, idx) => {
-      const cls = m.rf_class;
+      const cls = m[activeClsKey];
       if (cls === 'Berisiko') berisiko++;
       else if (cls === 'Aman') aman++;
       else if (cls === 'Tidak Aktif') tidakAktif++;
@@ -355,19 +362,19 @@ const PriorityJemaat = () => {
         tidakAktif
       }
     };
-  }, [data]);
+  }, [data, activeClsKey]);
 
   const visitsMap = useMemo(() => kunjunganData?.visits || {}, [kunjunganData]);
 
   // TPW visit statistics for Berisiko cohort
   const tpwStats = useMemo(() => {
     if (!data || !data.members) return { totalBerisiko: 0, visitedBerisiko: 0, percent: 0 };
-    const berisikoList = data.members.filter(m => m.rf_class === 'Berisiko');
+    const berisikoList = data.members.filter(m => m[activeClsKey] === 'Berisiko');
     const totalBerisiko = berisikoList.length;
     const visitedBerisiko = berisikoList.filter(m => visitsMap[m.nomor]?.visited).length;
     const percent = totalBerisiko > 0 ? Math.round((visitedBerisiko / totalBerisiko) * 100) : 0;
     return { totalBerisiko, visitedBerisiko, percent };
-  }, [data, visitsMap]);
+  }, [data, visitsMap, activeClsKey]);
 
   // Filter members
   const filtered = useMemo(() => {
@@ -377,11 +384,11 @@ const PriorityJemaat = () => {
 
     // Filter by status
     if (currentStatus === 'berisiko') {
-      result = result.filter((m) => m.rf_class === 'Berisiko');
+      result = result.filter((m) => m[activeClsKey] === 'Berisiko');
     } else if (currentStatus === 'aman') {
-      result = result.filter((m) => m.rf_class === 'Aman');
+      result = result.filter((m) => m[activeClsKey] === 'Aman');
     } else if (currentStatus === 'tidak-aktif') {
-      result = result.filter((m) => m.rf_class === 'Tidak Aktif');
+      result = result.filter((m) => m[activeClsKey] === 'Tidak Aktif');
     }
 
     // Filter by search (Nomor)
@@ -410,12 +417,13 @@ const PriorityJemaat = () => {
         field: sortField,
         direction: sortDir,
         rankMap,
-        visitsMap
+        visitsMap,
+        selectedModel
       })
     );
 
     return sorted;
-  }, [data, currentStatus, search, wilayah, kunjunganFilter, sortField, sortDir, rankMap, visitsMap]);
+  }, [data, currentStatus, search, wilayah, kunjunganFilter, sortField, sortDir, rankMap, visitsMap, activeClsKey, selectedModel]);
 
   if (loading) return <PriorityJemaatSkeleton />;
   if (!data) return <div className="text-red-500">{UI_LABELS.FAILED_LOAD_DATA}</div>;
@@ -625,7 +633,7 @@ const PriorityJemaat = () => {
                     href="/sheets/Template_Kunjungan_TPW.xlsx"
                     download="Template_Kunjungan_TPW.xlsx"
                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium text-xs sm:text-sm rounded-xl shadow-sm transition-all whitespace-nowrap hover:border-gray-400"
-                    title="Unduh berkas template Excel resmi (935 data jemaat, dropdown otomatis, format tanggal)"
+                    title={`Unduh berkas template Excel resmi (${counts.semua.toLocaleString('id-ID')} data jemaat, dropdown otomatis, format tanggal)`}
                   >
                     <Download size={14} className="shrink-0" />
                     <span>Unduh Template (.xlsx)</span>
@@ -771,8 +779,8 @@ const PriorityJemaat = () => {
             <tbody className="divide-y divide-gray-100">
               {currentData.map((m) => {
                 const urutan = rankMap.get(m.nomor);
-                const prob = m.rf_probability;
-                const status = m.rf_class;
+                const prob = m[activeProbKey];
+                const status = m[activeClsKey];
                 const isExpanded = expandedRow === m.nomor;
                 const visit = visitsMap[m.nomor];
 
@@ -905,7 +913,7 @@ const PriorityJemaat = () => {
                     <div>
                       <h5 className="font-bold text-gray-900 text-sm">Unduh Berkas Template Excel Resmi</h5>
                       <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
-                        Template ini sudah berisi <strong>935 data jemaat unik</strong>, dropdown status kunjungan otomatis, format tanggal, dan kolom nama petugas TPW.
+                        Template ini sudah berisi <strong>{counts.semua.toLocaleString('id-ID')} data jemaat unik</strong>, dropdown status kunjungan otomatis, format tanggal, dan kolom nama petugas TPW.
                       </p>
                     </div>
                   </div>
@@ -927,7 +935,7 @@ const PriorityJemaat = () => {
                   <div>
                     <h5 className="font-bold text-gray-900 text-sm">Unggah ke Google Drive & Setel Akses Sharing</h5>
                     <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
-                      Buka <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" className="text-purple-700 font-semibold underline">drive.google.com</a>, tarik (*drag & drop*) file Excel tersebut, lalu buka dengan <strong>Google Sheets</strong>. Klik tombol <strong>"Bagikan" (Share)</strong> di pojok kanan atas, ubah akses menjadi <span className="text-emerald-700 font-semibold">"Siapa saja yang memiliki link dapat mengedit"</span> (*Anyone with the link can edit*), lalu klik <strong>"Salin Link"</strong> (*Copy Link*).
+                      Buka <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" className="text-purple-700 font-semibold underline">drive.google.com</a>, tarik (<em>drag &amp; drop</em>) file Excel tersebut, lalu buka dengan <strong>Google Sheets</strong>. Klik tombol <strong>&ldquo;Bagikan&rdquo; (Share)</strong> di pojok kanan atas, ubah akses menjadi <span className="text-emerald-700 font-semibold">&ldquo;Siapa saja yang memiliki link dapat mengedit&rdquo;</span> (<em>Anyone with the link can edit</em>), lalu klik <strong>&ldquo;Salin Link&rdquo;</strong> (<em>Copy Link</em>).
                     </p>
                   </div>
                 </div>

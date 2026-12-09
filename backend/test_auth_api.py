@@ -33,7 +33,7 @@ def test_auth():
     resp = client.get("/api/auth/me")
     assert resp.status_code == 200
     assert resp.json()["email"] == "admin@gkb-dashboard.local"
-    print("[PASS] /api/auth/me returns identity")
+    print("[PASS] /api/auth/me returns centralized identity")
     
     # 5. Access protected endpoint
     resp = client.get("/api/members")

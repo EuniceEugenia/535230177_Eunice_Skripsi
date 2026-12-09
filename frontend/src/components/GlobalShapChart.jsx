@@ -28,7 +28,7 @@ const getFeatureCategoryLabel = (featureKey) => {
   return 'Frekuensi Presensi Minggu';
 };
 
-const GlobalShapChart = ({ data }) => {
+const GlobalShapChart = ({ data, totalPopulation = null, cacheBuster = '' }) => {
   const [selectedModel, setSelectedModel] = useState('random_forest');
   const [viewMode, setViewMode] = useState('bars'); // 'bars' | 'beeswarm'
   const [showAll, setShowAll] = useState(false);
@@ -47,9 +47,10 @@ const GlobalShapChart = ({ data }) => {
     { value: 'xgboost', label: 'XGBoost' }
   ];
 
+  const vQuery = cacheBuster ? `?v=${encodeURIComponent(cacheBuster)}` : '';
   const beeswarmImageSrc = selectedModel === 'random_forest'
-    ? '/figures/shap_rf_beeswarm.png'
-    : '/figures/shap_xgb_beeswarm.png';
+    ? `/figures/shap_rf_beeswarm.png${vQuery}`
+    : `/figures/shap_xgb_beeswarm.png${vQuery}`;
 
   const beeswarmTitle = selectedModel === 'random_forest'
     ? 'Distribusi Efek Fitur SHAP (Beeswarm) - Random Forest'
@@ -214,7 +215,7 @@ const GlobalShapChart = ({ data }) => {
                 Cara Membaca Beeswarm Plot:
               </h5>
               <ul className="space-y-1 list-disc pl-4 text-[11px] text-gray-600">
-                <li><strong>Satu Titik = Satu Jemaat:</strong> Setiap titik mewakili satu responden jemaat dari keseluruhan populasi (935 jemaat).</li>
+                <li><strong>Satu Titik = Satu Jemaat:</strong> Setiap titik mewakili satu responden jemaat dari keseluruhan populasi{totalPopulation ? ` (${totalPopulation.toLocaleString('id-ID')} jemaat)` : ''}.</li>
                 <li><strong>Warna Titik (Nilai Asli):</strong> Titik berwarna <em>merah muda/magenta</em> menunjukkan nilai fitur yang tinggi, sedangkan <em>biru</em> menunjukkan nilai fitur yang rendah.</li>
                 <li><strong>Posisi Horizontal (Efek Prediksi):</strong> Titik di sebelah kanan sumbu 0 (positif) mendorong model memprediksi <strong>Berisiko</strong>, sedangkan di kiri (negatif) menahan model memprediksi <strong>Aman</strong>.</li>
               </ul>

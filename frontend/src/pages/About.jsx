@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { getModels, getMetadata } from '../services/api';
 import { 
   GraduationCap, User, BookOpen, Building2, ShieldCheck, 
   Cpu, Sparkles, CheckCircle2, 
@@ -8,6 +9,22 @@ import {
 
 const About = () => {
   const { openPdfModal } = useOutletContext() || {};
+  const [models, setModels] = useState(null);
+  const [metadata, setMetadata] = useState(null);
+
+  useEffect(() => {
+    Promise.all([getModels().catch(() => null), getMetadata().catch(() => null)]).then(
+      ([mData, metaData]) => {
+        setModels(mData);
+        setMetadata(metaData);
+      }
+    );
+  }, []);
+
+  const selectedKey = metadata?.selected_model || 'random_forest';
+  const selectedLabel = selectedKey === 'xgboost' ? 'XGBoost' : 'Random Forest';
+  const selectedF1 = models?.[selectedKey]?.f1_score;
+  const periods = metadata?.periods || {};
   return (
     <div className="max-w-6xl mx-auto pb-12 font-sans space-y-8">
       {/* Header Banner */}
@@ -133,7 +150,7 @@ const About = () => {
           </div>
           <div>
             <h3 className="text-xl font-bold text-gray-900">Mitra Organisasi & Legalisasi Penggunaan Data</h3>
-            <p className="text-xs text-gray-500 mt-0.5">Penelitian dan perancangan dilaksanakan atas izin resmi Majelis Jemaat.</p>
+            <p className="text-xs text-gray-500 mt-0.5">Perancangan sistem ini dilaksanakan atas izin resmi Majelis Jemaat.</p>
           </div>
         </div>
 
@@ -225,10 +242,10 @@ const About = () => {
 
         <div className="mt-6 pt-5 border-t border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-gray-500">
           <div>
-            <strong>Pencegahan Data Leakage:</strong> Fitur prediktif 2024–2025 dipisahkan secara temporal dari target ground truth 2026.
+            <strong>Pencegahan Data Leakage:</strong> Fitur prediktif ({periods.feature_period_label || '2024–2025'}) dipisahkan secara temporal dari target evaluasi ({periods.target_period_label || '2026'}).
           </div>
           <div className="text-purple-700 font-semibold bg-purple-50 px-3 py-1 rounded-md border border-purple-100">
-            F1-Score Terpilih: 0.6061 (Random Forest)
+            F1-Score Terpilih: {selectedF1 != null ? selectedF1.toFixed(4) : '-'} ({selectedLabel})
           </div>
         </div>
       </div>
@@ -248,7 +265,7 @@ const About = () => {
                 Buku Panduan Pengguna (User Manual Book)
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-2xl leading-relaxed">
-                Panduan komprehensif 24 halaman berformat cetak A4 yang menguraikan alur masuk sistem, operasional setiap modul, interpretasi Explainable AI (SHAP), dan tata kelola sinkronisasi Google Sheets TPW Pastoral Care.
+                Panduan komprehensif 26 halaman berformat cetak A4 yang menguraikan alur masuk sistem, operasional setiap modul (termasuk simulasi prediksi 11 input dan pembaruan data/model), interpretasi Explainable AI (SHAP), dan tata kelola sinkronisasi Google Sheets TPW Pastoral Care.
               </p>
             </div>
           </div>

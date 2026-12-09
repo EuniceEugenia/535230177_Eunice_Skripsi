@@ -1,13 +1,14 @@
 {
-    "generated_at": "2026-11-13T23:43:31.924475",
+    "generated_at": "2026-12-03T20:11:58.363986",
     "test_set_size": 187,
+    "train_set_size": 748,
     "selected_model": "random_forest",
     "selection_rationale": {
         "primary_metric": "F1-Score (0.6061 vs 0.6019)",
-        "metrics_won": "6 dari 7 metrik evaluasi test set diungguli Random Forest (Accuracy, Precision, F1-Score, Specificity, ROC-AUC, FPR)",
-        "stability": "Standar deviasi F1-score lintas 5 random seed lebih rendah dan konsisten (RF SD 0.0051 vs XGB SD 0.0086)",
-        "recall_comparison": "Random Forest mendeteksi 30 dari 36 jemaat berisiko (Recall 83.33%), sedangkan XGBoost mendeteksi 31 dari 36 (Recall 86.11%), selisih hanya 1 jemaat.",
-        "conclusion_id": "Random Forest ditetapkan sebagai model terpilih untuk operasional dasbor karena performa F1-Score yang lebih tinggi dan generalisasi yang lebih stabil tanpa overfitting ekstrem."
+        "metrics_won": "5 dari 6 metrik utama test set diungguli Random Forest (Accuracy, Precision, F1-Score, Specificity, ROC-AUC)",
+        "stability": "Validasi 5-Fold Stratified CV F1-Score: Random Forest 0.5489 ± 0.0051 vs XGBoost 0.5389 ± 0.0086",
+        "recall_comparison": "Random Forest mendeteksi 30 dari 36 jemaat berisiko (Recall 83.33%), sedangkan XGBoost mendeteksi 31 dari 36 (Recall 86.11%).",
+        "conclusion_id": "Random Forest ditetapkan secara empiris sebagai model terpilih untuk operasional dasbor dibanding XGBoost berdasarkan F1-Score kelas Berisiko tertinggi (60.61%) dan keseimbangan Precision–Recall pada test set."
     },
     "models": {
         "random_forest": {
@@ -18,6 +19,12 @@
             "f1_score": 0.6060606060606061,
             "specificity": 0.7814569536423841,
             "roc_auc": 0.8756438557763061,
+            "pr_auc": 0.5952821561293634,
+            "best_params": {
+                "max_depth": null,
+                "min_samples_leaf": 5,
+                "n_estimators": 200
+            },
             "cm": {
                 "tn": 118,
                 "fp": 33,
@@ -135,7 +142,9 @@
                     1.0,
                     1.0
                 ]
-            }
+            },
+            "cv_f1_mean": 0.5489,
+            "cv_f1_std": 0.0051
         },
         "xgboost": {
             "threshold": 0.55,
@@ -145,6 +154,12 @@
             "f1_score": 0.6019417475728155,
             "specificity": 0.7615894039735099,
             "roc_auc": 0.8716887417218544,
+            "pr_auc": 0.5584649735844011,
+            "best_params": {
+                "learning_rate": 0.01,
+                "max_depth": 3,
+                "n_estimators": 200
+            },
             "cm": {
                 "tn": 115,
                 "fp": 36,
@@ -258,7 +273,9 @@
                     1.0,
                     1.0
                 ]
-            }
+            },
+            "cv_f1_mean": 0.5389,
+            "cv_f1_std": 0.0086
         }
     }
 }

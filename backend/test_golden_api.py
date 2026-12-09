@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from fastapi.testclient import TestClient
 from backend import main as local_api
+from src.analysis.feature_engineering import REDACTED_ADDRESS_TEXT
 
 
 def load_vercel_api_module():
@@ -145,15 +146,24 @@ def verify_backend_instance(label: str, module):
 
 
 def verify_api_parity(local_members, vercel_members):
-    """Ensure local FastAPI backend and Vercel serverless API return identical /api/members payloads."""
+    """
+    Ensure local FastAPI backend and Vercel serverless API return identical analytical
+    payloads while enforcing public address redaction (`REDACTED_ADDRESS_TEXT`) on Vercel.
+    """
     assert len(local_members) == len(vercel_members) == 935
     for ml, mv in zip(local_members, vercel_members):
         assert ml.keys() == mv.keys(), f"Schema mismatch: {ml.keys()} vs {mv.keys()}"
-        for field in ("nomor", "ranking", "gender", "wilayah", "alamat", "rf_class", "xgb_class"):
+        for field in ("nomor", "ranking", "gender", "wilayah", "rf_class", "xgb_class"):
             assert ml[field] == mv[field], f"Field '{field}' mismatch for {ml['nomor']}: {ml[field]} vs {mv[field]}"
+        assert mv["alamat"] == REDACTED_ADDRESS_TEXT, (
+            f"Public/Vercel API must redact residential address for {mv['nomor']}, got: {mv['alamat']}"
+        )
         assert math.isclose(ml["rf_probability"], mv["rf_probability"], rel_tol=1e-9)
         assert math.isclose(ml["xgb_probability"], mv["xgb_probability"], rel_tol=1e-9)
-    print("\n[PARITY PASS] backend/main.py and frontend/api/index.py produce identical /api/members payloads.")
+    print(
+        "\n[PARITY & PRIVACY PASS] backend/main.py and frontend/api/index.py produce identical "
+        "analytical payloads with residential addresses redacted on public/Vercel."
+    )
 
 
 def run_tests():
