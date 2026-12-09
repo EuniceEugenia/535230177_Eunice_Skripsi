@@ -53,7 +53,7 @@ Sistem mengekstrak 11 fitur prediktif dari data historis sebelum periode target 
 10. `Jumlah_Anak_Aktif_2025` (Numerik: Jumlah anak/remaja aktif yang terhubung via Fuzzy String Matching Levenshtein > 90% dengan kamus normalisasi alamat `ADDRESS_ACRONYMS`)
 11. `Anak_Berhenti` (Biner: Indikasi anak/remaja yang berhenti hadir pada 2025)
 
-Untuk fitur kategorikal (`Gender` dan `Wilayah`), diterapkan *One-Hot Encoding* (OHE). Kategori 'Luar Kota (Jakarta)' dan 'LK' dikonsolidasikan menjadi satu variabel biner `Wilayah_LK`. Matriks akhir menghasilkan **25 kolom numerik** pasca-OHE. Prapemrosesan mempertahankan skala asli (*passthrough/scale-invariance*) karena model berbasis pohon kebal terhadap penskalaan monotonik.
+Untuk fitur kategorikal (`Gender` dan `Wilayah`), diterapkan *One-Hot Encoding* (`OneHotEncoder(handle_unknown='ignore', sparse_output=False)` tanpa `drop='first'`). Kategori 'Luar Kota (Jakarta)' dan 'LK' dikonsolidasikan menjadi satu variabel biner `Wilayah_LK`, sementara nilai kosong diimputasi sebagai `Unknown`. Matriks akhir menghasilkan tepat **25 kolom numerik** pasca-OHE (**2 kategori Gender** + **14 kategori Wilayah** `1..12, LK, Unknown` + **9 fitur numerik/biner**). Prapemrosesan mempertahankan skala asli (*passthrough/scale-invariance*) karena model berbasis pohon kebal terhadap penskalaan monotonik.
 
 ---
 
@@ -71,7 +71,7 @@ Pada setiap simpul pohon (*decision tree*), pemilihan pemisahan cabang (*split*)
 * Subset fitur yang dievaluasi secara acak pada tiap *split* adalah `sqrt(25) = 5` fitur. Cabang dengan *Information Gain* terbesar dipilih.
 
 ### B.3 Ensembel Bagging & Penyesuaian Threshold
-Random Forest mengombinasikan 100 *decision trees* independen (*bootstrap aggregation*). Output berupa probabilitas agregat suara mayoritas.
+Model Random Forest final hasil *GridSearchCV* (`RF-04`: `n_estimators=200`, `max_depth=5`, `min_samples_leaf=5`) mengombinasikan **200 *decision trees*** independen (*bootstrap aggregation*). Output berupa probabilitas agregat suara mayoritas.
 * **Threshold Optimal Hasil Tuning:** **0.45** (dioptimalkan dari 5-Fold Stratified Cross-Validation). Jika $P(\text{Berisiko}) \ge 0.45$, sampel diprediksi ke kelas 1.
 
 ---
@@ -88,7 +88,7 @@ XGBoost melakukan optimasi di ruang *Log-Odds*. Pohon dasar ($F_0$) diinisialisa
 * $F_0 = \ln(p_0 / (1 - p_0)) = \ln(0.195 / 0.805) = -1.417$
 
 ### C.3 Siklus Boosting (Gradient & Hessian)
-Pada iterasi ke-1 hingga 100, algoritma menghitung turunan pertama (*Gradient / g*) dan turunan kedua (*Hessian / h*):
+Pada konfigurasi final hasil *GridSearchCV* (`XGB-02`: `n_estimators=200`, `max_depth=3`, `learning_rate=0.01`), algoritma berjalan sepanjang **200 iterasi *boosting*** dengan menghitung turunan pertama (*Gradient / g*) dan turunan kedua (*Hessian / h*):
 * $g = \text{prediksi} - \text{aktual}$ (dikalikan 4.123 untuk sampel positif aktual).
 * $h = \text{prediksi} \times (1 - \text{prediksi})$
 Pohon baru dibangun untuk meminimalkan *Loss Function* dengan bobot daun (*leaf weight*): $w^* = -\sum g / (\sum h + \lambda)$.

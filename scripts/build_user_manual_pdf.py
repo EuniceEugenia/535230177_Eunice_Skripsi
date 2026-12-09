@@ -1,7 +1,7 @@
-import os
 import base64
+import os
 import subprocess
-import fitz
+import pymupdf
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DOCS_DIR = os.path.join(BASE_DIR, "src", "docs")
@@ -17,7 +17,8 @@ def to_base64(filepath):
         print(f"Warning: File not found {filepath}")
         return ""
     ext = os.path.splitext(filepath)[1].lower().replace(".", "")
-    if ext == "jpg": ext = "jpeg"
+    if ext == "jpg":
+        ext = "jpeg"
     with open(filepath, "rb") as f:
         b64 = base64.b64encode(f.read()).decode("utf-8")
     return f"data:image/{ext};base64,{b64}"
@@ -45,8 +46,10 @@ ss_08_faktor = to_base64(os.path.join(SCREENSHOTS_DIR, "08_model_faktor_shap.png
 ss_09_metrics = to_base64(os.path.join(SCREENSHOTS_DIR, "09_model_perbandingan_metrics.png"))
 ss_09b_roc = to_base64(os.path.join(SCREENSHOTS_DIR, "09b_model_confusion_roc.png"))
 ss_10_metodologi = to_base64(os.path.join(SCREENSHOTS_DIR, "10_model_metodologi_fitur.png"))
+ss_10b_simulasi = to_base64(os.path.join(SCREENSHOTS_DIR, "10b_model_simulasi_prediksi.png"))
 ss_11_about_top = to_base64(os.path.join(SCREENSHOTS_DIR, "11_about_page_top.png"))
 ss_12_about_bot = to_base64(os.path.join(SCREENSHOTS_DIR, "12_about_page_bottom.png"))
+ss_13_admin = to_base64(os.path.join(SCREENSHOTS_DIR, "13_admin_upload_retrain.png"))
 
 print("Generating perfected HTML template...")
 
@@ -327,14 +330,14 @@ h3 {{
 
       <div style="display: flex; align-items: baseline; border-bottom: 1px dashed #cbd5e1; padding-bottom: 3.5mm;">
         <span style="font-size: 32pt; font-weight: 300; color: #9333ea; width: 22mm;">04</span>
-        <span style="font-size: 14pt; font-weight: 700; color: #0f172a; flex: 1;">Informasi & Evaluasi Model</span>
-        <span style="font-size: 12pt; font-weight: 600; color: #64748b;">17</span>
+        <span style="font-size: 14pt; font-weight: 700; color: #0f172a; flex: 1;">Informasi, Evaluasi, & Simulasi Model</span>
+        <span style="font-size: 12pt; font-weight: 600; color: #64748b;">18</span>
       </div>
 
       <div style="display: flex; align-items: baseline; border-bottom: 1px dashed #cbd5e1; padding-bottom: 3.5mm;">
         <span style="font-size: 32pt; font-weight: 300; color: #9333ea; width: 22mm;">05</span>
         <span style="font-size: 14pt; font-weight: 700; color: #0f172a; flex: 1;">Pertanyaan Umum & Bantuan (FAQ)</span>
-        <span style="font-size: 12pt; font-weight: 600; color: #64748b;">22</span>
+        <span style="font-size: 12pt; font-weight: 600; color: #64748b;">24</span>
       </div>
 
     </div>
@@ -496,7 +499,7 @@ h3 {{
         <span class="badge-num">1</span>
         <div>
           <strong style="color: #0f172a; font-size: 10pt;">Sidebar Navigasi (Sisi Kiri):</strong>
-          <p>Menampilkan logo resmi GKB dan menyediakan 5 menu utama: <strong>Ringkasan</strong>, <strong>Prioritas Jemaat</strong>, <strong>Detail Jemaat</strong>, <strong>Informasi Model</strong>, dan <strong>Tentang</strong>. Pada bagian bawah tersedia tombol akses cepat <strong>Buku Panduan</strong> dan tombol <strong>Keluar</strong>.</p>
+          <p>Menampilkan logo resmi GKB dan menyediakan 6 menu utama: <strong>Ringkasan</strong>, <strong>Prioritas Jemaat</strong>, <strong>Detail Jemaat</strong>, <strong>Informasi Model</strong>, <strong>Kelola Data &amp; Model</strong>, dan <strong>Tentang</strong>. Pada bagian bawah tersedia tombol akses cepat <strong>Buku Panduan</strong> dan tombol <strong>Keluar</strong>.</p>
         </div>
       </div>
 
@@ -701,17 +704,15 @@ h3 {{
       <img src="{ss_05_metrics}" class="screenshot-img" alt="Detail Jemaat Metrik" />
     </div>
 
-    <h3 style="margin-bottom: 2mm;">Profil Jemaat & Indikator Kehadiran Longitudinal:</h3>
+    <h3 style="margin-bottom: 2mm;">Profil Jemaat & 11 Variabel Input Kehadiran Longitudinal:</h3>
     <ul style="padding-left: 5mm; space-y: 2mm;">
-      <li><strong>Pencarian Cepat ID Jemaat:</strong> Masukkan nomor ID jemaat (misal <code>111</code> atau <code>3855</code>) pada kotak pencarian untuk menampilkan profil jemaat secara instan.</li>
-      <li><strong>Banner Profil & Wilayah:</strong> Menampilkan ID nomor, estimasi alamat tempat tinggal, jenis kelamin, dan rayon wilayah domisili jemaat.</li>
-      <li><strong>Kartu Metrik Kehadiran:</strong>
+      <li><strong>Pencarian Cepat ID Jemaat:</strong> Masukkan nomor ID jemaat anonim (misal <code>111</code> atau <code>3855</code>) pada kotak pencarian untuk menampilkan profil jemaat secara instan.</li>
+      <li><strong>Banner Profil & Privasi Alamat:</strong> Menampilkan ID anonim, jenis kelamin, rayon wilayah domisili, serta alamat (pada lingkungan publik/dokumentasi, alamat rumah disamarkan demi menjaga privasi jemaat).</li>
+      <li><strong>11 Variabel Input Model & Status Tidak Aktif:</strong>
         <ul style="padding-left: 5mm; margin-top: 1mm; space-y: 1mm;">
-          <li><strong>Minggu Reguler '24 & '25:</strong> Total frekuensi presensi ibadah umum tahun 2024 dan 2025.</li>
-          <li><strong>Active Months '25:</strong> Jumlah bulan jemaat hadir minimal 1 kali kebaktian (1 s/d 12 bulan).</li>
-          <li><strong>Variability '25:</strong> Koefisien variasi keteraturan presensi mingguan jemaat.</li>
-          <li><strong>Trend H2 vs H1:</strong> Selisih jumlah kehadiran di semester kedua dibandingkan semester pertama.</li>
-          <li><strong>Rasio Hari Raya:</strong> Persentase kehadiran pada kebaktian hari raya besar (Natal & Paskah).</li>
+          <li><strong>Demografi &amp; Kehadiran Umum:</strong> <code>Gender</code>, <code>Wilayah</code>, <code>Total_Hadir_2024</code>, <code>Total_Hadir_2025</code>, <code>Active_Months_2025</code>, <code>Variability_2025</code>, dan <code>Trend_H2_H1_2025</code>.</li>
+          <li><strong>Hari Raya, Komisi, &amp; Keluarga:</strong> <code>Rasio_Hari_Raya</code> (9 hari raya gerejawi), <code>Total_Hadir_Komisi_2025</code> (PW/Usindah), <code>Jumlah_Anak_Aktif_2025</code>, serta <code>Anak_Berhenti</code>.</li>
+          <li><strong>Penanganan Jemaat Tidak Aktif / <em>Cold-Start</em>:</strong> Jemaat dengan <code>Total_Hadir_2025 = 0</code> (arsip lama atau jemaat baru yang belum memiliki tahun dasar penuh) ditampilkan pada kategori <em>Tidak Aktif</em> (probabilitas <code>N/A</code>) agar tidak keliru masuk prioritas penurunan.</li>
         </ul>
       </li>
     </ul>
@@ -762,7 +763,32 @@ h3 {{
   </div>
 </div>
 
-<!-- HALAMAN 16: TENTANG DASBOR & KEMITRAAN (ABOUT) -->
+<!-- HALAMAN 16: KELOLA DATA & PEMBARUAN MODEL (/admin) -->
+<div class="page">
+  <div class="page-header">
+    <div class="page-title">Kelola Data & Pembaruan Model (/admin)</div>
+  </div>
+
+  <div class="page-body">
+    <div class="screenshot-frame" style="margin-bottom: 3.5mm;">
+      <img src="{ss_13_admin}" class="screenshot-img" alt="Halaman Kelola Data dan Model" />
+    </div>
+
+    <h3 style="margin-bottom: 1.5mm;">Alur Pembaruan Dataset & Pelatihan Ulang (<em>Rolling-Window</em>):</h3>
+    <ol style="padding-left: 5mm; space-y: 1.5mm; font-size: 9pt;">
+      <li><strong>Pilih Mode Unggah:</strong> <strong>Mode 1</strong> menerima berkas tabel fitur siap latih (<code>.csv</code>/<code>.xlsx</code>, dilengkapi tombol unduh template), sedangkan <strong>Mode 2</strong> menerima berkas mentah Gerejasoft (Master Jemaat, Presensi Umum, Komisi, serta opsional multi-file Anak/Remaja).</li>
+      <li><strong>Validasi Pra-Latih &amp; Deteksi <em>Cold-Start</em>:</strong> Sistem otomatis memeriksa kelengkapan 11 fitur terkunci, menolak variabel terlarang (sesi/jam check-in), menandai jemaat baru/arsip (<em>cold-start</em>), dan menampilkan pratinjau distribusi kelas.</li>
+      <li><strong>Latih Ulang &amp; <em>Rollback</em> 1-Klik:</strong> Klik <strong>Latih Ulang Model</strong> (pada server lokal) untuk menjalankan <em>5-Fold Stratified CV</em> secara setara bagi Random Forest &amp; XGBoost, lalu membandingkan metrik <em>Sebelum vs Sesudah</em>. Kapan saja, tombol <strong>Pulihkan Baseline Skripsi</strong> mengembalikan artefak asli 935 jemaat.</li>
+    </ol>
+  </div>
+
+  <div class="page-footer">
+    <span>User Manual Book</span>
+    <span class="page-number">16</span>
+  </div>
+</div>
+
+<!-- HALAMAN 17: TENTANG DASBOR & KEMITRAAN (ABOUT) -->
 <div class="page">
   <div class="page-header">
     <div class="page-title">Tentang Dasbor & Kemitraan</div>
@@ -789,21 +815,21 @@ h3 {{
 
   <div class="page-footer">
     <span>User Manual Book</span>
-    <span class="page-number">16</span>
-  </div>
-</div>
-
-<!-- HALAMAN 17: DIVIDER 04 -->
-<div class="page page-gradient" style="display: flex; flex-direction: column; justify-content: center; padding-left: 24mm;">
-  <div style="font-size: 54pt; font-weight: 300; color: #cbd5e1; margin-bottom: 3mm;">04</div>
-  <div style="font-size: 24pt; font-weight: 700; color: #ffffff; letter-spacing: 0.1em;">Informasi & Evaluasi Model</div>
-  <div class="page-footer">
-    <span>User Manual Book</span>
     <span class="page-number">17</span>
   </div>
 </div>
 
-<!-- HALAMAN 18: INFORMASI MODEL - RINGKASAN AWAM -->
+<!-- HALAMAN 18: DIVIDER 04 -->
+<div class="page page-gradient" style="display: flex; flex-direction: column; justify-content: center; padding-left: 24mm;">
+  <div style="font-size: 54pt; font-weight: 300; color: #cbd5e1; margin-bottom: 3mm;">04</div>
+  <div style="font-size: 24pt; font-weight: 700; color: #ffffff; letter-spacing: 0.1em;">Informasi, Evaluasi, &amp; Simulasi Model</div>
+  <div class="page-footer">
+    <span>User Manual Book</span>
+    <span class="page-number">18</span>
+  </div>
+</div>
+
+<!-- HALAMAN 19: INFORMASI MODEL - RINGKASAN AWAM -->
 <div class="page">
   <div class="page-header">
     <div class="page-title">Informasi & Evaluasi Model</div>
@@ -835,11 +861,11 @@ h3 {{
 
   <div class="page-footer">
     <span>User Manual Book</span>
-    <span class="page-number">18</span>
+    <span class="page-number">19</span>
   </div>
 </div>
 
-<!-- HALAMAN 19: INFORMASI MODEL - PERBANDINGAN & DIAGNOSTIK -->
+<!-- HALAMAN 20: INFORMASI MODEL - PERBANDINGAN & DIAGNOSTIK -->
 <div class="page">
   <div class="page-header">
     <div class="page-title">Informasi & Evaluasi Model</div>
@@ -874,11 +900,11 @@ h3 {{
 
   <div class="page-footer">
     <span>User Manual Book</span>
-    <span class="page-number">19</span>
+    <span class="page-number">20</span>
   </div>
 </div>
 
-<!-- HALAMAN 20: INFORMASI MODEL - SHAP GLOBAL -->
+<!-- HALAMAN 21: INFORMASI MODEL - SHAP GLOBAL -->
 <div class="page">
   <div class="page-header">
     <div class="page-title">Informasi & Evaluasi Model</div>
@@ -906,11 +932,11 @@ h3 {{
 
   <div class="page-footer">
     <span>User Manual Book</span>
-    <span class="page-number">20</span>
+    <span class="page-number">21</span>
   </div>
 </div>
 
-<!-- HALAMAN 21: INFORMASI MODEL - METODOLOGI & FITUR TERKUNCI -->
+<!-- HALAMAN 22: INFORMASI MODEL - METODOLOGI & FITUR TERKUNCI -->
 <div class="page">
   <div class="page-header">
     <div class="page-title">Informasi & Evaluasi Model</div>
@@ -921,36 +947,61 @@ h3 {{
       <img src="{ss_10_metodologi}" class="screenshot-img" alt="11 Fitur Terkunci" />
     </div>
 
-    <h3 style="margin-bottom: 2mm;">Katalog 11 Fitur Prediktor Terkunci & Metodologi:</h3>
+    <h3 style="margin-bottom: 2mm;">Katalog 11 Fitur Prediktor Terkunci & Audit Ilmiah:</h3>
     <ul style="padding-left: 5mm; space-y: 1.5mm; font-size: 9pt;">
       <li><strong>Volume Presensi:</strong> <code>Total_Hadir_2024</code>, <code>Total_Hadir_2025</code>, dan <code>Active_Months_2025</code>.</li>
       <li><strong>Kestabilan & Tren:</strong> <code>Variability_2025</code> dan <code>Trend_H2_H1_2025</code>.</li>
-      <li><strong>Keterikatan Khusus:</strong> <code>Rasio_Hari_Raya</code> dan <code>Aktif_Komisi_2025</code>.</li>
+      <li><strong>Keterikatan Khusus:</strong> <code>Rasio_Hari_Raya</code> dan <code>Total_Hadir_Komisi_2025</code>.</li>
       <li><strong>Keluarga & Demografi:</strong> <code>Jumlah_Anak_Aktif_2025</code>, <code>Anak_Berhenti</code>, <code>Gender</code>, dan <code>Wilayah</code>.</li>
     </ul>
 
     <div class="callout-box callout-warning" style="margin-top: 3.5mm;">
-      <strong>Pencegahan Data Leakage & Integritas:</strong> Sistem secara ketat memisahkan fitur historis 2024–2025 dengan target ground-truth 2026. Selain itu, variabel rentan bias seperti sesi jam ibadah check-in secara tegas tidak dilibatkan.
+      <strong>Pencegahan Data Leakage &amp; Konfirmasi Kriteria:</strong> Fitur historis 2024–2025 dipisahkan secara temporal dari target 2026 tanpa melibatkan variabel terlarang (sesi/jam check-in). Tab ini juga menyajikan audit validasi label (97,8% selaras absen &ge; 8 minggu beruntun), ablasi 5 strategi <em>class imbalance</em>, serta status konfirmasi resmi GKB.
     </div>
   </div>
 
-  <div class="page-footer">
-    <span>User Manual Book</span>
-    <span class="page-number">21</span>
-  </div>
-</div>
-
-<!-- HALAMAN 22: DIVIDER 05 -->
-<div class="page page-gradient" style="display: flex; flex-direction: column; justify-content: center; padding-left: 24mm;">
-  <div style="font-size: 54pt; font-weight: 300; color: #cbd5e1; margin-bottom: 3mm;">05</div>
-  <div style="font-size: 22pt; font-weight: 700; color: #ffffff; letter-spacing: 0.08em;">Pertanyaan Umum & Bantuan</div>
   <div class="page-footer">
     <span>User Manual Book</span>
     <span class="page-number">22</span>
   </div>
 </div>
 
-<!-- HALAMAN 23: FAQ / TROUBLESHOOTING (PERFECT UNIFORM BADGES & CARDS) -->
+<!-- HALAMAN 23: INFORMASI MODEL - SIMULASI PREDIKSI 11 INPUT -->
+<div class="page">
+  <div class="page-header">
+    <div class="page-title">Simulasi Prediksi (11 Input)</div>
+  </div>
+
+  <div class="page-body">
+    <div class="screenshot-frame" style="margin-bottom: 3.5mm;">
+      <img src="{ss_10b_simulasi}" class="screenshot-img" alt="Simulasi Prediksi 11 Input" />
+    </div>
+
+    <h3 style="margin-bottom: 1.5mm;">Uji Interaktif Skenario Jemaat Baru (Tab 5 <em>Simulasi Prediksi</em>):</h3>
+    <ul style="padding-left: 5mm; space-y: 1.5mm; font-size: 9pt;">
+      <li><strong>Transparansi 11 Input Eksplisit:</strong> Menampilkan seluruh 11 atribut masukan secara terstruktur (Demografi, Kehadiran Umum, Hari Raya, Komisi, dan Keluarga) yang langsung diproses oleh <code>preprocessor.pkl</code>, model Random Forest, dan XGBoost.</li>
+      <li><strong>6 Preset Skenario Uji (<code>SIM-01</code> s.d. <code>SIM-06</code>):</strong> Pengguna dapat memilih skenario siap pakai (penurunan drastis, anak berhenti SM, kasus batas/<em>borderline</em>, aktif komisi, konsisten aktif, maupun arsip 0 hadir) atau mengubah angka secara manual.</li>
+      <li><strong>Penjelasan SHAP Lokal <em>Real-Time</em>:</strong> Klik <strong>Prediksi Risiko Sekarang</strong> untuk langsung melihat perbandingan probabilitas RF vs XGBoost, status operasional, dan 10 faktor kontribusi SHAP lokal.</li>
+    </ul>
+  </div>
+
+  <div class="page-footer">
+    <span>User Manual Book</span>
+    <span class="page-number">23</span>
+  </div>
+</div>
+
+<!-- HALAMAN 24: DIVIDER 05 -->
+<div class="page page-gradient" style="display: flex; flex-direction: column; justify-content: center; padding-left: 24mm;">
+  <div style="font-size: 54pt; font-weight: 300; color: #cbd5e1; margin-bottom: 3mm;">05</div>
+  <div style="font-size: 22pt; font-weight: 700; color: #ffffff; letter-spacing: 0.08em;">Pertanyaan Umum & Bantuan</div>
+  <div class="page-footer">
+    <span>User Manual Book</span>
+    <span class="page-number">24</span>
+  </div>
+</div>
+
+<!-- HALAMAN 25: FAQ / TROUBLESHOOTING (PERFECT UNIFORM BADGES & CARDS) -->
 <div class="page">
   <div class="page-header">
     <div class="page-title">Pertanyaan Umum & Bantuan (FAQ)</div>
@@ -980,7 +1031,7 @@ h3 {{
           <span style="font-size: 8.5pt; font-weight: 800; color: #7e22ce; background: #faf5ff; border: 1px solid #e9d5ff; padding: 1.5mm 3.5mm; border-radius: 6px; white-space: nowrap; flex-shrink: 0;">TANYA 03</span>
           <strong style="color: #0f172a; font-size: 10pt;">Bagaimana prosedur pembaruan data presensi jemaat ke dalam website?</strong>
         </div>
-        <p style="color: #475569; font-size: 9.5pt; padding-left: 1mm;">Pembaruan data historis kehadiran dilakukan secara berkala melalui pipeline data backend di server oleh tim IT gereja setelah periode semester peribadahan berakhir.</p>
+        <p style="color: #475569; font-size: 9.5pt; padding-left: 1mm;">Admin gereja dapat mengunggah data periode terbaru secara mandiri melalui menu <strong>Kelola Data &amp; Model (<code>/admin</code>)</strong> pada server lokal menggunakan Mode 1 (CSV/XLSX template) atau Mode 2 (file mentah Gerejasoft), menjalankan validasi otomatis, melatih ulang model dengan jendela geser (<em>rolling window</em>), serta melakukan <em>rollback</em> 1-klik ke baseline skripsi kapan saja.</p>
       </div>
 
       <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 4.5mm 5mm; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
@@ -996,11 +1047,11 @@ h3 {{
 
   <div class="page-footer">
     <span>User Manual Book</span>
-    <span class="page-number">23</span>
+    <span class="page-number">25</span>
   </div>
 </div>
 
-<!-- HALAMAN 24: PENUTUP / TERIMA KASIH -->
+<!-- HALAMAN 26: PENUTUP / TERIMA KASIH -->
 <div class="page page-gradient" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 20mm;">
   <h1 style="font-size: 42pt; font-weight: 800; color: #ffffff !important; letter-spacing: 0.05em; margin-bottom: 6mm;">Terima Kasih</h1>
   
@@ -1015,7 +1066,7 @@ h3 {{
 
   <div class="page-footer">
     <span>User Manual Book</span>
-    <span class="page-number">24</span>
+    <span class="page-number">26</span>
   </div>
 </div>
 
@@ -1042,10 +1093,11 @@ async function generate() {{
   const browser = await puppeteer.launch({{
     executablePath: 'C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe',
     headless: 'new',
+    protocolTimeout: 60000,
     args: ['--no-sandbox', '--disable-setuid-sandbox']
   }});
   const page = await browser.newPage();
-  await page.goto('{html_url}', {{ waitUntil: 'networkidle0' }});
+  await page.goto('{html_url}', {{ waitUntil: 'load', timeout: 60000 }});
   await page.pdf({{
     path: '{pdf_dest}',
     format: 'A4',
@@ -1069,10 +1121,10 @@ if res.stderr:
 
 # Verify with PyMuPDF
 if os.path.exists(pdf_path):
-    doc = fitz.open(pdf_path)
+    doc = pymupdf.open(pdf_path)
     page_count = len(doc)
     rect = doc[0].rect
-    print(f"VERIFICATION SUCCESS:")
+    print("VERIFICATION SUCCESS:")
     print(f"- Total Pages: {page_count}")
     print(f"- Page 1 Dimensions: {rect.width:.2f} x {rect.height:.2f} points (Exact A4: {rect.width*25.4/72:.1f} x {rect.height*25.4/72:.1f} mm)")
     print(f"- File Size: {os.path.getsize(pdf_path):,} bytes")

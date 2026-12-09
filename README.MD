@@ -1,3 +1,4 @@
+
 # Prediksi Risiko Penurunan Keaktifan Jemaat
 
 ### Menggunakan Random Forest dan XGBoost — Gereja Kristus Bogor
@@ -39,30 +40,35 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 ├── 📂 figures/                          # Gambar evaluasi & explainability resmi Bab 4 (300 DPI)
 ├── 📂 src/
 │   └── 📂 analysis/
-│       ├── 01_generate_dataset.py                # Konstruksi label & dataset dari raw
-│       ├── feature_engineering.py                # Pipeline ekstraksi fitur lanjut (Komisi & Anak)
+│       ├── 01_generate_dataset.py                # Rekonstruksi dataset murni dari raw Gerejasoft (filter footer Total)
+│       ├── feature_engineering.py                # Single Source of Truth (11 fitur, normalisasi, validator upload)
+│       ├── training_pipeline.py                  # Modul retraining deterministik, hot-reload, backup & rollback
 │       ├── shap_utils.py                         # Modul utilitas TreeExplainer & format SHAP
 │       ├── 02_audit_missing_wilayah.py           # Audit missingness & distribusi
 │       ├── 03_feature_lock_leakage_audit.py      # Mencegah feature leakage
 │       ├── 04_audit_train_test_contamination.py  # Audit contamination
-│       ├── 05_preprocessing_pipeline.py          # Data cleaning, encoding, splitting
+│       ├── 05_preprocessing_pipeline.py          # Data cleaning, OHE (25 kolom), splitting
 │       ├── 06_baseline_modeling.py               # Pelatihan model baseline (RF & XGB)
-│       ├── 07_final_tuning_and_threshold.py      # Hyperparameter tuning (GridSearchCV)
+│       ├── 07_final_tuning_and_threshold.py      # Hyperparameter tuning (GridSearchCV) & OOF threshold
 │       ├── 08_audit_tuning_threshold.py          # Audit performa train/val
 │       ├── 09_final_test_evaluation.py           # Evaluasi akhir di data uji tak terlihat
 │       ├── 10_shap_final.py                      # Explainable AI (SHAP)
 │       ├── 11_audit_shap_model_integrity.py      # Audit integritas dari explainability
-│       ├── 12_export_dashboard_metrics.py        # Ekspor model dan metrics untuk frontend
+│       ├── 12_export_dashboard_metrics.py        # Ekspor model_metrics.json & dataset_metadata.json dinamis
 │       ├── 13_audit_scaling_and_robustness.py    # Audit scale-invariance & multi-seed robustness
 │       ├── 14_generate_figures.py                # Visualisasi grafik resolusi tinggi (300 DPI)
 │       ├── 15_ueq_analysis.py                    # Analisis evaluasi pengguna (UEQ) & grafik benchmark
+│       ├── 16_audit_label_and_imbalance.py       # Audit keselarasan label GKB, sensitivitas, kohort 808, & ablasi imbalance
 │       └── generate_visit_template.py            # Pembuatan template lembar kerja TPW (Excel/CSV)
+│
+├── 📂 scripts/                          # Utilitas generator PDF (User Manual Book & Lembar Konfirmasi Kriteria GKB)
 │
 ├── 📂 outputs/
 │   ├── 📂 models/                       # Model terlatih (.pkl) & preprocessor
 │   ├── 📂 modeling/                     # Hasil evaluasi, metrik, & confusion matrix
-│   ├── 📂 audit/                        # Laporan audit integritas data & pipeline
-│   ├── 📂 dashboard/                    # Hasil komputasi SHAP & dataset dasbor
+│   ├── 📂 audit/                        # Laporan audit integritas, ablasi imbalance, & lembar verifikasi GKB
+│   ├── 📂 backups/                      # Snapshot otomatis & baseline_skripsi untuk rollback 1-klik
+│   ├── 📂 dashboard/                    # Hasil komputasi SHAP, metadata dinamis, & dataset dasbor
 │   ├── 📂 sheets/                       # Template & sinkronisasi tindak lanjut TPW (Google Sheets)
 │   └── 📂 ueq/                          # Hasil analisis kuesioner UEQ teranonimisasi
 │
@@ -78,27 +84,30 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 
 ## 🗃️ Dataset
 
-| Atribut                 | Detail                                                 |
-| ----------------------- | ------------------------------------------------------ |
-| **Sumber**        | Perangkat lunak manajemen gereja "Gerejasoft" pada Gereja Kristus Bogor (GKB) <br> *(Izin penggunaan data telah diberikan, terlampir pada [Surat Izin Penelitian](dataset/raw/Eunice,%20penelitian%20skripsi.pdf))* |
-| **Periode**       | 2024 – 2026                                            |
-| **Dimensi Final** | **935 baris** (jemaat unik)                            |
-| **Format**        | `.csv`                                                 |
+
+| Atribut           | Detail                                                                                                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sumber**        | Perangkat lunak manajemen gereja "Gerejasoft" pada Gereja Kristus Bogor (GKB) *(Izin penggunaan data telah diberikan, terlampir pada [Surat Izin Penelitian](dataset/raw/Eunice,%20penelitian%20skripsi.pdf))* |
+| **Periode**       | 2024 – 2026                                                                                                                                                                                                   |
+| **Dimensi Final** | **935 baris** (jemaat unik)                                                                                                                                                                                    |
+| **Format**        | `.csv`                                                                                                                                                                                                         |
 
 ### Kolom Dataset Final (Awal)
 
-| Kolom                | Tipe         | Keterangan                                           |
-| -------------------- | ------------ | ---------------------------------------------------- |
-| `Nomor`            | Integer      | ID anonim jemaat (tidak mengandung nama/identitas)   |
-| `Gender`           | Kategorikal  | Jenis kelamin jemaat (encoded)                       |
-| `Alamat`           | String       | Alamat jemaat (digunakan untuk algoritma Fuzzy Matching) |
-| `Wilayah`          | Kategorikal  | Wilayah domisili jemaat (encoded, dirahasiakan)      |
+
+| Kolom              | Tipe         | Keterangan                                                  |
+| -------------------- | -------------- | ------------------------------------------------------------- |
+| `Nomor`            | Integer      | ID anonim jemaat (tidak mengandung nama/identitas)          |
+| `Gender`           | Kategorikal  | Jenis kelamin jemaat (encoded)                              |
+| `Alamat`           | String       | Alamat jemaat (digunakan untuk algoritma Fuzzy Matching)    |
+| `Wilayah`          | Kategorikal  | Wilayah domisili jemaat (encoded, dirahasiakan)             |
 | `Total_Hadir_2024` | Integer      | Total kehadiran ibadah (mulai efektif 10 Nov - 31 Des 2024) |
-| `Total_Hadir_2025` | Integer      | Total kehadiran ibadah sepanjang 2025 (Hari Minggu)  |
-| `Total_Hadir_2026` | Integer      | Total kehadiran Jan–19 Jul 2026*(hanya untuk label)* |
-| `Risiko_Turun`     | Binary (0/1) | **Label target** — 1=Berisiko, 0=Aman                |
+| `Total_Hadir_2025` | Integer      | Total kehadiran ibadah sepanjang 2025 (Hari Minggu)         |
+| `Total_Hadir_2026` | Integer      | Total kehadiran Jan–19 Jul 2026*(hanya untuk label)*       |
+| `Risiko_Turun`     | Binary (0/1) | **Label target** — 1=Berisiko, 0=Aman                      |
 
 ### Matriks Fitur Final (X) - 11 Fitur
+
 1. `Gender` (Kategorikal)
 2. `Wilayah` (Kategorikal)
 3. `Total_Hadir_2024` (Numerik) — Terhitung mulai masa efektif absensi (10 November 2024).
@@ -111,12 +120,13 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 10. `Jumlah_Anak_Aktif_2025` (Numerik) — Jumlah anak/remaja yang tertaut dengan jemaat ini (via *Fuzzy String Matching* Levenshtein > 90% dengan kamus normalisasi alamat `ADDRESS_ACRONYMS`) yang rutin hadir di ibadah tahun 2025.
 11. `Anak_Berhenti` (Biner) — Apakah ada anak/remaja dari jemaat ini yang tiba-tiba berhenti hadir di tahun 2025 (churn).
 
-> ⚠️ Fitur "Sesi Ibadah" dan "Jam Check-in" **tidak digunakan** dalam perancangan ini.
+> ⚠️ Fitur "Sesi Ibadah" dan "Jam Check-in" **tidak digunakan** dalam perancangan ini. Pasca-encoding (`OneHotEncoder(handle_unknown='ignore', sparse_output=False)`), 11 fitur tersebut membentuk tepat **25 kolom matriks fitur**: 2 kategori `Gender` (`Pria`, `Wanita`), 14 kategori `Wilayah` (`1` s.d. `12`, `LK`, `Unknown`), dan 9 fitur numerik/biner.
 
 ### Distribusi Label
 
+
 | Kelas         | Jumlah | Proporsi |
-| ------------- | ------ | -------- |
+| --------------- | -------- | ---------- |
 | 0 — Aman     | 753    | 80.53%   |
 | 1 — Berisiko | 182    | 19.47%   |
 
@@ -128,34 +138,36 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 
 ### A. Random Forest
 
-| Parameter        | Keterangan                                  |
-| ---------------- | ------------------------------------------- |
+
+| Parameter      | Keterangan                                                        |
+| ---------------- | ------------------------------------------------------------------- |
 | `class_weight` | `'balanced'` (Bobot penalti kelas Berisiko: 2.561 vs Aman: 0.621) |
-| `random_state` | 42 (Reproducibility)                        |
-| `threshold`    | 0.45 (Optimal dari 5-Fold Cross-Validation) |
+| `random_state` | 42 (Reproducibility)                                              |
+| `threshold`    | 0.45 (Optimal dari 5-Fold Cross-Validation)                       |
 
 ### B. XGBoost
 
-| Parameter              | Keterangan                         |
-| ---------------------- | ---------------------------------- |
-| `scale_pos_weight`   | 4.123 (Rasio 602 sampel Aman / 146 sampel Berisiko) |
-| `random_state`       | 42 (Reproducibility)                    |
-| `threshold`          | 0.55 (Optimal dari 5-Fold Cross-Validation) |
+
+| Parameter          | Keterangan                                          |
+| -------------------- | ----------------------------------------------------- |
+| `scale_pos_weight` | 4.123 (Rasio 602 sampel Aman / 146 sampel Berisiko) |
+| `random_state`     | 42 (Reproducibility)                                |
+| `threshold`        | 0.55 (Optimal dari 5-Fold Cross-Validation)         |
 
 Kedua model dituning secara ekstensif menggunakan `GridSearchCV` di pipeline `07`.
-
 
 ---
 
 ## 📊 Metrik Evaluasi
 
-| Metrik             | Rumus                       | Prioritas     |
-| ------------------ | --------------------------- | ------------- |
+
+| Metrik       | Rumus                     | Prioritas     |
+| -------------- | --------------------------- | --------------- |
 | **Recall**   | `TP / (TP + FN)`          | ⭐⭐⭐ Utama  |
 | **F1-Score** | `2 × (P × R) / (P + R)` | ⭐⭐⭐ Utama  |
-| Precision          | `TP / (TP + FP)`          | ⭐⭐ Sekunder |
-| Accuracy           | `(TP+TN) / Total`         | ⭐ Pelengkap  |
-| ROC-AUC            | Luas kurva ROC              | ⭐⭐ Sekunder |
+| Precision    | `TP / (TP + FP)`          | ⭐⭐ Sekunder |
+| Accuracy     | `(TP+TN) / Total`         | ⭐ Pelengkap  |
+| ROC-AUC      | Luas kurva ROC            | ⭐⭐ Sekunder |
 
 > **Mengapa Recall diprioritaskan?** False Negative (jemaat berisiko yang tidak terdeteksi) berdampak lebih fatal — gereja kehilangan kesempatan intervensi pastoral secara proaktif.
 
@@ -163,15 +175,19 @@ Kedua model dituning secara ekstensif menggunakan `GridSearchCV` di pipeline `07
 
 Evaluasi dilakukan secara adil (*head-to-head*) pada data uji tak terlihat (20% holdout, 151 Aman vs 36 Berisiko):
 
-| Metrik Evaluasi | Random Forest (Tuned) | XGBoost (Tuned) |
-| :--- | :---: | :---: |
-| **Ambang Keputusan (Threshold)** | **0.45** | **0.55** |
-| **Recall (Kelas 1 - Berisiko)** | **83.33%** (30/36) | **86.11%** (31/36) |
-| **F1-Score (Kelas 1 - Berisiko)** | **0.6061** | **0.6019** |
-| Precision (Kelas 1 - Berisiko) | 47.62% (30/63) | 46.27% (31/67) |
-| Accuracy | 79.14% | 78.07% |
-| Specificity (Kelas 0 - Aman) | 78.15% (118/151) | 76.16% (115/151) |
-| ROC-AUC | 0.8756 | 0.8717 |
+
+| Metrik Evaluasi                   | Random Forest (Tuned) |  XGBoost (Tuned)  |
+| :---------------------------------- | :---------------------: | :------------------: |
+| **Ambang Keputusan (Threshold)**  |       **0.45**       |      **0.55**      |
+| **Recall (Kelas 1 - Berisiko)**   |  **83.33%** (30/36)  | **86.11%** (31/36) |
+| **F1-Score (Kelas 1 - Berisiko)** |      **0.6061**      |     **0.6019**     |
+| Precision (Kelas 1 - Berisiko)    |    47.62% (30/63)    |   46.27% (31/67)   |
+| Accuracy                          |        79.14%        |       78.07%       |
+| Specificity (Kelas 0 - Aman)      |   78.15% (118/151)   |  76.16% (115/151)  |
+| ROC-AUC                           |        0.8756        |       0.8717       |
+| PR-AUC (Average Precision)        |        0.5953        |       0.5585       |
+
+> **Verifikasi Standar Label & Studi Ablasi Imbalance:** Dokumentasi bukti empiris lengkap (keselarasan 97,80% dengan kriteria absen ≥ 8 minggu GKB, sensitivitas ambang 30%–70%, audit kohort aktif $N = 808$, serta perbandingan 5 strategi *class imbalance*) tersedia pada [Justifikasi_Label_dan_Class_Imbalance.md](report/Justifikasi_Label_dan_Class_Imbalance.md) dan dapat ditinjau langsung pada menu **Informasi Model → Metodologi & Audit** serta **Simulasi Prediksi** (`/models?tab=simulasi`).
 
 ---
 
@@ -185,14 +201,15 @@ Analisis SHAP menggunakan **TreeExplainer** diterapkan pada **kedua model** untu
 
 Pengujian dengan calon pengguna akhir ($N = 10$ responden: 7 Majelis Jemaat, 1 Bagian Tata Usaha, 1 Rohaniwan, dan 1 Penguji/Evaluator Eksternal) menggunakan instrumen **User Experience Questionnaire (UEQ)** 26 butir (skala simetris `-3` s.d. `+3`) menghasilkan ringkasan berikut (rincian lengkap pada [Analisis_Evaluasi_UEQ.md](report/Analisis_Evaluasi_UEQ.md)):
 
-| Skala UEQ | Rata-rata (*Mean*) | Simpangan Baku (*SD*) | Kategori Benchmark (*Schrepp et al., 2017*) |
-| :--- | :---: | :---: | :---: |
-| **Attractiveness** (Daya Tarik) | +1.47 | 0.87 | Above Average |
-| **Perspicuity** (Kejelasan) | +0.65 | 1.07 | Below Average |
-| **Efficiency** (Efisiensi) | +1.85 | 0.87 | Excellent |
-| **Dependability** (Ketepatan) | +1.45 | 0.70 | Above Average |
-| **Stimulation** (Stimulasi) | +1.55 | 0.86 | Excellent |
-| **Novelty** (Kebaruan) | +1.70 | 0.90 | Excellent |
+
+| Skala UEQ                       | Rata-rata (*Mean*) | Simpangan Baku (*SD*) | Kategori Benchmark (*Schrepp et al., 2017*) |
+| :-------------------------------- | :------------------: | :---------------------: | :-------------------------------------------: |
+| **Attractiveness** (Daya Tarik) |       +1.47       |         0.87         |                Above Average                |
+| **Perspicuity** (Kejelasan)     |       +0.65       |         1.07         |                Below Average                |
+| **Efficiency** (Efisiensi)      |       +1.85       |         0.87         |                  Excellent                  |
+| **Dependability** (Ketepatan)   |       +1.45       |         0.70         |                Above Average                |
+| **Stimulation** (Stimulasi)     |       +1.55       |         0.86         |                  Excellent                  |
+| **Novelty** (Kebaruan)          |       +1.70       |         0.90         |                  Excellent                  |
 
 > **Ringkasan Kualitas Tingkat Tinggi**: *Attractiveness* (+1.47), *Pragmatic Quality* (+1.32), dan *Hedonic Quality* (+1.63).
 
@@ -203,6 +220,7 @@ Pengujian dengan calon pengguna akhir ($N = 10$ responden: 7 Majelis Jemaat, 1 B
 Sistem ini dibangun menggunakan arsitektur pemisahan *backend* (pengolahan AI) dan *frontend* (antarmuka pengguna), dengan ragam dependensi sebagai berikut:
 
 ### 1. Data Science & Machine Learning (Python)
+
 - **`pandas` & `numpy`**: Digunakan untuk manipulasi data mentah, matriks ketidakhadiran, serta transformasi fitur tabular.
 - **`scikit-learn`**: Menyediakan *Random Forest Classifier*, modul pembagian data (*train_test_split* dengan stratifikasi), metrik evaluasi (F1-score, Recall, Confusion Matrix), dan *StandardScaler/OneHotEncoder*.
 - **`xgboost`**: Library implementasi algoritma Gradient Boosting berkinerja tinggi, yang optimal untuk klasifikasi data tidak seimbang.
@@ -210,10 +228,12 @@ Sistem ini dibangun menggunakan arsitektur pemisahan *backend* (pengolahan AI) d
 - **`thefuzz`**: Menerapkan algoritma *Fuzzy String Matching* (Levenshtein distance) untuk melakukan *Record Linkage* penggabungan data jemaat Umum dan Anak berdasarkan kedekatan alamat.
 
 ### 2. Backend Server & API
+
 - **`FastAPI`**: Framework web modern berkinerja tinggi berbasis *Python* untuk mendirikan server API. Menjembatani komunikasi antara antarmuka React dengan model prediksi (.pkl).
 - **`Uvicorn`**: Server ASGI super cepat untuk menjalankan aplikasi web FastAPI secara asinkron.
 
 ### 3. Frontend WebApp & Visualisasi (Javascript)
+
 - **`React.js` dengan `Vite`**: *Library* reaktif untuk membangun antarmuka pengguna interaktif (SPA) yang cepat. Vite digunakan sebagai *build tool* (bundler) yang sangat ringan dan kilat.
 - **`TailwindCSS`**: *Framework* CSS berbasis *utility-first* untuk proses desain UI yang responsif dan konsisten dengan sangat cepat.
 - **`Recharts` & `Plotly.js`**: *Library* diagram/grafik untuk merender komponen visual seperti komposisi kelas prediksi, metrik SHAP waterfall, maupun grafik plot lainnya.
@@ -221,6 +241,7 @@ Sistem ini dibangun menggunakan arsitektur pemisahan *backend* (pengolahan AI) d
 - **`xlsx` (SheetJS)**: Library pengolah spreadsheet di sisi klien untuk menghasilkan berkas Excel (`.xlsx`) multi-sheet (*Data Jemaat* dan *Informasi Ekspor*).
 
 ### 4. Deployment & Hosting
+
 - **`Vercel`**: *Platform cloud hosting* mutakhir untuk men-deploy frontend web berbasis *React/Vite* secara otomatis (CI/CD) dari repositori Git, menawarkan CDN global yang efisien.
 
 ---
@@ -259,6 +280,8 @@ python src/analysis/12_export_dashboard_metrics.py
 python src/analysis/13_audit_scaling_and_robustness.py
 python src/analysis/14_generate_figures.py
 python src/analysis/15_ueq_analysis.py
+python src/analysis/16_audit_label_and_imbalance.py
+python scripts/build_expert_verification_pdf.py
 ```
 
 ### 3. Menjalankan Backend API (FastAPI)
@@ -266,6 +289,7 @@ python src/analysis/15_ueq_analysis.py
 ```bash
 uvicorn backend.main:app --reload --port 8000
 ```
+
 Backend akan aktif di `http://localhost:8000`. Dokumentasi interaktif Swagger API tersedia di `http://localhost:8000/docs`.
 
 ### 4. Menjalankan Frontend WebApp (React / Vite)
@@ -275,10 +299,14 @@ cd frontend
 npm install
 npm run dev
 ```
+
 Dashboard akan aktif di `http://localhost:5173`.
-Kredensial login demonstrasi lokal:
+Kredensial login terpusat resmi GKB untuk demonstrasi lokal:
+
 - **Email**: `admin@gkb-dashboard.local`
 - **Password**: `GkbDashboard@2026!`
+
+> **Catatan Arsitektur Pembaruan Data (*Rolling-Window Retraining*):** Sistem ini menggunakan klasifikasi biner tabular supervisi (*non-time-series*). Fitur unggah dataset baru (Mode 1 CSV/XLSX & Mode 2 Ekspor Mentah Gerejasoft otomatis membaca tanggal & minggu aktual + opsi replikasi baseline skripsi), peringatan *cold-start* jemaat baru, pelatihan ulang RF & XGBoost, *hot-reload*, *rollback* ke baseline skripsi, serta simulasi prediksi 11 fitur secara *real-time* berjalan penuh pada server backend FastAPI lokal. Pada deployment Vercel Serverless (read-only), modul `/admin` berjalan dalam mode *Validate & Preview*.
 
 ### 5. Menjalankan Automated Test Suite
 
@@ -299,11 +327,12 @@ pytest backend
 
 ## 👩‍💻 Informasi Penulis
 
-|                         |                          |
-| ----------------------- | ------------------------ |
-| **Nama**          | Eunice Eugenia Karta            |
-| **NPM**           | 535230177                       |
-| **Program Studi** | Teknik Informatika              |
-| **Universitas**   | Universitas Tarumanagara        |
+
+|                      |                                 |
+| ---------------------- | --------------------------------- |
+| **Nama**             | Eunice Eugenia Karta            |
+| **NPM**              | 535230177                       |
+| **Program Studi**    | Teknik Informatika              |
+| **Universitas**      | Universitas Tarumanagara        |
 | **Dosen Pembimbing** | Lely Hiryanto, ST., M.Sc., PhD. |
 | **Tahun Akademik**   | 2026/2027                       |

@@ -14,16 +14,38 @@ async function run() {
   const browser = await puppeteer.launch({
     executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--window-size=1440,900']
+    protocolTimeout: 60000,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-gpu',
+      '--disable-dev-shm-usage',
+      '--window-size=1440,900',
+    ],
   });
 
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
+  await page.setRequestInterception(true);
+  page.on('request', (req) => {
+    const url = req.url();
+    if (url.startsWith('http://localhost:') || url.startsWith('http://127.0.0.1:') || url.startsWith('data:') || url.startsWith('blob:')) {
+      req.continue();
+    } else {
+      req.abort();
+    }
+  });
+
+  const gotoPage = async (url, delayMs = 1500) => {
+    console.log('  -> goto:', url);
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await new Promise(r => setTimeout(r, delayMs));
+    console.log('  -> ready:', url);
+  };
 
   // 1. Login Page
   console.log('Capturing Login page...');
-  await page.goto('http://localhost:5173/login', { waitUntil: 'networkidle2' });
-  await new Promise(r => setTimeout(r, 1000));
+  await gotoPage('http://localhost:5173/login', 1800);
   await page.screenshot({ path: path.join(OUT_DIR, '01_login.png'), fullPage: false });
 
   // Click Lupa Kata Sandi? to open modal
@@ -75,8 +97,7 @@ async function run() {
 
   // 2. Overview Page
   console.log('Capturing Overview...');
-  await page.goto('http://localhost:5173/overview', { waitUntil: 'networkidle2' });
-  await new Promise(r => setTimeout(r, 1500));
+  await gotoPage('http://localhost:5173/overview', 2500);
   await scrollContainer(0);
   await page.screenshot({ path: path.join(OUT_DIR, '02_overview_top.png'), fullPage: false });
 
@@ -98,10 +119,8 @@ async function run() {
 
   // 3. Priority Jemaat Page
   console.log('Capturing Priority Jemaat...');
-  await page.goto('http://localhost:5173/priority', { waitUntil: 'networkidle2' });
-  await new Promise(r => setTimeout(r, 2000));
+  await gotoPage('http://localhost:5173/priority', 2500);
   await scrollContainer(0);
-  await page.screenshot({ path: path.join(OUT_DIR, '04_priority_jemaat_banner.png'), fullPage: false });
 
   // Click row 1 (3855) to expand quick view
   try {
@@ -118,57 +137,40 @@ async function run() {
     console.log('Priority row click note:', e.message);
   }
 
-  // 4. Detail Jemaat Page
-  console.log('Capturing Member Detail...');
-  await page.goto('http://localhost:5173/member?id=111', { waitUntil: 'networkidle2' });
-  await new Promise(r => setTimeout(r, 2000));
+  // 4. Detail Jemaat Page (REDACT residential address in DOM for public privacy safety!)
+  console.log('Capturing Member Detail (privacy-redacted address)...');
+  await gotoPage('http://localhost:5173/member?id=111', 2500);
+  await page.evaluate(() => {
+    const spans = Array.from(document.querySelectorAll('span'));
+    for (const sp of spans) {
+      if (sp.textContent && sp.textContent.trim().startsWith('Alamat:')) {
+        sp.innerHTML = '<strong>Alamat:</strong> Dirahasiakan (Privasi Jemaat)';
+      }
+    }
+  });
+  await new Promise(r => setTimeout(r, 300));
   await scrollContainer(0);
   await page.screenshot({ path: path.join(OUT_DIR, '05_member_detail_metrics.png'), fullPage: false });
 
-  // Try opening Hari Raya modal
-  try {
-    const hariRayaBtn = await page.evaluateHandle(() => {
-      const btns = Array.from(document.querySelectorAll('button'));
-      return btns.find(b => b.textContent.includes('Hari Raya') || b.textContent.includes('Rincian'));
-    });
-    if (hariRayaBtn && hariRayaBtn.click) {
-      await hariRayaBtn.click();
-      await new Promise(r => setTimeout(r, 600));
-      await page.screenshot({ path: path.join(OUT_DIR, '05_member_hari_raya_modal.png'), fullPage: false });
-      // close modal
-      const closeBtn = await page.evaluateHandle(() => {
-        const btns = Array.from(document.querySelectorAll('button'));
-        return btns.find(b => b.textContent.includes('Tutup') || b.textContent.includes('Got it') || b.textContent.includes('Mengerti'));
-      });
-      if (closeBtn && closeBtn.click) await closeBtn.click();
-      await new Promise(r => setTimeout(r, 500));
-    }
-  } catch (e) {
-    console.log('Hari raya modal note:', e.message);
-  }
-
   // Scroll down to SHAP Waterfall Plot
-  await scrollContainer(500);
+  await scrollContainer(580);
   await page.screenshot({ path: path.join(OUT_DIR, '06_member_detail_shap.png'), fullPage: false });
 
   // 5. Model Information Page - Tab 1: Ringkasan
   console.log('Capturing Model Information (Ringkasan)...');
-  await page.goto('http://localhost:5173/models?tab=ringkasan', { waitUntil: 'networkidle2' });
-  await new Promise(r => setTimeout(r, 1500));
+  await gotoPage('http://localhost:5173/models?tab=ringkasan', 2000);
   await scrollContainer(0);
   await page.screenshot({ path: path.join(OUT_DIR, '07_model_ringkasan.png'), fullPage: false });
 
   // Model Information Page - Tab 2: Faktor (SHAP)
   console.log('Capturing Model Information (Faktor SHAP)...');
-  await page.goto('http://localhost:5173/models?tab=faktor', { waitUntil: 'networkidle2' });
-  await new Promise(r => setTimeout(r, 1500));
+  await gotoPage('http://localhost:5173/models?tab=faktor', 2200);
   await scrollContainer(0);
   await page.screenshot({ path: path.join(OUT_DIR, '08_model_faktor_shap.png'), fullPage: false });
 
   // Model Information Page - Tab 3: Perbandingan Model
   console.log('Capturing Model Information (Perbandingan)...');
-  await page.goto('http://localhost:5173/models?tab=perbandingan', { waitUntil: 'networkidle2' });
-  await new Promise(r => setTimeout(r, 1500));
+  await gotoPage('http://localhost:5173/models?tab=perbandingan', 2000);
   await scrollContainer(0);
   await page.screenshot({ path: path.join(OUT_DIR, '09_model_perbandingan_metrics.png'), fullPage: false });
 
@@ -176,17 +178,39 @@ async function run() {
   await scrollContainer(480);
   await page.screenshot({ path: path.join(OUT_DIR, '09b_model_confusion_roc.png'), fullPage: false });
 
-  // Model Information Page - Tab 4: Metodologi & Istilah
+  // Model Information Page - Tab 4: Metodologi & Audit
   console.log('Capturing Model Information (Metodologi)...');
-  await page.goto('http://localhost:5173/models?tab=metodologi', { waitUntil: 'networkidle2' });
-  await new Promise(r => setTimeout(r, 1500));
+  await gotoPage('http://localhost:5173/models?tab=metodologi', 2000);
   await scrollContainer(0);
   await page.screenshot({ path: path.join(OUT_DIR, '10_model_metodologi_fitur.png'), fullPage: false });
 
-  // 6. About Page
+  // Model Information Page - Tab 5: Simulasi Prediksi (11 Input)
+  console.log('Capturing Model Information (Simulasi Prediksi)...');
+  await gotoPage('http://localhost:5173/models?tab=simulasi', 2000);
+  try {
+    const predBtn = await page.evaluateHandle(() => {
+      const btns = Array.from(document.querySelectorAll('button[type="submit"], button'));
+      return btns.find(b => b.textContent && b.textContent.includes('Prediksi Risiko Sekarang'));
+    });
+    if (predBtn && predBtn.click) {
+      await predBtn.click();
+      await new Promise(r => setTimeout(r, 2500));
+    }
+  } catch (e) {
+    console.log('Simulator click note:', e.message);
+  }
+  await scrollContainer(260);
+  await page.screenshot({ path: path.join(OUT_DIR, '10b_model_simulasi_prediksi.png'), fullPage: false });
+
+  // 6. Kelola Data & Model (/admin)
+  console.log('Capturing Admin Data & Model Management...');
+  await gotoPage('http://localhost:5173/admin', 2000);
+  await scrollContainer(0);
+  await page.screenshot({ path: path.join(OUT_DIR, '13_admin_upload_retrain.png'), fullPage: false });
+
+  // 7. About Page
   console.log('Capturing About page...');
-  await page.goto('http://localhost:5173/about', { waitUntil: 'networkidle2' });
-  await new Promise(r => setTimeout(r, 1500));
+  await gotoPage('http://localhost:5173/about', 2000);
   await scrollContainer(0);
   await page.screenshot({ path: path.join(OUT_DIR, '11_about_page_top.png'), fullPage: false });
 

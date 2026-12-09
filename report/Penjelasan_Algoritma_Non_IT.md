@@ -15,7 +15,7 @@ Sistem Artificial Intelligence (AI) dapat dianalogikan sebagai sebuah proses pem
 ### A.1 Mempersiapkan 11 Indikator Perilaku Jemaat
 Untuk memprediksi risiko jemaat dengan akurat, model menggunakan 11 indikator (*features*) sebagai berikut:
 1. **Gender:** Pria / Wanita
-2. **Wilayah:** Area tempat tinggal (Wilayah 1-12, Luar Kota/LK)
+2. **Wilayah:** Area tempat tinggal (14 kategori: Wilayah 1–12, Luar Kota/LK, dan Tidak Diketahui/Unknown)
 3. **Total Hadir 2024:** Jumlah kedatangan di tahun 2024 (periode efektif 10 Nov - 31 Des 2024)
 4. **Total Hadir 2025:** Jumlah kedatangan di tahun 2025 (ibadah umum Minggu)
 5. **Active Months 2025:** Jumlah bulan di mana jemaat hadir minimal 1 kali (0-12 bulan)
@@ -67,16 +67,16 @@ Dari total **935 jemaat**, data dibagi menjadi 2 bagian secara acak namun dengan
 Kita menggunakan dua algoritma terbaik: **Random Forest** dan **XGBoost**. Keduanya menggunakan sistem "Pengambilan Keputusan Beranting" (*Decision Tree*).
 
 ### C.1 Random Forest (Sistem Pemungutan Suara Mayoritas)
-Algoritma Random Forest dapat dianalogikan sebagai 100 pengambil keputusan (Decision Trees) yang menelaah data jemaat secara mandiri dan bersama-sama melakukan pemungutan suara (voting).
+Algoritma Random Forest final hasil optimasi dapat dianalogikan sebagai **200 pengambil keputusan** (*Decision Trees*) yang menelaah data jemaat secara mandiri dan bersama-sama melakukan pemungutan suara (*voting*).
 1. Setiap detektif (pohon) akan melihat indikator jemaat dan memberikan voting: "Aman" atau "Berisiko".
 2. Hasil akhirnya adalah **Probabilitas (0 sampai 1)** yang merupakan rata-rata suara mereka.
-   * *Contoh:* Jika dari 100 detektif, ada 60 yang bilang Berisiko, maka probabilitasnya adalah **0.60 (60%)**.
+   * *Contoh:* Jika dari 200 detektif, ada 120 yang menilai Berisiko, maka probabilitasnya adalah **0.60 (60%)**.
 
 ### C.2 XGBoost (Sistem Belajar dari Kesalahan Beruntun)
 Algoritma XGBoost menggunakan pendekatan yang berbeda. Ia bekerja layaknya sebuah sistem evaluasi beruntun yang terus-menerus memperbaiki kesalahannya sendiri dari tahap ke tahap.
 1. Model membuat prediksi dasar pada iterasi pertama.
 2. Setiap kali model melakukan kesalahan prediksi (terutama salah menebak jemaat berisiko, karena ingat bobotnya 4.12x lebih besar), model akan menyesuaikan dan memperbaiki bobot perhitungannya pada iterasi berikutnya.
-3. Setelah 100 perbaikan, ia mengeluarkan prediksi probabilitas akhir (misalnya **0.65 (65%)**).
+3. Setelah **200 tahap perbaikan** (*boosting*), ia mengeluarkan prediksi probabilitas akhir (misalnya **0.65 (65%)**).
 
 ---
 
