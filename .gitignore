@@ -10,12 +10,19 @@ archive/
 # Baseline model artifacts
 outputs/models/*_baseline.pkl
 
+# Local model backup snapshots (berisi salinan dashboard_data.csv dengan alamat)
+outputs/backups/
+
+# Local dashboard data with residential addresses (PRIVASI - salinan publik di frontend/outputs/dashboard/ disamarkan)
+outputs/dashboard/dashboard_data.csv
+
 # Python cache
 __pycache__/
 *.pyc
 *.pyo
 .ipynb_checkpoints/
 .pytest_cache/
+.ruff_cache/
 
 # Environment
 venv/
