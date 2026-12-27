@@ -12,7 +12,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const data = await getMe();
         setUser({ email: data.email });
-      } catch (error) {
+      } catch {
         setUser(null);
       } finally {
         setLoading(false);

@@ -150,8 +150,12 @@ const Overview = () => {
   const [statsData, setStatsData] = useState(null);
   const [metadata, setMetadata] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isAnakModalOpen, setIsAnakModalOpen] = useState(false);
-  const [isKomisiModalOpen, setIsKomisiModalOpen] = useState(false);
+  const [isAnakModalOpen, setIsAnakModalOpen] = useState(
+    () => sessionStorage.getItem('reopenModal') === 'anak'
+  );
+  const [isKomisiModalOpen, setIsKomisiModalOpen] = useState(
+    () => sessionStorage.getItem('reopenModal') === 'komisi'
+  );
 
   useEffect(() => {
     const fetchData = async () => {
@@ -191,13 +195,7 @@ const Overview = () => {
     const main = document.getElementById('main-scroll-container');
     if (main) main.addEventListener('scroll', handleScroll);
     
-    // Check if we need to reopen a modal
-    const modalToOpen = sessionStorage.getItem('reopenModal');
-    if (modalToOpen === 'anak') {
-      setIsAnakModalOpen(true);
-      sessionStorage.removeItem('reopenModal');
-    } else if (modalToOpen === 'komisi') {
-      setIsKomisiModalOpen(true);
+    if (sessionStorage.getItem('reopenModal')) {
       sessionStorage.removeItem('reopenModal');
     }
 

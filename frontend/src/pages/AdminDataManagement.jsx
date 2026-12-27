@@ -106,7 +106,7 @@ const AdminDataManagement = () => {
   }, []);
 
   useEffect(() => {
-    loadStatus();
+    Promise.resolve().then(() => loadStatus());
   }, [loadStatus]);
 
   const handleValidate = async (e) => {

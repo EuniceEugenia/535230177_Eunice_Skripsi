@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { getMembers, getModels, getKunjungan, getMetadata } from '../services/api';
-import { fetchGoogleSheetsDirect, parseVisitsCsv } from '../utils/sheetSync';
+import { getMembers, getKunjungan, getMetadata } from '../services/api';
+import { extractSheetParams, fetchGoogleSheetsDirect, parseVisitsCsv } from '../utils/sheetSync';
 import RiskBadge from '../components/RiskBadge';
 import { 
   ArrowRight, CheckCircle, Clock, FileSpreadsheet, Download, 
@@ -12,7 +12,7 @@ import CustomSelect from '../components/CustomSelect';
 import { PriorityJemaatSkeleton } from '../components/skeleton';
 import StatusFilterTabs from '../components/StatusFilterTabs';
 import SortableTh from '../components/SortableTh';
-import { compareWilayah, compareMembers, getSortedWilayahOptions } from '../utils/sortHelpers';
+import { compareMembers, getSortedWilayahOptions } from '../utils/sortHelpers';
 import { UI_LABELS } from '../constants/labels';
 
 const formatWIBDateTime = (date = new Date()) => {
@@ -29,14 +29,15 @@ const formatWIBDateTime = (date = new Date()) => {
 
 const PriorityJemaat = () => {
   const [data, setData] = useState(null);
-  const [modelMetrics, setModelMetrics] = useState(null);
   const [selectedModel, setSelectedModel] = useState('random_forest');
   const [kunjunganData, setKunjunganData] = useState(() => {
     const cached = localStorage.getItem('gkb_kunjungan_cache');
     if (cached) {
       try {
         return JSON.parse(cached);
-      } catch (_) {}
+      } catch {
+        return null;
+      }
     }
     return null;
   });
@@ -219,15 +220,11 @@ const PriorityJemaat = () => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const [membersResult, modelsResult, metaResult] = await Promise.all([
+        const [membersResult, metaResult] = await Promise.all([
           getMembers({ sort_by: 'active' }),
-          getModels().catch(() => null),
           getMetadata().catch(() => null)
         ]);
         setData(membersResult);
-        if (modelsResult) {
-          setModelMetrics(modelsResult);
-        }
         if (metaResult?.selected_model) {
           setSelectedModel(metaResult.selected_model);
         }
@@ -273,6 +270,25 @@ const PriorityJemaat = () => {
     if (e) e.preventDefault();
     const trimmed = tempSheetUrl.trim();
     if (trimmed) {
+      let isAllowedSheetsUrl;
+      try {
+        const parsed = new URL(trimmed);
+        isAllowedSheetsUrl =
+          parsed.protocol === 'https:' &&
+          parsed.hostname.toLowerCase() === 'docs.google.com' &&
+          Boolean(extractSheetParams(trimmed));
+      } catch {
+        isAllowedSheetsUrl = false;
+      }
+
+      if (!isAllowedSheetsUrl) {
+        setSyncFeedback({
+          type: 'warning',
+          text: 'URL tidak valid. Hanya tautan HTTPS resmi Google Sheets (https://docs.google.com/spreadsheets/d/...) yang diizinkan.'
+        });
+        return;
+      }
+
       localStorage.setItem('gkb_kunjungan_sheet_url', trimmed);
       setSheetUrl(trimmed);
       const res = await refreshKunjungan(trimmed);
