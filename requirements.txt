@@ -18,9 +18,10 @@ xgboost>=2.0.0
 # Explainable AI
 shap>=0.44.0
 
-# Visualization
+# Visualization & PDF/Flowchart Imaging
 matplotlib>=3.7.0
 seaborn>=0.12.0
+Pillow>=10.0.0
 
 # Model persistence
 joblib>=1.3.0
@@ -30,11 +31,11 @@ jupyter>=1.0.0
 ipykernel>=6.0.0
 ipywidgets>=8.0.0
 
-fastapi
-uvicorn
-python-multipart
-python-dotenv
-bcrypt
+fastapi>=0.110.0
+uvicorn>=0.29.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+bcrypt>=4.1.0
 thefuzz>=0.20.0
 
 # Testing

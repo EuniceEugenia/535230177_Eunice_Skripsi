@@ -61,7 +61,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 │       ├── 16_audit_label_and_imbalance.py       # Audit keselarasan label GKB, sensitivitas, kohort 808, & ablasi imbalance
 │       └── generate_visit_template.py            # Pembuatan template lembar kerja TPW (Excel/CSV)
 │
-├── 📂 scripts/                          # Utilitas generator PDF (User Manual Book & Lembar Konfirmasi Kriteria GKB)
+├── 📂 scripts/                          # Utilitas generator PDF (User Manual, Lembar Konfirmasi GKB) & flowchart 300 DPI (`generate_flowcharts.py`)
 │
 ├── 📂 outputs/
 │   ├── 📂 models/                       # Model terlatih (.pkl) & preprocessor
@@ -87,7 +87,7 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 
 | Atribut           | Detail                                                                                                                                                                                                         |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sumber**        | Perangkat lunak manajemen gereja "Gerejasoft" pada Gereja Kristus Bogor (GKB) *(Izin penggunaan data telah diberikan, terlampir pada [Surat Izin Penelitian](dataset/raw/Eunice,%20penelitian%20skripsi.pdf))* |
+| **Sumber**        | Perangkat lunak manajemen gereja "Gerejasoft" pada Gereja Kristus Bogor (GKB) *(Izin resmi penggunaan data telah diberikan melalui Surat Persetujuan Majelis Jemaat GKB No. 526/MGKB-09/2026, terlampir pada naskah skripsi; berkas scan bertanda tangan & stempel basah dikecualikan dari repositori publik demi keamanan dokumen)* |
 | **Periode**       | 2024 – 2026                                                                                                                                                                                                   |
 | **Dimensi Final** | **935 baris** (jemaat unik)                                                                                                                                                                                    |
 | **Format**        | `.csv`                                                                                                                                                                                                         |
@@ -260,6 +260,9 @@ venv\Scripts\activate
 
 # Install dependensi
 pip install -r requirements.txt
+
+# Konfigurasi environment lokal (salin template lalu isi hash password & secret)
+copy .env.example .env
 ```
 
 ### 2. Jalankan Pipeline Berurutan
@@ -301,28 +304,39 @@ npm run dev
 ```
 
 Dashboard akan aktif di `http://localhost:5173`.
-Kredensial login terpusat resmi GKB untuk demonstrasi lokal:
+Atur akun login terpusat GKB melalui berkas `.env` lokal (berdasarkan templat [.env.example](.env.example)):
 
-- **Email**: `admin@gkb-dashboard.local`
-- **Password**: `GkbDashboard@2026!`
+- `DASHBOARD_ADMIN_EMAIL`: email akun operasional terpusat.
+- `DASHBOARD_ADMIN_PASSWORD_HASH`: *bcrypt hash* kata sandi akun.
+- `DASHBOARD_SESSION_SECRET`: kunci acak 64-heksadesimal untuk penandatanganan *cookie* sesi HMAC pada deployment Vercel Serverless.
 
 > **Catatan Arsitektur Pembaruan Data (*Rolling-Window Retraining*) & Mode Daring Vercel:** Sistem ini menggunakan klasifikasi biner tabular supervisi (*non-time-series*). Fitur unggah dataset baru (Mode 1 CSV/XLSX & Mode 2 Ekspor Mentah Gerejasoft otomatis membaca tanggal & minggu aktual + opsi replikasi baseline skripsi), peringatan *cold-start* jemaat baru, pelatihan ulang RF & XGBoost, *hot-reload*, *rollback* ke baseline skripsi, serta simulasi prediksi angka kustom bebas secara *real-time* berjalan penuh pada server backend FastAPI lokal. Pada deployment Vercel Serverless (*read-only*), modul `/admin` berjalan dalam mode *Validate & Preview*, sedangkan pada **Simulasi Prediksi (`/models?tab=simulasi`)**, seluruh **6 preset skenario uji (`SIM-01` s.d. `SIM-06`)** dapat langsung dijalankan secara daring (dengan hasil probabilitas RF/XGB dan Top-10 TreeSHAP pra-komputasi).
 
-### 5. Menjalankan Automated Test Suite (7 Kasus Uji)
+### 5. Menjalankan Automated Test Suite & Linting
 
 ```bash
-pytest backend
+# Backend automated test suite (portabel pada fresh clone publik; test raw Excel otomatis skip jika dataset mentah tidak tersedia)
+pytest backend -v
+
+# Python linting
+ruff check backend src scripts frontend/api
+
+# Frontend linting & production build
+cd frontend
+npm run lint
+npm run build
 ```
 
-Mencakup pengujian *golden contract* API, sinkronisasi payload & kontrak privasi redaksi alamat publik (`test_golden_api.py`), validasi/retrain/rollback `/admin`, inferensi `/api/predict/single`, serta preset simulasi serverless Vercel (`test_admin_and_predict.py`).
+Mencakup pengujian autentikasi, proteksi SSRF tautan Google Sheets & tanda tangan sesi HMAC (`test_auth_api.py`), *golden contract* API & paritas lokal vs Vercel (`test_golden_api.py`), validasi/retrain/rollback `/admin`, inferensi `/api/predict/single`, serta preset simulasi serverless Vercel (`test_admin_and_predict.py`).
 
 ---
 
 ## 🔒 Privasi & Etika Data
 
-- **Izin Resmi**: Sumber data mentah didapatkan secara sah dari sistem Gerejasoft, di mana izin penggunaannya telah diberikan (terlampir pada dokumen pendukung [Surat Izin Penelitian](dataset/raw/Eunice,%20penelitian%20skripsi.pdf)).
-- **Anonimisasi**: ID jemaat hanya menggunakan kolom `Nomor` tanpa nama lengkap atau identitas pribadi.
-- **Kerahasiaan Alamat & Geospasial (Repositori Publik)**: Wilayah direpresentasikan dalam bentuk *encoded category* (`1`–`12`, `LK`, `Unknown`). Pada repositori publik GitHub, artefak `frontend/outputs/dashboard/dashboard_data.csv`, tangkapan layar, Buku Panduan (26 halaman), dan deployment Vercel, seluruh kolom `Alamat` disamarkan secara otomatis menjadi `"Dirahasiakan (Privasi Jemaat)"`, sementara berkas mentah dan tabel lokal ber-alamat (`outputs/dashboard/dashboard_data.csv`) dikecualikan melalui `.gitignore`.
+- **Izin Resmi**: Sumber data mentah didapatkan secara sah dari sistem Gerejasoft berdasarkan Surat Persetujuan Penggunaan Data Majelis Jemaat GKB No. 526/MGKB-09/2026 (terlampir pada naskah skripsi; berkas scan bertanda tangan dan stempel asli dikecualikan dari repositori publik).
+- **Anonimisasi**: ID jemaat hanya menggunakan kolom `Nomor` tanpa nama lengkap atau identitas pribadi. Berkas `outputs/modeling/phase_final/*_oof_predictions.csv` hanya memuat 2 kolom numerik anonim (`OOF_Prob`, `y_true`) tanpa ID maupun *quasi-identifier*.
+- **Kerahasiaan Alamat & Geospasial (Repositori Publik)**: Wilayah direpresentasikan dalam bentuk *encoded category* (`1`–`12`, `LK`, `Unknown`). Pada repositori publik GitHub, artefak `frontend/outputs/dashboard/dashboard_data.csv`, tangkapan layar, Buku Panduan (26 halaman), dan deployment Vercel, seluruh kolom `Alamat` disamarkan secara otomatis menjadi `"Dirahasiakan (Privasi Jemaat)"`, sementara berkas mentah, rekaman demo lokal (`.mp4`), konfigurasi `.env`, dan tabel lokal ber-alamat (`outputs/dashboard/dashboard_data.csv`) dikecualikan melalui `.gitignore`.
+- **Sinkronisasi Artefak Template TPW (`sheets/`)**: Template kunjungan (`Template_Kunjungan_TPW.xlsx` dan `kunjungan_tpw.csv`) disinkronkan di 3 lokasi secara terencana—`outputs/sheets/` (output pipeline lokal), `frontend/outputs/sheets/` (dipaketkan ke fungsi Vercel Serverless via `vercel.json`), dan `frontend/public/sheets/` (unduhan statis langsung di peramban).
 - Data hanya digunakan untuk keperluan akademis perancangan skripsi ini.
 
 ---
