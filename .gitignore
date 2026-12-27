@@ -1,7 +1,6 @@
-# Data privacy
+# Data privacy (termasuk surat izin bertanda tangan & stempel asli)
 dataset/raw/*
 dataset/processed/
-!dataset/raw/*.pdf
 dataset/standardized/
 
 # Local research archive
@@ -28,6 +27,11 @@ __pycache__/
 venv/
 .venv/
 .env
+.env.*
+!.env.example
+
+# Media / Demo recordings
+*.mp4
 
 # OS
 .DS_Store

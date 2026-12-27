@@ -71,10 +71,15 @@ async function run() {
     console.log('Forgot password modal error:', e.message);
   }
 
-  // Perform Login
+  // Perform Login (read credentials from environment variables, never hardcoded)
+  const adminEmail = process.env.DASHBOARD_ADMIN_EMAIL || 'admin@gkb-dashboard.local';
+  const adminPassword = process.env.DASHBOARD_ADMIN_PASSWORD;
+  if (!adminPassword) {
+    throw new Error('Set DASHBOARD_ADMIN_PASSWORD environment variable before running capture_real_screenshots.mjs.');
+  }
   console.log('Logging in...');
-  await page.type('#email', 'admin@gkb-dashboard.local');
-  await page.type('#password', 'GkbDashboard@2026!');
+  await page.type('#email', adminEmail);
+  await page.type('#password', adminPassword);
   
   const submitBtn = await page.evaluateHandle(() => {
     const btns = Array.from(document.querySelectorAll('button[type="submit"], button'));
