@@ -13,14 +13,28 @@ import sys
 
 import numpy as np
 import pandas as pd
+import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from backend import main as local_api  # noqa: E402
+from backend.test_helpers import configure_test_auth  # noqa: E402
 from src.analysis.training_pipeline import (  # noqa: E402
     ensure_baseline_backup,
     restore_backup_snapshot,
+)
+
+_RAW_DIR = os.path.join(local_api.BASE_DIR, "dataset", "raw")
+_HAS_RAW_GEREJASOFT = all(
+    os.path.exists(os.path.join(_RAW_DIR, fname))
+    for fname in (
+        "Laporan 2024.xlsx",
+        "Laporan 2025.xlsx",
+        "Laporan 2026.xlsx",
+        "Persekutuan Wanita 2025-2026.xlsx",
+        "Persekutuan Usindah 2024-2026.xlsx",
+    )
 )
 
 
@@ -67,6 +81,7 @@ def _make_synthetic_csv(n_rows: int = 80, use_aliases: bool = False) -> bytes:
 
 def test_single_account_admin_access_protection():
     local_api.load_data()
+    email, password = configure_test_auth(local_api)
     client = TestClient(local_api.app)
 
     # Unauthenticated requests to admin endpoints must be rejected (401)
@@ -77,21 +92,21 @@ def test_single_account_admin_access_protection():
     # Non-configured email must be rejected (401)
     res_bad = client.post(
         "/api/auth/login",
-        json={"email": "majelis@gkb-dashboard.local", "password": "GkbDashboard@2026!"},
+        json={"email": "majelis@gkb-dashboard.local", "password": password},
     )
     assert res_bad.status_code == 401
 
     # Login with centralized official GKB account
     res_admin = client.post(
         "/api/auth/login",
-        json={"email": "admin@gkb-dashboard.local", "password": "GkbDashboard@2026!"},
+        json={"email": email, "password": password},
     )
     assert res_admin.status_code == 200
-    assert res_admin.json()["email"] == "admin@gkb-dashboard.local"
+    assert res_admin.json()["email"] == email
 
     me_res = client.get("/api/auth/me")
     assert me_res.status_code == 200
-    assert me_res.json()["email"] == "admin@gkb-dashboard.local"
+    assert me_res.json()["email"] == email
 
     status_res = client.get("/api/admin/status")
     assert status_res.status_code == 200
@@ -99,20 +114,24 @@ def test_single_account_admin_access_protection():
     assert status_res.json()["deployment_mode"] == "local_full"
 
 
+@pytest.mark.skipif(
+    not _HAS_RAW_GEREJASOFT,
+    reason="Raw Gerejasoft Excel files are gitignored for congregation privacy.",
+)
 def test_mode2_raw_gerejasoft_auto_and_baseline_validation():
-    raw_dir = os.path.join(local_api.BASE_DIR, "dataset", "raw")
+    raw_dir = _RAW_DIR
     p_24 = os.path.join(raw_dir, "Laporan 2024.xlsx")
     p_25 = os.path.join(raw_dir, "Laporan 2025.xlsx")
     p_26 = os.path.join(raw_dir, "Laporan 2026.xlsx")
     p_pw = os.path.join(raw_dir, "Persekutuan Wanita 2025-2026.xlsx")
     p_us = os.path.join(raw_dir, "Persekutuan Usindah 2024-2026.xlsx")
-    assert os.path.exists(p_24) and os.path.exists(p_25) and os.path.exists(p_26)
 
     local_api.load_data()
+    email, password = configure_test_auth(local_api)
     client = TestClient(local_api.app)
     client.post(
         "/api/auth/login",
-        json={"email": "admin@gkb-dashboard.local", "password": "GkbDashboard@2026!"},
+        json={"email": email, "password": password},
     )
 
     def _raw_files_payload():
@@ -166,10 +185,11 @@ def test_mode2_raw_gerejasoft_auto_and_baseline_validation():
 
 def test_metadata_and_single_prediction_simulator():
     local_api.load_data()
+    email, password = configure_test_auth(local_api)
     client = TestClient(local_api.app)
     client.post(
         "/api/auth/login",
-        json={"email": "admin@gkb-dashboard.local", "password": "GkbDashboard@2026!"},
+        json={"email": email, "password": password},
     )
 
     # Verify /api/metadata single source of truth
@@ -253,10 +273,11 @@ def test_metadata_and_single_prediction_simulator():
 def test_admin_template_validation_retrain_and_rollback():
     ensure_baseline_backup(local_api.BASE_DIR)
     local_api.load_data()
+    email, password = configure_test_auth(local_api)
     client = TestClient(local_api.app)
     client.post(
         "/api/auth/login",
-        json={"email": "admin@gkb-dashboard.local", "password": "GkbDashboard@2026!"},
+        json={"email": email, "password": password},
     )
 
     # 1. Template download (.csv & .xlsx)
@@ -351,11 +372,12 @@ def test_vercel_serverless_preset_simulations():
     vercel_api = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(vercel_api)
     vercel_api.load_data()
+    email, password = configure_test_auth(vercel_api)
 
     client = TestClient(vercel_api.app)
     login_res = client.post(
         "/api/auth/login",
-        json={"email": vercel_api.ADMIN_EMAIL, "password": "GkbDashboard@2026!"},
+        json={"email": email, "password": password},
     )
     assert login_res.status_code == 200
 

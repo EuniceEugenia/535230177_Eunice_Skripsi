@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from fastapi.testclient import TestClient
 from backend import main as local_api
+from backend.test_helpers import configure_test_auth
 from src.analysis.feature_engineering import REDACTED_ADDRESS_TEXT
 
 
@@ -34,6 +35,7 @@ def verify_backend_instance(label: str, module):
     """Run full golden & integrity checks against a FastAPI backend module."""
     print(f"\n[{label}] Loading data...")
     module.load_data()
+    email, password = configure_test_auth(module)
     verify_text_cleaner(label, module)
 
     client = TestClient(module.app)
@@ -41,7 +43,7 @@ def verify_backend_instance(label: str, module):
     print(f"[{label}] Authenticating...")
     auth_res = client.post(
         "/api/auth/login",
-        json={"email": module.ADMIN_EMAIL, "password": "GkbDashboard@2026!"},
+        json={"email": email, "password": password},
     )
     assert auth_res.status_code == 200, f"[{label}] Login failed: {auth_res.text}"
 
