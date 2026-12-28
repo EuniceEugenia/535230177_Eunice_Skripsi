@@ -14,6 +14,7 @@ outputs/backups/
 
 # Local dashboard data with residential addresses (PRIVASI - salinan publik di frontend/outputs/dashboard/ disamarkan)
 outputs/dashboard/dashboard_data.csv
+outputs/sheets/private/
 
 # Python cache
 __pycache__/

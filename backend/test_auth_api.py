@@ -119,8 +119,37 @@ def test_vercel_hmac_session_token_security():
     assert forged_client.get("/api/auth/me").status_code == 401
 
 
+def test_synced_sheet_alamat_override_on_member_detail():
+    from frontend.api.shared import build_member_detail_response
+
+    vercel_api = _load_vercel_module()
+    vercel_api.load_data()
+    row = vercel_api.DATA["df"][vercel_api.DATA["df"]["Nomor_str"] == "111"].iloc[0]
+
+    # Without synced address, Vercel/public detail stays redacted
+    res_default = build_member_detail_response(
+        row=row,
+        metrics=vercel_api.DATA["metrics"],
+        kunjungan_info={"visited": False, "status_label": "Belum Dikunjungi", "alamat": None},
+    )
+    assert res_default["alamat"] == "Dirahasiakan (Privasi Jemaat)"
+
+    # With synced Google Sheets address, detail resolves real address
+    res_synced = build_member_detail_response(
+        row=row,
+        metrics=vercel_api.DATA["metrics"],
+        kunjungan_info={
+            "visited": False,
+            "status_label": "Belum Dikunjungi",
+            "alamat": "Jl. Contoh Sinkronisasi No. 111",
+        },
+    )
+    assert res_synced["alamat"] == "Jl. Contoh Sinkronisasi No. 111"
+
+
 if __name__ == "__main__":
     test_auth()
     test_ssrf_protection_on_kunjungan_endpoint()
     test_vercel_hmac_session_token_security()
+    test_synced_sheet_alamat_override_on_member_detail()
     print("[PASS] All auth & security tests passed.")

@@ -148,6 +148,10 @@ export const parseVisitsCsv = (csvText) => {
     (h) => h.includes('catatan') || h.includes('note') || h.includes('pastoral')
   );
 
+  const alamatIdx = headers.findIndex(
+    (h) => h.includes('alamat') || h.includes('domisili') || h.includes('address')
+  );
+
   if (nomorIdx === -1) {
     return {
       success: false,
@@ -195,6 +199,11 @@ export const parseVisitsCsv = (csvText) => {
         ? cols[catatanIdx]
         : null;
 
+    const alamat =
+      alamatIdx !== -1 && cols[alamatIdx] && cols[alamatIdx].toLowerCase() !== 'nan'
+        ? cols[alamatIdx]
+        : null;
+
     if (isVisited) {
       totalVisited++;
     }
@@ -204,7 +213,8 @@ export const parseVisitsCsv = (csvText) => {
       status_label: isVisited ? 'Sudah Dikunjungi' : 'Belum Dikunjungi',
       tanggal: tgl,
       petugas: petugas,
-      catatan: catatan
+      catatan: catatan,
+      alamat: alamat
     };
   }
 

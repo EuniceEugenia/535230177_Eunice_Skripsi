@@ -81,7 +81,15 @@ const MemberDetail = () => {
           if (cachedVisitsRaw) {
             const cachedData = JSON.parse(cachedVisitsRaw);
             if (cachedData?.visits && cachedData.visits[selectedNomor]) {
-              detail.kunjungan = cachedData.visits[selectedNomor];
+              const syncedVisit = cachedData.visits[selectedNomor];
+              detail.kunjungan = syncedVisit;
+              if (
+                typeof syncedVisit.alamat === 'string' &&
+                syncedVisit.alamat.trim() &&
+                syncedVisit.alamat.trim() !== 'Dirahasiakan (Privasi Jemaat)'
+              ) {
+                detail.alamat = syncedVisit.alamat.trim();
+              }
             }
           }
         } catch (cacheErr) {

@@ -279,6 +279,7 @@ def fetch_kunjungan_data(
         tgl_col = next((c for c in sheet_df.columns if "tanggal" in c or "tgl" in c or "date" in c), None)
         petugas_col = next((c for c in sheet_df.columns if "petugas" in c or "tpw" in c or "oleh" in c), None)
         catatan_col = next((c for c in sheet_df.columns if "catatan" in c or "note" in c or "pastoral" in c), None)
+        alamat_col = next((c for c in sheet_df.columns if "alamat" in c or "domisili" in c or "address" in c), None)
 
         if not nomor_col:
             return {
@@ -311,6 +312,7 @@ def fetch_kunjungan_data(
             tgl_raw = str(r.get(tgl_col, "")).strip() if tgl_col else ""
             petugas_raw = str(r.get(petugas_col, "")).strip() if petugas_col else ""
             catatan_raw = str(r.get(catatan_col, "")).strip() if catatan_col else ""
+            alamat_raw = str(r.get(alamat_col, "")).strip() if alamat_col else ""
 
             visits[nomor_val] = {
                 "visited": is_visited,
@@ -318,6 +320,7 @@ def fetch_kunjungan_data(
                 "tanggal": tgl_raw if tgl_raw and tgl_raw.lower() != "nan" else None,
                 "petugas": petugas_raw if petugas_raw and petugas_raw.lower() != "nan" else None,
                 "catatan": catatan_raw if catatan_raw and catatan_raw.lower() != "nan" else None,
+                "alamat": alamat_raw if alamat_raw and alamat_raw.lower() != "nan" else None,
             }
 
         total_visited = sum(1 for v in visits.values() if v["visited"])
@@ -512,11 +515,21 @@ def build_member_detail_response(
     total_fitur = float(row.get("Total_Hadir_2024", 0)) + float(row.get("Total_Hadir_2025", 0))
     total_observasi_2026 = sum(item["count"] for item in timeline if item["period"] == "observasi")
 
+    base_alamat = clean_text_field(row.get("Alamat"))
+    synced_alamat = (kunjungan_info or {}).get("alamat")
+    if isinstance(synced_alamat, str):
+        synced_alamat = synced_alamat.strip()
+    resolved_alamat = (
+        synced_alamat
+        if synced_alamat and synced_alamat != "Dirahasiakan (Privasi Jemaat)"
+        else base_alamat
+    )
+
     return {
         "nomor": row["Nomor_str"],
         "gender": clean_text_field(row.get("Gender")),
         "wilayah": row["Wilayah"],
-        "alamat": clean_text_field(row.get("Alamat")),
+        "alamat": resolved_alamat,
         "selected_model": metrics.get("selected_model", "random_forest"),
         "features": {
             "Gender": clean_text_field(row.get("Gender")),
