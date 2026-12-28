@@ -8,6 +8,18 @@
 
 ---
 
+## 🚀 Akses Cepat Komponen Program Skripsi
+
+| Komponen | Lokasi / Tautan Akses | Keterangan |
+| :--- | :--- | :--- |
+| **Program Skripsi Siap Digunakan (Live Web App)** | [https://535230177-eunice-skripsi-six.vercel.app/](https://535230177-eunice-skripsi-six.vercel.app/) | Pratinjau daring aktif (*Vercel Serverless*, teranonimisasi) lengkap dengan 6 menu utama & 6 preset simulasi (`SIM-01`–`SIM-06`). |
+| **Program Skripsi Siap Digunakan (Lokal Windows)** | [`run_app.bat`](run_app.bat) | Skrip peluncur satu-klik untuk menjalankan Backend FastAPI (`:8000`) & Frontend React/Vite (`:5173`) sekaligus membuka peramban secara otomatis (bekerja pada *fresh clone* dengan dataset teranonimisasi). |
+| **File Instalasi Program** | [`install.bat`](install.bat), [`requirements.txt`](requirements.txt), [`frontend/package.json`](frontend/package.json), [`.env.example`](.env.example) | Skrip instalasi otomatis Windows (membuat `venv`, instalasi dependensi Python & Node.js, serta inisialisasi `.env` lokal). |
+| **Manual Pemakaian Program** | [`User_Manual_GKB_Attendance_Risk_Dashboard.pdf`](frontend/public/docs/User_Manual_GKB_Attendance_Risk_Dashboard.pdf) | Buku Panduan Pengguna resmi (26 halaman A4) dilengkapi tangkapan layar aktual; dapat juga diunduh langsung dari menu **Tentang (`/about`)**. |
+| **Listing Program** | [`src/analysis/`](src/analysis/), [`backend/`](backend/), [`frontend/src/`](frontend/src/), [`frontend/api/`](frontend/api/), [`scripts/`](scripts/) | Seluruh kode sumber pipeline ML (`01`–`16`), API FastAPI/Serverless, antarmuka React/Vite, pengujian otomatis `pytest`, dan utilitas dokumentasi. |
+
+---
+
 ## 📋 Deskripsi Proyek
 
 Perancangan ini bertujuan membangun sistem prediksi dini (*early warning*) untuk mengidentifikasi jemaat yang berisiko mengalami penurunan keaktifan ibadah. Sistem menggunakan data historis kehadiran longitudinal (mulai efektif 10 Nov 2024–2025) dan informasi demografis jemaat sebagai fitur, dengan **Random Forest** dan **XGBoost** sebagai dua kandidat model klasifikasi yang dievaluasi secara setara.
@@ -76,6 +88,9 @@ Risiko_Turun = 0  (Aman) jika sebaliknya
 │
 ├── 📂 backend/                          # Backend API menggunakan FastAPI
 ├── 📂 frontend/                         # Frontend WebApp menggunakan React (Vite)
+├── install.bat                          # Skrip instalasi otomatis 1-klik (Windows)
+├── run_app.bat                          # Skrip peluncur aplikasi siap digunakan 1-klik (Windows)
+├── .env.example                         # Templat konfigurasi kredensial & secret lokal
 ├── requirements.txt                     # Daftar dependensi Python
 └── README.md                            # Dokumentasi perancangan ini
 ```
@@ -248,7 +263,18 @@ Sistem ini dibangun menggunakan arsitektur pemisahan *backend* (pengolahan AI) d
 
 ## ⚙️ Cara Menjalankan
 
-### 1. Persiapan Environment
+### Opsi A — Instalasi & Peluncuran Cepat 1-Klik (Windows)
+
+Cocok untuk menjalankan aplikasi secara langsung pada hasil *fresh clone* repositori publik (otomatis menggunakan artefak model terlatih dan dataset teranonimisasi di `frontend/outputs/dashboard/`):
+
+1. Klik ganda atau jalankan **`install.bat`** untuk membuat virtual environment (`venv`), menginstal dependensi Python (`requirements.txt`) dan Frontend (`npm install`), serta menginisialisasi berkas `.env` lokal secara aman.
+2. Klik ganda atau jalankan **`run_app.bat`** untuk menyalakan Backend FastAPI (`http://127.0.0.1:8000`) dan Frontend React/Vite (`http://localhost:5173`) lalu membuka aplikasi otomatis di peramban.
+
+> **Pratinjau Daring Tanpa Instalasi**: Aplikasi juga dapat diakses langsung di **[https://535230177-eunice-skripsi-six.vercel.app/](https://535230177-eunice-skripsi-six.vercel.app/)** dengan panduan operasional lengkap pada **[User_Manual_GKB_Attendance_Risk_Dashboard.pdf](frontend/public/docs/User_Manual_GKB_Attendance_Risk_Dashboard.pdf)**.
+
+### Opsi B — Instalasi & Eksekusi Manual (Terminal)
+
+#### 1. Persiapan Environment
 
 ```bash
 # Buat virtual environment
@@ -261,11 +287,13 @@ venv\Scripts\activate
 # Install dependensi
 pip install -r requirements.txt
 
-# Konfigurasi environment lokal (salin template lalu isi hash password & secret)
+# Konfigurasi environment lokal (salin template lalu WAJIB ganti nilai placeholder hash & secret)
 copy .env.example .env
 ```
 
-### 2. Jalankan Pipeline Berurutan
+> ⚠️ Jika menyalin `.env.example` secara manual, pastikan nilai `REPLACE_WITH_YOUR_BCRYPT_HASH` dan `REPLACE_WITH_64_HEX_RANDOM_SECRET` diganti menggunakan perintah Python pada komentar `.env.example` agar proses autentikasi berjalan valid.
+
+#### 2. Jalankan Pipeline Berurutan *(Opsional — Hanya Jika Memiliki Dataset Mentah Gerejasoft)*
 
 ```bash
 python src/analysis/01_generate_dataset.py
@@ -287,7 +315,7 @@ python src/analysis/16_audit_label_and_imbalance.py
 python scripts/build_expert_verification_pdf.py
 ```
 
-### 3. Menjalankan Backend API (FastAPI)
+#### 3. Menjalankan Backend API (FastAPI)
 
 ```bash
 uvicorn backend.main:app --reload --port 8000
@@ -295,7 +323,7 @@ uvicorn backend.main:app --reload --port 8000
 
 Backend akan aktif di `http://localhost:8000`. Dokumentasi interaktif Swagger API tersedia di `http://localhost:8000/docs`.
 
-### 4. Menjalankan Frontend WebApp (React / Vite)
+#### 4. Menjalankan Frontend WebApp (React / Vite)
 
 ```bash
 cd frontend
@@ -312,10 +340,10 @@ Atur akun login terpusat GKB melalui berkas `.env` lokal (berdasarkan templat [.
 
 > **Catatan Arsitektur Pembaruan Data (*Rolling-Window Retraining*) & Mode Daring Vercel:** Sistem ini menggunakan klasifikasi biner tabular supervisi (*non-time-series*). Fitur unggah dataset baru (Mode 1 CSV/XLSX & Mode 2 Ekspor Mentah Gerejasoft otomatis membaca tanggal & minggu aktual + opsi replikasi baseline skripsi), peringatan *cold-start* jemaat baru, pelatihan ulang RF & XGBoost, *hot-reload*, *rollback* ke baseline skripsi, serta simulasi prediksi angka kustom bebas secara *real-time* berjalan penuh pada server backend FastAPI lokal. Pada deployment Vercel Serverless (*read-only*), modul `/admin` berjalan dalam mode *Validate & Preview*, sedangkan pada **Simulasi Prediksi (`/models?tab=simulasi`)**, seluruh **6 preset skenario uji (`SIM-01` s.d. `SIM-06`)** dapat langsung dijalankan secara daring (dengan hasil probabilitas RF/XGB dan Top-10 TreeSHAP pra-komputasi).
 
-### 5. Menjalankan Automated Test Suite & Linting
+#### 5. Menjalankan Automated Test Suite & Linting
 
 ```bash
-# Backend automated test suite (portabel pada fresh clone publik; test raw Excel otomatis skip jika dataset mentah tidak tersedia)
+# Backend automated test suite (10 kasus uji; portabel pada fresh clone publik, test raw Excel otomatis skip jika dataset mentah tidak tersedia)
 pytest backend -v
 
 # Python linting
@@ -327,7 +355,7 @@ npm run lint
 npm run build
 ```
 
-Mencakup pengujian autentikasi, proteksi SSRF tautan Google Sheets & tanda tangan sesi HMAC (`test_auth_api.py`), *golden contract* API & paritas lokal vs Vercel (`test_golden_api.py`), validasi/retrain/rollback `/admin`, inferensi `/api/predict/single`, serta preset simulasi serverless Vercel (`test_admin_and_predict.py`).
+Mencakup **10 kasus uji otomatis `pytest`** untuk pengujian autentikasi, proteksi SSRF tautan Google Sheets, tanda tangan sesi HMAC, resolusi kolom `Alamat` opsional dari Google Sheets TPW (`test_auth_api.py`), *golden contract* API & paritas lokal vs Vercel (`test_golden_api.py`), validasi/retrain/rollback `/admin`, inferensi `/api/predict/single`, serta preset simulasi serverless Vercel (`test_admin_and_predict.py`).
 
 ---
 
@@ -335,7 +363,7 @@ Mencakup pengujian autentikasi, proteksi SSRF tautan Google Sheets & tanda tanga
 
 - **Izin Resmi**: Sumber data mentah didapatkan secara sah dari sistem Gerejasoft berdasarkan Surat Persetujuan Penggunaan Data Majelis Jemaat GKB No. 526/MGKB-09/2026 (terlampir pada naskah skripsi; berkas scan bertanda tangan dan stempel asli dikecualikan dari repositori publik).
 - **Anonimisasi**: ID jemaat hanya menggunakan kolom `Nomor` tanpa nama lengkap atau identitas pribadi. Berkas `outputs/modeling/phase_final/*_oof_predictions.csv` hanya memuat 2 kolom numerik anonim (`OOF_Prob`, `y_true`) tanpa ID maupun *quasi-identifier*.
-- **Kerahasiaan Alamat & Geospasial (Repositori Publik)**: Wilayah direpresentasikan dalam bentuk *encoded category* (`1`–`12`, `LK`, `Unknown`). Pada repositori publik GitHub, artefak `frontend/outputs/dashboard/dashboard_data.csv`, tangkapan layar, Buku Panduan (26 halaman), dan deployment Vercel, seluruh kolom `Alamat` disamarkan secara otomatis menjadi `"Dirahasiakan (Privasi Jemaat)"`, sementara berkas mentah, rekaman demo lokal (`.mp4`), konfigurasi `.env`, dan tabel lokal ber-alamat (`outputs/dashboard/dashboard_data.csv`) dikecualikan melalui `.gitignore`.
+- **Kerahasiaan Alamat & Geospasial (Repositori Publik)**: Wilayah direpresentasikan dalam bentuk *encoded category* (`1`–`12`, `LK`, `Unknown`). Pada repositori publik GitHub, artefak `frontend/outputs/dashboard/dashboard_data.csv`, tangkapan layar, Buku Panduan (26 halaman), dan deployment Vercel, seluruh kolom `Alamat` disamarkan secara otomatis menjadi `"Dirahasiakan (Privasi Jemaat)"`, sementara berkas mentah, rekaman demo lokal (`.mp4`), konfigurasi `.env`, dan tabel lokal ber-alamat (`outputs/dashboard/dashboard_data.csv`, `outputs/sheets/private/`) dikecualikan melalui `.gitignore`. Untuk kebutuhan pelayanan internal, apabila pengurus GKB menautkan Google Sheets TPW privat yang memuat kolom opsional `Alamat`, halaman Detail Jemaat (`/member`) dapat menampilkan alamat jemaat secara dinamis dari lembar kerja tersebut tanpa pernah menyimpan data alamat di repositori Git.
 - **Sinkronisasi Artefak Template TPW (`sheets/`)**: Template kunjungan (`Template_Kunjungan_TPW.xlsx` dan `kunjungan_tpw.csv`) disinkronkan di 3 lokasi secara terencana—`outputs/sheets/` (output pipeline lokal), `frontend/outputs/sheets/` (dipaketkan ke fungsi Vercel Serverless via `vercel.json`), dan `frontend/public/sheets/` (unduhan statis langsung di peramban).
 - Data hanya digunakan untuk keperluan akademis perancangan skripsi ini.
 
